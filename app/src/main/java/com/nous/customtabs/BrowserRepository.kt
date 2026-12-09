@@ -6,7 +6,7 @@ import android.content.pm.PackageManager
 import android.content.pm.ResolveInfo
 import android.graphics.drawable.Drawable
 import android.net.Uri
-import androidx.customtabs.CustomTabsService
+import androidx.browser.customtabs.CustomTabsService
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 
