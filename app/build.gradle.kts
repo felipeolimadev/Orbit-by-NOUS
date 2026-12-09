@@ -70,7 +70,7 @@ dependencies {
     debugImplementation(libs.androidx.ui.tooling.preview)
 
     // Shared NOUS visual foundations and materials
-    implementation("com.felipeserver.nous:designsystem:0.1.0-dev.11.1")
+    implementation("com.felipeserver.nous:designsystem:0.1.0-dev.13.1")
 
     // DataStore Preferences
     implementation(libs.androidx.datastore.preferences)
