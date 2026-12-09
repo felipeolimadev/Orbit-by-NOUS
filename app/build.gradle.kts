@@ -50,6 +50,9 @@ android {
     }
 }
 
+val nousPin = groovy.json.JsonSlurper().parse(rootProject.file("gradle/nous-design-system.lock.json")) as Map<*, *>
+val nousVersion = nousPin["version"] as String
+
 dependencies {
     // AndroidX Core
     implementation(libs.androidx.core.ktx)
@@ -70,7 +73,7 @@ dependencies {
     debugImplementation(libs.androidx.ui.tooling.preview)
 
     // Shared NOUS visual foundations and materials
-    implementation("com.felipeserver.nous:designsystem:0.1.0-dev.13.1")
+    implementation("com.felipeserver.nous:designsystem:$nousVersion")
 
     // DataStore Preferences
     implementation(libs.androidx.datastore.preferences)

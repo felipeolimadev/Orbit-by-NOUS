@@ -112,3 +112,7 @@ This owner-authorized policy supersedes conflicting legacy design-system depende
 - On the next implementation/build task, audit and migrate existing Gradle wiring, implement a reusable pre-build synchronization script and fail-closed Gradle/CI guard, and test success and failure paths. Preserve existing VM build and signing rules; synchronize and commit the exact dependency pin before transferring the intended SHA to the build host. Do not claim enforcement is implemented until verified.
 - Use shared public components and tokens; keep app-specific logic local. For missing reusable components, delegate to the central Design System repository, follow contribution and visual approval rules, test, push approved changes to main, verify publication, then synchronize the consumer. Never fork shared UI locally.
 - Report the resolved package version, upstream SHA, build/test evidence and blockers. Apply this policy to all agents and subagents.
+
+## Mandatory pre-build sync
+
+Run `python3 tools/sync_design_system.py --write` (Windows: `python tools/sync_design_system.py --write`), commit the lock file and run `python3 tools/nous_check.py . --consumer` before building. Always pass `--refresh-dependencies` to Gradle APK tasks. The verifier rejects stale pins and missing private registry authorization. No local fallback. CI uses `NOUS_PACKAGES_USER` and `NOUS_PACKAGES_TOKEN` with upstream repository, Actions and package read access. Never commit credentials.

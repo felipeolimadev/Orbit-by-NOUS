@@ -4,19 +4,20 @@ on:
     branches: [main]
   workflow_dispatch:
 permissions:
-  contents: read
+  contents: write
   packages: read
 concurrency:
   group: orbit-android-${{ github.ref }}
   cancel-in-progress: true
 jobs:
   build:
+    if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     timeout-minutes: 40
     steps:
       - uses: actions/checkout@v4
         with:
-          persist-credentials: false
+          persist-credentials: true
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
@@ -33,11 +34,24 @@ jobs:
             sdkmanager 'platforms;android-37' || sdkmanager 'platforms;android-37.0'
           fi
           test -f "$ANDROID_HOME/platforms/android-37/android.jar" || test -f "$ANDROID_HOME/platforms/android-37.0/android.jar"
+      - name: Sync published Design System and commit lock
+        env:
+          NOUS_PACKAGES_USER: ${{ secrets.NOUS_PACKAGES_USER || github.actor }}
+          NOUS_PACKAGES_TOKEN: ${{ secrets.NOUS_PACKAGES_TOKEN || github.token }}
+        run: |
+          test "$(git ls-remote origin refs/heads/main | cut -f1)" = "$GITHUB_SHA" || { echo '::error::main advanced'; exit 1; }
+          python3 tools/sync_design_system.py --write --wait-seconds 120
+          if ! git diff --quiet -- gradle/nous-design-system.lock.json; then
+            git add gradle/nous-design-system.lock.json
+            git -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' commit -m 'Sync published NOUS Design System'
+            git push origin HEAD:main
+          fi
+          python3 tools/nous_check.py . --consumer
       - name: Build debug APK
         env:
           GITHUB_ACTOR: ${{ secrets.NOUS_PACKAGES_USER || github.actor }}
           GITHUB_TOKEN: ${{ secrets.NOUS_PACKAGES_TOKEN || github.token }}
-        run: bash gradlew :app:assembleDebug --no-daemon --stacktrace --console=plain
+        run: bash gradlew :app:assembleDebug --no-daemon --refresh-dependencies --stacktrace --console=plain
       - uses: actions/upload-artifact@v4
         with:
           name: orbit-debug-${{ github.run_number }}-${{ github.run_attempt }}
@@ -48,7 +62,7 @@ jobs:
         env:
           GITHUB_ACTOR: ${{ secrets.NOUS_PACKAGES_USER || github.actor }}
           GITHUB_TOKEN: ${{ secrets.NOUS_PACKAGES_TOKEN || github.token }}
-        run: bash gradlew :app:testDebugUnitTest :app:lintDebug --no-daemon --stacktrace --console=plain
+        run: bash gradlew :app:testDebugUnitTest :app:lintDebug --no-daemon --refresh-dependencies --stacktrace --console=plain
       - uses: actions/upload-artifact@v4
         if: always()
         with:
