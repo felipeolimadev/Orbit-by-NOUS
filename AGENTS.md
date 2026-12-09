@@ -82,7 +82,8 @@ See `docs/PLAN.md` for the live task table (IDs, owners, status).
 | DOC-001 | README.md (English) | @general | âœ… done (verbatim verified) |
 | DOC-002 | AGENTS.md | Leader | âœ… initial version (update as we go) |
 | REV-001 | Code review + security gate | @code-reviewer | ⏳ pending |
-| GIT-002 | Incremental commits + push | Leader | 🔴 in progress |
+| GIT-002 | Incremental commits + push | Leader | ✅ done |
+
 
 
 
