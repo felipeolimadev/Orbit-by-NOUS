@@ -5,6 +5,7 @@ import android.content.Intent
 import android.content.pm.PackageManager
 import android.graphics.drawable.Drawable
 import android.net.Uri
+import androidx.core.net.toUri
 import androidx.browser.customtabs.CustomTabsService
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
@@ -15,7 +16,7 @@ class BrowserRepository(context: Context) {
     private val app = context.applicationContext
     private val pm = app.packageManager
     private fun view(uri: Uri) = Intent(Intent.ACTION_VIEW, uri).addCategory(Intent.CATEGORY_BROWSABLE)
-    private val probe = Uri.parse("https://example.com")
+    private val probe = "https://example.com".toUri()
 
     // Unscoped web queries can be filtered by Android's default-browser/domain
     // resolution. Discover Custom Tabs services first, then check each package.

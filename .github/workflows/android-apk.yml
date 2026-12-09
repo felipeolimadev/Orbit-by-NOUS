@@ -40,7 +40,7 @@ jobs:
           NOUS_PACKAGES_TOKEN: ${{ secrets.NOUS_PACKAGES_TOKEN || github.token }}
         run: |
           test "$(git ls-remote origin refs/heads/main | cut -f1)" = "$GITHUB_SHA" || { echo '::error::main advanced'; exit 1; }
-          python3 tools/sync_design_system.py --write --wait-seconds 120
+          python3 tools/sync_design_system.py --write --wait-seconds 600
           if ! git diff --quiet -- gradle/nous-design-system.lock.json; then
             git add gradle/nous-design-system.lock.json
             git -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' commit -m 'Sync published NOUS Design System'

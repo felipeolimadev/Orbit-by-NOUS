@@ -1,7 +1,7 @@
 package com.nous.customtabs.ui.components
 
 import android.content.Intent
-import android.net.Uri
+import androidx.core.net.toUri
 import androidx.compose.foundation.layout.*
 import androidx.compose.material3.*
 import com.felipeserver.nous.designsystem.components.*
@@ -20,7 +20,7 @@ fun TestButton(viewModel: MainViewModel, modifier: Modifier = Modifier) {
     val context = LocalContext.current
     val state by viewModel.uiState.collectAsStateWithLifecycle()
     NousButton(onClick = {
-        context.startActivity(Intent(context, RedirectActivity::class.java).setAction(Intent.ACTION_VIEW).setData(Uri.parse("https://example.com")))
+        context.startActivity(Intent(context, RedirectActivity::class.java).setAction(Intent.ACTION_VIEW).setData("https://example.com".toUri()))
     }, enabled = state.hasBrowserSelection, modifier = modifier.fillMaxWidth(), style = NousButtonStyle.Secondary) {
         Text(stringResource(R.string.test_tab))
     }
