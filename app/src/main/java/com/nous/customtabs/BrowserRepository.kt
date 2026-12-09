@@ -17,12 +17,19 @@ class BrowserRepository(context: Context) {
     private fun view(uri: Uri) = Intent(Intent.ACTION_VIEW, uri).addCategory(Intent.CATEGORY_BROWSABLE)
     private val probe = Uri.parse("https://example.com")
 
+    // Unscoped web queries can be filtered by Android's default-browser/domain
+    // resolution. Discover Custom Tabs services first, then check each package.
+    private fun handlesWeb(pkg: String, uri: Uri): Boolean =
+        pm.queryIntentActivities(view(uri).setPackage(pkg), PackageManager.MATCH_DEFAULT_ONLY).any {
+            it.activityInfo?.let { a -> a.packageName == pkg && a.exported && a.enabled && a.applicationInfo.enabled } == true
+        }
+
     private fun providers(): List<String> {
-        val services = pm.queryIntentServices(Intent(CustomTabsService.ACTION_CUSTOM_TABS_CONNECTION), 0)
-            .mapNotNull { it.serviceInfo?.takeIf { s -> s.exported && s.enabled && s.applicationInfo.enabled }?.packageName }.toSet()
-        return pm.queryIntentActivities(view(probe), PackageManager.MATCH_DEFAULT_ONLY)
-            .mapNotNull { it.activityInfo?.takeIf { a -> a.exported && a.enabled && a.applicationInfo.enabled }?.packageName }
-            .filter { it != app.packageName && it in services }.distinct().sorted()
+        val serviceIntent = Intent(CustomTabsService.ACTION_CUSTOM_TABS_CONNECTION)
+        return pm.queryIntentServices(serviceIntent, 0)
+            .mapNotNull { it.serviceInfo?.takeIf { s -> s.exported && s.enabled && s.applicationInfo.enabled }?.packageName }
+            .filter { it != app.packageName }.distinct()
+            .filter { handlesWeb(it, probe) }.sorted()
     }
 
     suspend fun getBrowsers(): List<BrowserInfo> = withContext(Dispatchers.IO) {
@@ -39,11 +46,7 @@ class BrowserRepository(context: Context) {
     }
 
     suspend fun targetFor(selected: String?, uri: Uri): String? = withContext(Dispatchers.IO) {
-        val candidates = providers().filter { pkg ->
-            pm.queryIntentActivities(view(uri).setPackage(pkg), PackageManager.MATCH_DEFAULT_ONLY).any {
-                it.activityInfo?.let { a -> a.packageName == pkg && a.exported && a.enabled && a.applicationInfo.enabled } == true
-            }
-        }
+        val candidates = providers().filter { handlesWeb(it, uri) }
         DispatchPolicy.choose(app.packageName, selected, candidates)
     }
 }
