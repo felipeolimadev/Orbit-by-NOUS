@@ -14,4 +14,15 @@
     <string name="pref_strip_tracking">Strip Tracking Parameters</string>
     <string name="test_tab">Test Custom Tab</string>
     <string name="empty_browsers">No compatible browsers found.</string>
+    <string name="invalid_web_link">This link is not a valid HTTP or HTTPS address.</string>
+    <string name="select_browser_prompt">Select or install a browser that supports Custom Tabs, then open the link again.</string>
+    <string name="redirect_failed">Unable to open the link in a compatible browser.</string>
+    <string name="settings_error">Some settings could not be loaded or saved.</string>
+    <string name="retry">Retry</string>
+    <string name="custom_tab_preferences">Custom Tab Preferences</string>
+    <string name="color_scheme_system">System</string>
+    <string name="color_scheme_light">Light</string>
+    <string name="color_scheme_dark">Dark</string>
+    <string name="default_browser_status">Default Browser Status</string>
+    <string name="role_check_failed">Unable to check or request the browser role.</string>
 </resources>

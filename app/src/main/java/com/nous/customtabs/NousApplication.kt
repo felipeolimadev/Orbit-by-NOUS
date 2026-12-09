@@ -1,15 +1,17 @@
 package com.nous.customtabs
 
 import android.app.Application
+import android.content.Context
+import androidx.datastore.preferences.preferencesDataStore
 
-/**
- * Application class for NOUS-Orbit.
- * Currently minimal; can be extended for dependency injection (Hilt) or
- * global initialization if needed in the future.
- */
+private val Context.orbitDataStore by preferencesDataStore(name = "nous_orbit_preferences")
+
+class AppContainer(context: Context) {
+    val context: Context = context.applicationContext
+    val preferences = PreferencesRepository(this.context.orbitDataStore)
+    val browsers = BrowserRepository(this.context)
+}
+
 class NousApplication : Application() {
-    override fun onCreate() {
-        super.onCreate()
-        // Initialize any global components here if needed
-    }
+    val container: AppContainer by lazy { AppContainer(this) }
 }

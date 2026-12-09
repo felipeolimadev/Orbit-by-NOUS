@@ -19,3 +19,6 @@ Stabilize Orbit through evidence-based audit, targeted fixes, regression coverag
 
 ## Constraints
 Preserve unrelated/untracked user data. Do not publish or push. No credentials in repo. Use one writer per owned files. Never claim unexecuted checks passed.
+
+## 2026-12-09 — candidate integration
+Read-only audits completed per handoff. Production candidate implements process-wide DataStore, immutable preferences, lifecycle-aware state, provider selection, strict URL policy and explicit Custom Tabs dispatch. Settings compile-level API/resource corrections are included. Pure Kotlin policy checks passed (39 assertions); Android build, lint, harness, independent review, device and visual validation remain pending. Owner explicitly authorized committing to main; no release or publication authorized. The Windows/VM baseline remains unverified. See reports/chatgpt-candidate-20261209.md.

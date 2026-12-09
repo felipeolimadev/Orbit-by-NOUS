@@ -1,83 +1,28 @@
 package com.nous.customtabs.ui.components
 
 import android.content.Intent
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.padding
-import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.Icon
-import androidx.compose.material3.OutlinedButton
-import androidx.compose.material3.Text
+import android.net.Uri
+import androidx.compose.foundation.layout.*
+import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
-import androidx.compose.ui.Alignment
+import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
-import androidx.lifecycle.viewmodel.compose.viewModel
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.felipeserver.nous.designsystem.foundation.NousSpacing
+import com.felipeserver.nous.designsystem.foundation.NousShapes
 import com.nous.customtabs.MainViewModel
+import com.nous.customtabs.RedirectActivity
 import com.nous.customtabs.R
-import androidx.compose.material3.MaterialTheme
-import com.nous.customtabs.ui.theme.PillShape
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.OpenInNew
-import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.size
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.setValue
 
-/**
- * Test Custom Tab button (R6 in DESIGN.md).
- * Launches RedirectActivity with https://example.com to test the configuration.
- * Enabled only when a browser is selected.
- */
 @Composable
-fun TestButton(
-    viewModel: MainViewModel = viewModel(),
-    modifier: Modifier = Modifier
-) {
+fun TestButton(viewModel: MainViewModel, modifier: Modifier = Modifier) {
     val context = LocalContext.current
-    val hasSelection by viewModel.hasBrowserSelection.collectAsStateWithLifecycle()
-
-    OutlinedButton(
-        onClick = {
-            if (hasSelection) {
-                val intent = Intent(context, com.nous.customtabs.RedirectActivity::class.java).apply {
-                    data = android.net.Uri.parse(stringResource(R.string.test_url))
-                    addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-                }
-                context.startActivity(intent)
-            }
-        },
-        modifier = modifier
-            .fillMaxWidth()
-            .padding(top = 16.dp, horizontal = 16.dp),
-        enabled = hasSelection,
-        colors = ButtonDefaults.outlinedButtonColors(
-            contentColor = MaterialTheme.colorScheme.primary,
-            borderColor = MaterialTheme.colorScheme.outline,
-            disabledContentColor = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.38f),
-            disabledBorderColor = MaterialTheme.colorScheme.outline.copy(alpha = 0.12f)
-        ),
-        shape = PillShape,
-        borderWidth = 1.dp
-    ) {
-        Row(
-            modifier = Modifier.height(48.dp),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = androidx.compose.foundation.layout.Arrangement.Center
-        ) {
-            Icon(
-                imageVector = Icons.Default.OpenInNew,
-                contentDescription = null,
-                modifier = Modifier.size(18.dp),
-                tint = MaterialTheme.colorScheme.primary
-            )
-            androidx.compose.foundation.layout.Spacer(modifier = Modifier.width(8.dp))
-            Text(
-                text = stringResource(R.string.test_custom_tab),
-                style = MaterialTheme.typography.labelLarge
-            )
-        }
+    val state by viewModel.uiState.collectAsStateWithLifecycle()
+    OutlinedButton(onClick = {
+        context.startActivity(Intent(context, RedirectActivity::class.java).setAction(Intent.ACTION_VIEW).setData(Uri.parse("https://example.com")))
+    }, enabled = state.hasBrowserSelection, modifier = modifier.fillMaxWidth().heightIn(min = NousSpacing.touchTarget), shape = NousShapes.pill) {
+        Text(stringResource(R.string.test_tab))
     }
 }
