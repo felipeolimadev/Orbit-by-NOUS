@@ -81,14 +81,14 @@ See `docs/PLAN.md` for the live task table (IDs, owners, status).
 <!-- NOUS-HARNESS:BEGIN -->
 ## NOUS engineering harness
 
-For NOUS tasks, follow the canonical [NOUS Design System](https://github.com/felipeolimadev/NOUS-DesignSystem) docs (DESIGN, COMPONENTS, INTEGRATION, COMPONENT-CONTRIBUTION, CONSUMER-AGENTS, VALIDATION) and actual versioned APIs. Do not duplicate shared UI or configure Haze in consumers. Product-specific composites use shared foundations. For reusable gaps use `nous-component`; for UI use `nous-screen`; for cross-repo tasks use `nous-plan` and the `nous-orchestrator` role. Invoke appropriate installed skills and agents; avoid needless delegation. Preserve other work; coordinate branches/worktrees; no unauthorized publish or push.
+For NOUS tasks, follow the canonical [NOUS Design System](https://github.com/felipeolimadev/Design-System-NOUS) docs (DESIGN, COMPONENTS, INTEGRATION, COMPONENT-CONTRIBUTION, CONSUMER-AGENTS, VALIDATION) and actual versioned APIs. Do not duplicate shared UI or configure Haze in consumers. Product-specific composites use shared foundations. For reusable gaps use `nous-component`; for UI use `nous-screen`; for cross-repo tasks use `nous-plan` and the `nous-orchestrator` role. Invoke appropriate installed skills and agents; avoid needless delegation. Preserve other work; coordinate branches/worktrees; no unauthorized publish or push.
 
 Run the local harness from the project root: `python .nous-harness/nous_check.py --build` (Windows: `py -3 .nous-harness/nous_check.py --build`). Check WARN and SKIP, and record visual/device evidence separately. For workspace-only tasks run without `--build` or target an Android repository. Never claim unexecuted checks passed. Approval remains with the owner.
 <!-- NOUS-HARNESS:END -->
 
 ## NOUS Brand Assets — Mandatory Icon Policy
 
-- All official application branding assets originate from the centralized [NOUS Design System](https://github.com/felipeolimadev/NOUS-DesignSystem), maintained locally at `C:\Users\Felipe CPD\Documents\NOUS\Design-System-NOUS\icons`.
+- All official application branding assets originate from the centralized [NOUS Design System](https://github.com/felipeolimadev/Design-System-NOUS), with assets obtained from its canonical GitHub repository.
 - Launcher icons must be synchronized from the official icon pack.
 - Agents must never independently redesign or regenerate application icons without explicit owner approval.
 - Changes to official icon geometry, colors, or branding must originate in the Design System.
@@ -99,3 +99,16 @@ Run the local harness from the project root: `python .nous-harness/nous_check.py
 ## Stabilization validation status (2026-12-09)
 
 The active execution plan is `docs/exec-plans/active/orbit-stabilization/`. Read its contracts and validation report before further changes. The candidate includes 39 passing isolated pure Kotlin assertions; Android build, lint, harness, independent review and physical/visual validation remain pending. Do not claim release readiness. Direct commit to main was authorized for this stabilization candidate only; no release/publication authorized.
+
+## NOUS Design System — Remote Dependency and Mandatory Pre-Build Synchronization
+
+This owner-authorized policy supersedes conflicting legacy design-system dependency and build instructions in this file. Preserve product-specific behavior, approved layouts, signing and existing build-host requirements.
+
+- Canonical source: https://github.com/felipeolimadev/Design-System-NOUS (main). Read its DESIGN, COMPONENTS, INTEGRATION, COMPONENT-CONTRIBUTION and CONSUMER-AGENTS documentation before UI work.
+- The only authorized compiled shared Design System dependency is `com.felipeserver.nous:designsystem` from the private Maven registry `https://maven.pkg.github.com/felipeolimadev/Design-System-NOUS`. Pin an exact published version in the version catalog or equivalent. Never use a local checkout, composite build, includeBuild substitution, mavenLocal, vendored sources, local AAR/JAR or dynamic version for this artifact.
+- Before EVERY APK-producing build (debug, release, flavors, test APKs, Android Studio, CLI, VM and CI), authenticate to GitHub, check the current upstream main SHA and its successful publication workflow, inspect authenticated Maven metadata, select the published artifact corresponding to that SHA (development versions use base-dev.run.attempt), update the pinned version BEFORE Gradle configuration, and build with --refresh-dependencies. Verify the resolved version. Do not select versions lexicographically or assume publication succeeded. Stable release builds require the approved stable version and an explicit release-policy decision if it differs from main.
+- If publication is pending, retry with a bounded timeout; if failed, investigate and correct when authorized. If the package or credentials are unavailable, block the APK build with a clear diagnostic. No offline or stale-cache fallback. Do not report a successful build without evidence.
+- Use global Gradle properties gpr.user/gpr.key or GITHUB_ACTOR/GITHUB_TOKEN with authorized package and repository read access. Never commit or print secrets. Verify cross-repository CI permissions; use an authorized classic PAT with read:packages where needed.
+- On the next implementation/build task, audit and migrate existing Gradle wiring, implement a reusable pre-build synchronization script and fail-closed Gradle/CI guard, and test success and failure paths. Preserve existing VM build and signing rules; synchronize and commit the exact dependency pin before transferring the intended SHA to the build host. Do not claim enforcement is implemented until verified.
+- Use shared public components and tokens; keep app-specific logic local. For missing reusable components, delegate to the central Design System repository, follow contribution and visual approval rules, test, push approved changes to main, verify publication, then synchronize the consumer. Never fork shared UI locally.
+- Report the resolved package version, upstream SHA, build/test evidence and blockers. Apply this policy to all agents and subagents.
