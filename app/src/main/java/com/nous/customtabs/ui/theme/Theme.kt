@@ -5,7 +5,7 @@ import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.platform.LocalContext
+import androidx.activity.compose.LocalActivity
 import androidx.compose.ui.platform.LocalView
 import androidx.core.view.WindowCompat
 import androidx.core.view.WindowInsetsControllerCompat
@@ -30,8 +30,8 @@ fun Activity.enableEdgeToEdge() {
 @Composable
 fun UpdateSystemBarIcons(darkTheme: Boolean = isSystemInDarkTheme()) {
     val view = LocalView.current
-    val activity = LocalContext.current as? Activity ?: return
-    DisposableEffect(darkTheme) {
+    val activity = LocalActivity.current ?: return
+    DisposableEffect(activity, view, darkTheme) {
         val insetsController = WindowInsetsControllerCompat(activity.window, view)
         insetsController.isAppearanceLightStatusBars = !darkTheme
         insetsController.isAppearanceLightNavigationBars = !darkTheme
