@@ -1,0 +1,60 @@
+name: Android APK
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+  packages: read
+concurrency:
+  group: orbit-android-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+      - uses: gradle/actions/setup-gradle@v4
+      - uses: android-actions/setup-android@v3
+        with:
+          packages: platform-tools
+      - name: Install Android API 37
+        shell: bash
+        run: |
+          set -euo pipefail
+          if ! test -f "$ANDROID_HOME/platforms/android-37/android.jar" && ! test -f "$ANDROID_HOME/platforms/android-37.0/android.jar"; then
+            sdkmanager 'platforms;android-37' || sdkmanager 'platforms;android-37.0'
+          fi
+          test -f "$ANDROID_HOME/platforms/android-37/android.jar" || test -f "$ANDROID_HOME/platforms/android-37.0/android.jar"
+      - name: Build debug APK
+        env:
+          GITHUB_ACTOR: ${{ secrets.NOUS_PACKAGES_USER || github.actor }}
+          GITHUB_TOKEN: ${{ secrets.NOUS_PACKAGES_TOKEN || github.token }}
+        run: bash gradlew :app:assembleDebug --no-daemon --stacktrace --console=plain
+      - uses: actions/upload-artifact@v4
+        with:
+          name: orbit-debug-${{ github.run_number }}-${{ github.run_attempt }}
+          path: app/build/outputs/apk/debug/*.apk
+          if-no-files-found: error
+          retention-days: 14
+      - name: Unit tests and lint
+        env:
+          GITHUB_ACTOR: ${{ secrets.NOUS_PACKAGES_USER || github.actor }}
+          GITHUB_TOKEN: ${{ secrets.NOUS_PACKAGES_TOKEN || github.token }}
+        run: bash gradlew :app:testDebugUnitTest :app:lintDebug --no-daemon --stacktrace --console=plain
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: orbit-validation-reports
+          path: |
+            app/build/reports/
+            app/build/test-results/
+          if-no-files-found: ignore
+          retention-days: 14

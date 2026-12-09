@@ -1,0 +1,5 @@
+# GitHub Actions APK
+
+Pushes to main and manual dispatch build a debug APK on Ubuntu with JDK 21 and Android API 37. APK is uploaded before unit tests/lint so a later validation failure does not hide the debug artifact. A red run is not release-ready. Artifacts expire after 14 days. No release signing or publication.
+
+CI resolves the pinned private Maven package from Design-System-NOUS. The selected 0.1.0-dev.11.1 corresponds to the observed successful Publish NOUS development run 11 attempt 1; package download itself is not yet verified. Grant Orbit-by-NOUS read access in the package settings (Manage Actions access), or configure repository Actions secrets NOUS_PACKAGES_USER and NOUS_PACKAGES_TOKEN (classic PAT with read:packages and required private repo access). Never commit credentials. Local composite remains opt-in for development. Debug signatures may differ between runners or local builds; uninstalling loses app data, so do not uninstall automatically. Download from Actions > Android APK > run > Artifacts. No automatic stable package upgrade.
