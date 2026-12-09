@@ -1,0 +1,17 @@
+<resources>
+    <string name="app_name">Orbit</string>
+    <string name="screen_title">NOUS - Orbit</string>
+    <string name="status_active">Active Default Browser</string>
+    <string name="status_inactive">Not Set as Default</string>
+    <string name="status_checking">Checking…</string>
+    <string name="set_default">Set as Default Browser</string>
+    <string name="section_browser">Target Browser</string>
+    <string name="badge_custom_tabs">Custom Tabs</string>
+    <string name="pref_color_scheme">Color Scheme</string>
+    <string name="pref_show_title">Show Page Title</string>
+    <string name="pref_auto_hide">Auto-hide URL Bar on Scroll</string>
+    <string name="pref_share">Show Share Button</string>
+    <string name="pref_strip_tracking">Strip Tracking Parameters</string>
+    <string name="test_tab">Test Custom Tab</string>
+    <string name="empty_browsers">No compatible browsers found.</string>
+</resources>

@@ -1,4 +1,4 @@
-﻿# AGENTS.md â€” NOUS-Orbit
+# AGENTS.md â€” NOUS-Orbit
 
 > Instructions and project context for AI coding agents working on this repository.
 > Maintained by the IT Leader agent â€” keep this file updated as the project evolves.
@@ -68,6 +68,13 @@ gradlew build           # full verification
 gh repo view            # repo status (owner: felipeolimadev)
 ```
 
+## 5.1 Workspace and VM build workflow
+
+- Make all source and documentation edits in this workspace: `C:\Users\Felipe CPD\Documents\NOUS\Orbit-by-NOUS`.
+- Do not edit the project directly in the Ubuntu VM. Sync the committed workspace to the VM through the project's GitHub repository, then build there.
+- Keep VM build outputs (including APKs) out of source commits unless explicitly requested; return the APK to this workspace and report its path.
+- Never include credentials, signing keys, or local machine configuration in commits.
+
 ## 6. Task Status
 
 See `docs/PLAN.md` for the live task table (IDs, owners, status).
@@ -84,6 +91,10 @@ See `docs/PLAN.md` for the live task table (IDs, owners, status).
 | REV-001 | Code review + security gate | @code-reviewer | ⏳ pending |
 | GIT-002 | Incremental commits + push | Leader | ✅ done |
 
+<!-- NOUS-HARNESS:BEGIN -->
+## NOUS engineering harness
 
+For NOUS tasks, follow the canonical [NOUS Design System](https://github.com/felipeolimadev/NOUS-DesignSystem) docs (DESIGN, COMPONENTS, INTEGRATION, COMPONENT-CONTRIBUTION, CONSUMER-AGENTS, VALIDATION) and actual versioned APIs. Do not duplicate shared UI or configure Haze in consumers. Product-specific composites use shared foundations. For reusable gaps use `nous-component`; for UI use `nous-screen`; for cross-repo tasks use `nous-plan` and the `nous-orchestrator` role. Invoke appropriate installed skills and agents; avoid needless delegation. Preserve other work; coordinate branches/worktrees; no unauthorized publish or push.
 
-
+Run the local harness from the project root: `python .nous-harness/nous_check.py --build` (Windows: `py -3 .nous-harness/nous_check.py --build`). Check WARN and SKIP, and record visual/device evidence separately. For workspace-only tasks run without `--build` or target an Android repository. Never claim unexecuted checks passed. Approval remains with the owner.
+<!-- NOUS-HARNESS:END -->
