@@ -8,6 +8,7 @@ import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.*
+import com.felipeserver.nous.designsystem.components.*
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
@@ -17,11 +18,8 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.nous.customtabs.ui.components.*
 import com.nous.customtabs.ui.theme.UpdateSystemBarIcons
 import com.nous.customtabs.ui.theme.enableEdgeToEdge
-import com.felipeserver.nous.designsystem.foundation.NousColors
 import com.felipeserver.nous.designsystem.foundation.NousSpacing
 import com.felipeserver.nous.designsystem.foundation.NousTheme
-import com.felipeserver.nous.designsystem.materials.NousGlassSurface
-import com.felipeserver.nous.designsystem.materials.NousMaterial
 import com.felipeserver.nous.designsystem.patterns.NousScaffold
 
 class MainActivity : ComponentActivity() {
@@ -45,24 +43,16 @@ fun MainScreen(viewModel: MainViewModel) {
     NousScaffold(modifier = Modifier.fillMaxSize(), content = {
         Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = NousSpacing.lg)
             .windowInsetsPadding(WindowInsets.safeDrawing), verticalArrangement = Arrangement.spacedBy(NousSpacing.lg)) {
-            Spacer(Modifier.height(NousSpacing.xxxl))
+            com.felipeserver.nous.designsystem.patterns.NousScreenHeader(stringResource(R.string.screen_title))
             if (state.hasError) {
                 Text(stringResource(R.string.settings_error), color = MaterialTheme.colorScheme.error)
-                TextButton(onClick = viewModel::retry) { Text(stringResource(R.string.retry)) }
-            } else if (!state.preferencesReady) LinearProgressIndicator(Modifier.fillMaxWidth())
+                NousButton(onClick = viewModel::retry, style = NousButtonStyle.Text) { Text(stringResource(R.string.retry)) }
+            } else if (!state.preferencesReady) NousProgress(Modifier.align(Alignment.CenterHorizontally))
             StatusCard(viewModel)
             BrowserSelector(viewModel)
             PreferencesCard(viewModel)
             TestButton(viewModel)
             Spacer(Modifier.height(NousSpacing.xl))
-        }
-    }, floatingControls = {
-        Box(Modifier.align(Alignment.TopCenter).padding(top = WindowInsets.statusBars.asPaddingValues().calculateTopPadding() + NousSpacing.md)
-            .padding(horizontal = NousSpacing.lg)) {
-            NousGlassSurface(material = NousMaterial.Regular) {
-                Text(stringResource(R.string.screen_title), Modifier.padding(horizontal = NousSpacing.lg, vertical = NousSpacing.sm),
-                    style = MaterialTheme.typography.titleLarge, color = NousColors.Ink)
-            }
         }
     })
 }

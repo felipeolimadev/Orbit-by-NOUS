@@ -2,6 +2,7 @@ package com.nous.customtabs.ui.components
 
 import androidx.compose.foundation.layout.*
 import androidx.compose.material3.*
+import com.felipeserver.nous.designsystem.components.*
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
@@ -18,8 +19,8 @@ import com.nous.customtabs.R
 fun PreferencesCard(viewModel: MainViewModel, modifier: Modifier = Modifier) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
     val p = state.preferences
-    Card(modifier.fillMaxWidth(), colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainer)) {
-        Column(Modifier.padding(NousSpacing.lg), verticalArrangement = Arrangement.spacedBy(NousSpacing.md)) {
+    NousCard(modifier.fillMaxWidth()) {
+        Column(Modifier, verticalArrangement = Arrangement.spacedBy(NousSpacing.md)) {
             Text(stringResource(R.string.custom_tab_preferences), style = MaterialTheme.typography.titleMedium)
             Text(stringResource(R.string.pref_color_scheme), style = MaterialTheme.typography.labelLarge)
             val options = listOf(ColorScheme.SYSTEM to R.string.color_scheme_system, ColorScheme.LIGHT to R.string.color_scheme_light, ColorScheme.DARK to R.string.color_scheme_dark)
