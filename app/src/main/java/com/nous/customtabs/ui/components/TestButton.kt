@@ -17,7 +17,7 @@ import androidx.compose.ui.unit.sp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.nous.customtabs.MainViewModel
 import com.nous.customtabs.R
-import com.nous.customtabs.ui.theme.NousOrbitTheme
+import androidx.compose.material3.MaterialTheme
 import com.nous.customtabs.ui.theme.PillShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.OpenInNew
@@ -54,10 +54,10 @@ fun TestButton(
             .padding(top = 16.dp, horizontal = 16.dp),
         enabled = hasSelection,
         colors = ButtonDefaults.outlinedButtonColors(
-            contentColor = NousOrbitTheme.colorScheme.primary,
-            borderColor = NousOrbitTheme.colorScheme.outline,
-            disabledContentColor = NousOrbitTheme.colorScheme.onSurface.copy(alpha = 0.38f),
-            disabledBorderColor = NousOrbitTheme.colorScheme.outline.copy(alpha = 0.12f)
+            contentColor = MaterialTheme.colorScheme.primary,
+            borderColor = MaterialTheme.colorScheme.outline,
+            disabledContentColor = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.38f),
+            disabledBorderColor = MaterialTheme.colorScheme.outline.copy(alpha = 0.12f)
         ),
         shape = PillShape,
         borderWidth = 1.dp
@@ -71,12 +71,12 @@ fun TestButton(
                 imageVector = Icons.Default.OpenInNew,
                 contentDescription = null,
                 modifier = Modifier.size(18.dp),
-                tint = NousOrbitTheme.colorScheme.primary
+                tint = MaterialTheme.colorScheme.primary
             )
             androidx.compose.foundation.layout.Spacer(modifier = Modifier.width(8.dp))
             Text(
                 text = stringResource(R.string.test_custom_tab),
-                style = NousOrbitTheme.typography.labelLarge
+                style = MaterialTheme.typography.labelLarge
             )
         }
     }

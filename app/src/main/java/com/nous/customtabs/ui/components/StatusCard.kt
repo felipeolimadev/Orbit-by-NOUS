@@ -35,7 +35,7 @@ import androidx.core.content.ContextCompat
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.nous.customtabs.MainViewModel
 import com.nous.customtabs.R
-import com.nous.customtabs.ui.theme.NousOrbitTheme
+import androidx.compose.material3.MaterialTheme
 import com.nous.customtabs.ui.theme.PillShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Public
@@ -61,20 +61,20 @@ fun StatusCard(
     val (badgeText, badgeColors) = when {
         isChecking -> {
             stringResource(R.string.status_checking) to BadgeDefaults.badgeColors(
-                containerColor = NousOrbitTheme.colorScheme.surfaceContainerHigh,
-                contentColor = NousOrbitTheme.colorScheme.onSurfaceVariant
+                containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
+                contentColor = MaterialTheme.colorScheme.onSurfaceVariant
             )
         }
         isRoleHeld -> {
             stringResource(R.string.status_active) to BadgeDefaults.badgeColors(
-                containerColor = NousOrbitTheme.colorScheme.primaryContainer,
-                contentColor = NousOrbitTheme.colorScheme.onPrimaryContainer
+                containerColor = MaterialTheme.colorScheme.primaryContainer,
+                contentColor = MaterialTheme.colorScheme.onPrimaryContainer
             )
         }
         else -> {
             stringResource(R.string.status_inactive) to BadgeDefaults.badgeColors(
-                containerColor = NousOrbitTheme.colorScheme.errorContainer,
-                contentColor = NousOrbitTheme.colorScheme.onErrorContainer
+                containerColor = MaterialTheme.colorScheme.errorContainer,
+                contentColor = MaterialTheme.colorScheme.onErrorContainer
             )
         }
     }
@@ -94,9 +94,9 @@ fun StatusCard(
             .fillMaxWidth()
             .padding(horizontal = 16.dp, vertical = 12.dp),
         colors = CardDefaults.cardColors(
-            containerColor = NousOrbitTheme.colorScheme.surfaceContainer
+            containerColor = MaterialTheme.colorScheme.surfaceContainer
         ),
-        shape = NousOrbitTheme.shapes.medium
+        shape = MaterialTheme.shapes.medium
     ) {
         Column(
             modifier = Modifier.fillMaxWidth(),
@@ -112,19 +112,19 @@ fun StatusCard(
                     imageVector = Icons.Default.Public,
                     contentDescription = null,
                     modifier = Modifier.size(24.dp),
-                    tint = NousOrbitTheme.colorScheme.primary
+                    tint = MaterialTheme.colorScheme.primary
                 )
                 Text(
                     text = stringResource(R.string.default_browser_status),
-                    style = NousOrbitTheme.typography.titleMedium,
-                    color = NousOrbitTheme.colorScheme.onSurface
+                    style = MaterialTheme.typography.titleMedium,
+                    color = MaterialTheme.colorScheme.onSurface
                 )
                 Spacer(modifier = Modifier.weight(1f))
                 Badge(
                     badgeContent = {
                         Text(
                             text = badgeText,
-                            style = NousOrbitTheme.typography.labelMedium,
+                            style = MaterialTheme.typography.labelMedium,
                             fontWeight = FontWeight.Medium
                         )
                     },
@@ -148,14 +148,14 @@ fun StatusCard(
                 },
                 modifier = Modifier.fillMaxWidth(),
                 colors = ButtonDefaults.filledButtonColors(
-                    containerColor = NousOrbitTheme.colorScheme.primary,
-                    contentColor = NousOrbitTheme.colorScheme.onPrimary
+                    containerColor = MaterialTheme.colorScheme.primary,
+                    contentColor = MaterialTheme.colorScheme.onPrimary
                 ),
                 shape = PillShape
             ) {
                 Text(
                     text = stringResource(R.string.set_as_default_browser),
-                    style = NousOrbitTheme.typography.labelLarge
+                    style = MaterialTheme.typography.labelLarge
                 )
             }
         }

@@ -1,9 +1,9 @@
 [versions]
 # Android & Kotlin
-agp = "8.7.2"
-kotlin = "2.0.21"
-compileSdk = "35"
-minSdk = "26"
+agp = "9.4.1"
+kotlin = "2.4.21"
+compileSdk = "37"
+minSdk = "31"
 targetSdk = "35"
 
 # AndroidX Core
@@ -13,17 +13,17 @@ lifecycleViewmodelCompose = "2.8.7"
 lifecycleRuntimeKtx = "2.8.7"
 
 # Compose
-composeBom = "2024.10.00"
-composeCompiler = "1.5.14"
-composeCompilerPlugin = "2.0.21"
-material3 = "1.3.1"
-materialIconsExtended = "1.3.1"
-uiGraphics = "1.7.5"
-uiTooling = "1.7.5"
-uiToolingPreview = "1.7.5"
+composeBom = "2026.09.00"
+composeCompiler = "2.4.21"
+composeCompilerPlugin = "2.4.21"
+material3 = "1.5.0"
+materialIconsExtended = "1.5.0"
+uiGraphics = "1.10.0"
+uiTooling = "1.10.0"
+uiToolingPreview = "1.10.0"
 
 # Haze - frosted glass effects
-haze = "0.3.0"
+haze = "2.2.0"
 
 # DataStore Preferences
 datastorePreferences = "1.1.4"
@@ -42,7 +42,7 @@ uiTestJunit4 = "1.7.5"
 uiTestManifest = "1.7.5"
 
 # Lint
-lintApi = "8.7.2"
+lintApi = "9.4.1"
 
 [libraries]
 # AndroidX Core

@@ -21,5 +21,13 @@ dependencyResolutionManagement {
     }
 }
 
+if (file("../Design-System-NOUS").isDirectory && providers.gradleProperty("nousLocal").orNull == "true") {
+    includeBuild("../Design-System-NOUS") {
+        dependencySubstitution {
+            substitute(module("com.felipeserver.nous:designsystem")).using(project(":designsystem"))
+        }
+    }
+}
+
 rootProject.name = "NOUS-Orbit"
 include(":app")

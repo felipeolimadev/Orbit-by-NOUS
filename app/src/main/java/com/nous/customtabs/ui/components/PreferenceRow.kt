@@ -32,7 +32,7 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import com.nous.customtabs.MainViewModel
 import com.nous.customtabs.PreferencesRepository
 import com.nous.customtabs.R
-import com.nous.customtabs.ui.theme.NousOrbitTheme
+import androidx.compose.material3.MaterialTheme
 import com.nous.customtabs.ui.theme.PillShape
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.size
@@ -64,9 +64,9 @@ fun PreferencesCard(
     androidx.compose.material3.Card(
         modifier = modifier.fillMaxWidth(),
         colors = androidx.compose.material3.CardDefaults.cardColors(
-            containerColor = NousOrbitTheme.colorScheme.surfaceContainer
+            containerColor = MaterialTheme.colorScheme.surfaceContainer
         ),
-        shape = NousOrbitTheme.shapes.medium
+        shape = MaterialTheme.shapes.medium
     ) {
         Column(
             modifier = Modifier
@@ -77,8 +77,8 @@ fun PreferencesCard(
             // Section title
             Text(
                 text = stringResource(R.string.custom_tab_preferences),
-                style = NousOrbitTheme.typography.titleMedium,
-                color = NousOrbitTheme.colorScheme.onSurface
+                style = MaterialTheme.typography.titleMedium,
+                color = MaterialTheme.colorScheme.onSurface
             )
 
             // Color Scheme segmented button
@@ -140,13 +140,13 @@ private fun ColorSchemeSelector(
             onClick = { onSchemeChange(scheme) },
             shape = SegmentedButtonDefaults.itemShape(index, options.size),
             colors = SegmentedButtonDefaults.segmentedButtonColors(
-                selectedContainerColor = NousOrbitTheme.colorScheme.primaryContainer,
-                selectedContentColor = NousOrbitTheme.colorScheme.onPrimaryContainer,
-                containerColor = NousOrbitTheme.colorScheme.surfaceContainerHigh,
-                contentColor = NousOrbitTheme.colorScheme.onSurfaceVariant
+                selectedContainerColor = MaterialTheme.colorScheme.primaryContainer,
+                selectedContentColor = MaterialTheme.colorScheme.onPrimaryContainer,
+                containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
+                contentColor = MaterialTheme.colorScheme.onSurfaceVariant
             )
         ) {
-            Text(text = label, style = NousOrbitTheme.typography.labelLarge)
+            Text(text = label, style = MaterialTheme.typography.labelLarge)
         }
     }
 }
@@ -176,14 +176,14 @@ private fun PreferenceSwitchRow(
             imageVector = icon(),
             contentDescription = null,
             modifier = Modifier.size(24.dp),
-            tint = NousOrbitTheme.colorScheme.onSurfaceVariant
+            tint = MaterialTheme.colorScheme.onSurfaceVariant
         )
 
         // Label
         Text(
             text = label,
-            style = NousOrbitTheme.typography.titleSmall,
-            color = NousOrbitTheme.colorScheme.onSurface,
+            style = MaterialTheme.typography.titleSmall,
+            color = MaterialTheme.colorScheme.onSurface,
             modifier = Modifier.weight(1f).fillMaxWidth()
         )
 
@@ -192,10 +192,10 @@ private fun PreferenceSwitchRow(
             checked = checked,
             onCheckedChange = null,
             colors = androidx.compose.material3.SwitchDefaults.colors(
-                checkedThumbColor = NousOrbitTheme.colorScheme.primary,
-                checkedTrackColor = NousOrbitTheme.colorScheme.primaryContainer,
-                uncheckedThumbColor = NousOrbitTheme.colorScheme.outline,
-                uncheckedTrackColor = NousOrbitTheme.colorScheme.surfaceContainerHigh
+                checkedThumbColor = MaterialTheme.colorScheme.primary,
+                checkedTrackColor = MaterialTheme.colorScheme.primaryContainer,
+                uncheckedThumbColor = MaterialTheme.colorScheme.outline,
+                uncheckedTrackColor = MaterialTheme.colorScheme.surfaceContainerHigh
             )
         )
     }

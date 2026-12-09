@@ -98,3 +98,13 @@ For NOUS tasks, follow the canonical [NOUS Design System](https://github.com/fel
 
 Run the local harness from the project root: `python .nous-harness/nous_check.py --build` (Windows: `py -3 .nous-harness/nous_check.py --build`). Check WARN and SKIP, and record visual/device evidence separately. For workspace-only tasks run without `--build` or target an Android repository. Never claim unexecuted checks passed. Approval remains with the owner.
 <!-- NOUS-HARNESS:END -->
+
+## NOUS Brand Assets — Mandatory Icon Policy
+
+- All official application branding assets originate from the centralized [NOUS Design System](https://github.com/felipeolimadev/NOUS-DesignSystem), maintained locally at `C:\Users\Felipe CPD\Documents\NOUS\Design-System-NOUS\icons`.
+- Launcher icons must be synchronized from the official icon pack.
+- Agents must never independently redesign or regenerate application icons without explicit owner approval.
+- Changes to official icon geometry, colors, or branding must originate in the Design System.
+- Android resource copies are deployment artifacts, not independent sources of design.
+- Whenever official brand assets are updated, the corresponding application resources must be synchronized and validated.
+- Preserve compatibility with adaptive icons, themed icons, and applicable Android resource formats.

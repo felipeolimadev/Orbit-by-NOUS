@@ -41,7 +41,7 @@ import com.nous.customtabs.BrowserRepository
 import com.nous.customtabs.MainViewModel
 import com.nous.customtabs.PreferencesRepository
 import com.nous.customtabs.R
-import com.nous.customtabs.ui.theme.NousOrbitTheme
+import androidx.compose.material3.MaterialTheme
 import com.nous.customtabs.ui.theme.PillShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.ArrowForward
@@ -70,9 +70,9 @@ fun BrowserSelector(
     Card(
         modifier = modifier.fillMaxWidth(),
         colors = CardDefaults.cardColors(
-            containerColor = NousOrbitTheme.colorScheme.surfaceContainer
+            containerColor = MaterialTheme.colorScheme.surfaceContainer
         ),
-        shape = NousOrbitTheme.shapes.medium
+        shape = MaterialTheme.shapes.medium
     ) {
         Column(
             modifier = Modifier
@@ -83,8 +83,8 @@ fun BrowserSelector(
             // Section title
             Text(
                 text = stringResource(R.string.select_browser),
-                style = NousOrbitTheme.typography.titleMedium,
-                color = NousOrbitTheme.colorScheme.onSurface
+                style = MaterialTheme.typography.titleMedium,
+                color = MaterialTheme.colorScheme.onSurface
             )
 
             if (isLoading) {
@@ -104,7 +104,7 @@ fun BrowserSelector(
                             Box(
                                 modifier = Modifier
                                     .size(40.dp)
-                                    .background(NousOrbitTheme.colorScheme.surfaceContainerHigh)
+                                    .background(MaterialTheme.colorScheme.surfaceContainerHigh)
                             )
                             Spacer(modifier = Modifier.width(12.dp))
                             Column(
@@ -115,13 +115,13 @@ fun BrowserSelector(
                                     modifier = Modifier
                                         .fillMaxWidth()
                                         .height(16.dp)
-                                        .background(NousOrbitTheme.colorScheme.surfaceContainerHigh)
+                                        .background(MaterialTheme.colorScheme.surfaceContainerHigh)
                                 )
                                 Box(
                                     modifier = Modifier
                                         .width(80.dp)
                                         .height(12.dp)
-                                        .background(NousOrbitTheme.colorScheme.surfaceContainerHigh)
+                                        .background(MaterialTheme.colorScheme.surfaceContainerHigh)
                                 )
                             }
                         }
@@ -140,20 +140,20 @@ fun BrowserSelector(
                         imageVector = Icons.Default.ArrowForward,
                         contentDescription = null,
                         modifier = Modifier.size(40.dp),
-                        tint = NousOrbitTheme.colorScheme.onSurfaceVariant
+                        tint = MaterialTheme.colorScheme.onSurfaceVariant
                     )
                     Column(
                         verticalArrangement = Arrangement.spacedBy(2.dp)
                     ) {
                         Text(
                             text = stringResource(R.string.empty_browsers),
-                            style = NousOrbitTheme.typography.bodyMedium,
-                            color = NousOrbitTheme.colorScheme.onSurface
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = MaterialTheme.colorScheme.onSurface
                         )
                         Text(
                             text = stringResource(R.string.install_browser_prompt),
-                            style = NousOrbitTheme.typography.bodySmall,
-                            color = NousOrbitTheme.colorScheme.onSurfaceVariant
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
                     }
                 }
@@ -237,7 +237,7 @@ private fun BrowserRow(
                     imageVector = Icons.Default.ArrowForward,
                     contentDescription = null,
                     modifier = Modifier.size(24.dp),
-                    tint = NousOrbitTheme.colorScheme.onSurfaceVariant
+                    tint = MaterialTheme.colorScheme.onSurfaceVariant
                 )
             }
         }
@@ -255,8 +255,8 @@ private fun BrowserRow(
             ) {
                 Text(
                     text = browser.appName,
-                    style = NousOrbitTheme.typography.titleSmall,
-                    color = NousOrbitTheme.colorScheme.onSurface,
+                    style = MaterialTheme.typography.titleSmall,
+                    color = MaterialTheme.colorScheme.onSurface,
                     maxLines = 1,
                     overflow = androidx.compose.ui.text.TextOverflow.Ellipsis
                 )
@@ -265,12 +265,12 @@ private fun BrowserRow(
                         badgeContent = {
                             Text(
                                 text = stringResource(R.string.badge_custom_tabs),
-                                style = NousOrbitTheme.typography.labelMedium
+                                style = MaterialTheme.typography.labelMedium
                             )
                         },
                         colors = BadgeDefaults.badgeColors(
-                            containerColor = NousOrbitTheme.colorScheme.secondaryContainer,
-                            contentColor = NousOrbitTheme.colorScheme.onSecondaryContainer
+                            containerColor = MaterialTheme.colorScheme.secondaryContainer,
+                            contentColor = MaterialTheme.colorScheme.onSecondaryContainer
                         ),
                         shape = PillShape
                     )
@@ -278,8 +278,8 @@ private fun BrowserRow(
             }
             Text(
                 text = browser.packageName,
-                style = NousOrbitTheme.typography.bodySmall,
-                color = NousOrbitTheme.colorScheme.onSurfaceVariant,
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
                 maxLines = 1,
                 overflow = androidx.compose.ui.text.TextOverflow.Ellipsis
             )
@@ -290,8 +290,8 @@ private fun BrowserRow(
             selected = isSelected,
             onClick = null, // Handled by row's selectable
             colors = androidx.compose.material3.RadioButtonDefaults.colors(
-                selectedColor = NousOrbitTheme.colorScheme.primary,
-                unselectedColor = NousOrbitTheme.colorScheme.outline
+                selectedColor = MaterialTheme.colorScheme.primary,
+                unselectedColor = MaterialTheme.colorScheme.outline
             )
         )
     }
