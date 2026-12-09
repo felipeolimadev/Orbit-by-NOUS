@@ -1,0 +1,93 @@
+[versions]
+# Android & Kotlin
+agp = "8.7.2"
+kotlin = "2.0.21"
+compileSdk = "35"
+minSdk = "26"
+targetSdk = "35"
+
+# AndroidX Core
+coreKtx = "1.15.0"
+activityCompose = "1.9.3"
+lifecycleViewmodelCompose = "2.8.7"
+lifecycleRuntimeKtx = "2.8.7"
+
+# Compose
+composeBom = "2024.10.00"
+composeCompiler = "1.5.14"
+composeCompilerPlugin = "2.0.21"
+material3 = "1.3.1"
+materialIconsExtended = "1.3.1"
+uiGraphics = "1.7.5"
+uiTooling = "1.7.5"
+uiToolingPreview = "1.7.5"
+
+# Haze - frosted glass effects
+haze = "0.3.0"
+
+# DataStore Preferences
+datastorePreferences = "1.1.4"
+
+# Browser / Custom Tabs
+browser = "1.8.0"
+
+# Testing
+junit = "4.13.2"
+junitJupiter = "5.11.3"
+espressoCore = "3.6.1"
+truth = "1.7.1"
+kotlinTest = "1.7.22"
+kotlinxCoroutinesTest = "1.10.2"
+uiTestJunit4 = "1.7.5"
+uiTestManifest = "1.7.5"
+
+# Lint
+lintApi = "8.7.2"
+
+[libraries]
+# AndroidX Core
+androidx-core-ktx = { module = "androidx.core:core-ktx", version.ref = "coreKtx" }
+androidx-activity-compose = { module = "androidx.activity:activity-compose", version.ref = "activityCompose" }
+androidx-lifecycle-viewmodel-compose = { module = "androidx.lifecycle:lifecycle-viewmodel-compose", version.ref = "lifecycleViewmodelCompose" }
+androidx-lifecycle-runtime-ktx = { module = "androidx.lifecycle:lifecycle-runtime-ktx", version.ref = "lifecycleRuntimeKtx" }
+
+# Compose BOM
+androidx-compose-bom = { module = "androidx.compose:compose-bom", version.ref = "composeBom" }
+
+# Compose Compiler (matches Kotlin version)
+androidx-compose-compiler = { module = "androidx.compose.compiler:compiler", version.ref = "composeCompiler" }
+
+# Material3
+androidx-material3 = { module = "androidx.compose.material3:material3", version.ref = "material3" }
+androidx-material-icons-extended = { module = "androidx.compose.material:material-icons-extended", version.ref = "materialIconsExtended" }
+
+# UI Tooling
+androidx-ui-graphics = { module = "androidx.compose.ui:ui-graphics", version.ref = "uiGraphics" }
+androidx-ui-tooling = { module = "androidx.compose.ui:ui-tooling", version.ref = "uiTooling" }
+androidx-ui-tooling-preview = { module = "androidx.compose.ui:ui-tooling-preview", version.ref = "uiToolingPreview" }
+
+# Haze
+dev-chrisbanes-haze = { module = "dev.chrisbanes.haze:haze", version.ref = "haze" }
+
+# DataStore
+androidx-datastore-preferences = { module = "androidx.datastore:datastore-preferences", version.ref = "datastorePreferences" }
+androidx-datastore-preferences-core = { module = "androidx.datastore:datastore-preferences-core", version.ref = "datastorePreferences" }
+
+# Browser / Custom Tabs
+androidx-browser = { module = "androidx.browser:browser", version.ref = "browser" }
+
+# Testing
+junit = { module = "junit:junit", version.ref = "junit" }
+junit-jupiter = { module = "org.junit.jupiter:junit-jupiter", version.ref = "junitJupiter" }
+espresso-core = { module = "androidx.test.espresso:espresso-core", version.ref = "espressoCore" }
+truth = { module = "com.google.truth:truth", version.ref = "truth" }
+kotlin-test = { module = "org.jetbrains.kotlin:kotlin-test", version.ref = "kotlinTest" }
+kotlinx-coroutines-test = { module = "org.jetbrains.kotlinx:kotlinx-coroutines-test", version.ref = "kotlinxCoroutinesTest" }
+androidx-ui-test-junit4 = { module = "androidx.compose.ui:ui-test-junit4", version.ref = "uiTestJunit4" }
+androidx-ui-test-manifest = { module = "androidx.compose.ui:ui-test-manifest", version.ref = "uiTestManifest" }
+
+[plugins]
+android-application = { id = "com.android.application", version.ref = "agp" }
+kotlin-android = { id = "org.jetbrains.kotlin.android", version.ref = "kotlin" }
+kotlin-compose = { id = "org.jetbrains.kotlin.plugin.compose", version.ref = "composeCompilerPlugin" }
+kotlin-multiplatform = { id = "org.jetbrains.kotlin.multiplatform", version.ref = "kotlin" }
