@@ -10,4 +10,11 @@
         <item name="android:windowLightNavigationBar">false</item>
     </style>
 
+    <!-- Contextual sheet over the caller: opaque sheet surface, transparent Activity window. -->
+    <style name="Theme.NOUSOrbit.LinkSheet" parent="Theme.NOUSOrbit">
+        <item name="android:windowIsTranslucent">true</item>
+        <item name="android:windowBackground">@android:color/transparent</item>
+        <item name="android:backgroundDimEnabled">false</item>
+        <item name="android:windowNoTitle">true</item>
+    </style>
 </resources>

@@ -1,4 +1,6 @@
-# Orbit Link Engine: next iteration (proposal)
+# Orbit Link Engine: next iteration
+
+Owner prioritized P1 Link Sheet before P0. See LINK-SHEET.md for the implemented scope and pending validation. Other proposals remain unapproved.
 
 Product identity: lightweight local link router, not a browser. No automatic access to in-tab traffic or authenticated browser state. No compatibility dashboard, host, WebView, overlay, or new permissions by default.
 

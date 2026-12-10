@@ -185,4 +185,18 @@
     <string name="dock_browser">Abrir</string>
     <string name="lab_title">Comparar modos</string>
     <string name="lab_help">Teste o mesmo link em cada modo sem alterar suas configurações. As regras de sites não se aplicam ao teste; a preferência de downloads continua ativa.</string>
+    <string name="link_sheet_eyebrow">ORBIT · OPÇÕES DO LINK</string>
+    <string name="link_sheet_download">Provável download direto</string>
+    <string name="link_sheet_web">Link da web</string>
+    <string name="link_sheet_original">Original</string>
+    <string name="link_sheet_clean">Link limpo</string>
+    <string name="link_sheet_destination">Destino sugerido</string>
+    <string name="link_sheet_choose">Escolha um destino antes de abrir.</string>
+    <string name="link_sheet_resolving">Identificando o destino…</string>
+    <string name="link_sheet_native">Abrir no aplicativo</string>
+    <string name="link_sheet_tab">Abrir em Custom Tab</string>
+    <string name="link_sheet_qr">QR code</string>
+    <string name="link_sheet_reveal">Exibir endereço selecionado</string>
+    <string name="link_sheet_hide">Ocultar endereço</string>
+    <string name="link_sheet_edit">Editar link</string>
 </resources>

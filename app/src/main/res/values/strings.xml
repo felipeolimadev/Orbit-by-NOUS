@@ -185,4 +185,18 @@
     <string name="dock_browser">Browser</string>
     <string name="lab_title">Compare modes</string>
     <string name="lab_help">Try the same link in each mode without changing your settings. Site rules are skipped for this test; download preferences still apply.</string>
+    <string name="link_sheet_eyebrow">ORBIT · LINK OPTIONS</string>
+    <string name="link_sheet_download">Likely direct download</string>
+    <string name="link_sheet_web">Web link</string>
+    <string name="link_sheet_original">Original</string>
+    <string name="link_sheet_clean">Clean link</string>
+    <string name="link_sheet_destination">Suggested destination</string>
+    <string name="link_sheet_choose">Choose a destination before opening.</string>
+    <string name="link_sheet_resolving">Finding the destination…</string>
+    <string name="link_sheet_native">Open in app</string>
+    <string name="link_sheet_tab">Open in Custom Tab</string>
+    <string name="link_sheet_qr">QR code</string>
+    <string name="link_sheet_reveal">Reveal selected URL</string>
+    <string name="link_sheet_hide">Hide URL</string>
+    <string name="link_sheet_edit">Edit link</string>
 </resources>

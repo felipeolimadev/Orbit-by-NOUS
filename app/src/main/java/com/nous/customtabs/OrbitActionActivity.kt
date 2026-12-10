@@ -3,6 +3,7 @@ package com.nous.customtabs
 import android.content.ClipData
 import android.content.ClipboardManager
 import android.content.Intent
+import androidx.core.net.toUri
 import android.os.Bundle
 import android.os.PersistableBundle
 import android.content.ClipDescription
@@ -53,7 +54,8 @@ class OrbitActionActivity : ComponentActivity() {
         }
         if (savedInstanceState != null || uri == null || !WebUrlPolicy.isValid(uri.toString()) ||
             action !in setOf(COPY, SHARE, OPEN_WITH, RULE, FOLIO, MORE, BROWSER_HANDOFF)) { fail(); return }
-        val clean = UrlCleaner.clean(uri)
+        val analysis = LinkAnalysis.inspect(uri.toString()) ?: run { fail(); return }
+        val clean = analysis.cleaned.toUri()
         lifecycleScope.launch {
             try {
                 val prefs = container.preferences.snapshot()

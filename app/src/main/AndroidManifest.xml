@@ -53,7 +53,7 @@
             </intent-filter>
         </activity>
 
-        <activity android:name=".LinkToolsActivity" android:exported="true" android:excludeFromRecents="true" android:windowSoftInputMode="adjustResize">
+        <activity android:name=".LinkToolsActivity" android:exported="true" android:excludeFromRecents="true" android:theme="@style/Theme.NOUSOrbit.LinkSheet" android:windowSoftInputMode="adjustResize">
             <intent-filter>
                 <action android:name="android.intent.action.SEND" />
                 <category android:name="android.intent.category.DEFAULT" />

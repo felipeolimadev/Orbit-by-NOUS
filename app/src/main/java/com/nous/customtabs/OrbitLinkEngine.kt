@@ -15,13 +15,24 @@ internal sealed interface LinkDecision {
     data object NoProvider : LinkDecision
 }
 
+/** Local, immutable analysis for both routing and contextual actions. */
+internal data class LinkAnalysis(val original: String, val cleaned: String, val likelyDownload: Boolean) {
+    fun selected(clean: Boolean): String = if (clean) cleaned else original
+
+    companion object {
+        fun inspect(raw: String): LinkAnalysis? {
+            if (raw.length > 8192 || !WebUrlPolicy.isValid(raw)) return null
+            val download = DownloadPolicy.likely(raw)
+            return LinkAnalysis(raw, if (download) raw else WebUrlPolicy.clean(raw), download)
+        }
+    }
+}
+
 internal class OrbitLinkEngine(private val self: String, private val targets: LinkTargets) {
     suspend fun resolve(raw: String, prefs: OrbitPreferences): LinkDecision {
-        if (raw.length > 8192 || !WebUrlPolicy.isValid(raw)) return LinkDecision.Invalid
-        val likelyDownload = DownloadPolicy.likely(raw)
-        val download = likelyDownload && prefs.downloadMode != DownloadMode.OFF
-        // Keep signed/download URLs exact, even if the user chooses to stay in tabs.
-        val link = if (!likelyDownload && prefs.stripTrackingParams) WebUrlPolicy.clean(raw) else raw
+        val analysis = LinkAnalysis.inspect(raw) ?: return LinkDecision.Invalid
+        val download = analysis.likelyDownload && prefs.downloadMode != DownloadMode.OFF
+        val link = analysis.selected(prefs.stripTrackingParams)
         val rule = RoutingPolicy.match(link, prefs.rules)
         val mode = RoutingPolicy.presentation(prefs.presentation, rule)
         val candidates = targets.browsers(link).filter { it.isNotBlank() && it != self }.distinct()
