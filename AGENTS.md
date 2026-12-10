@@ -129,6 +129,6 @@ After successful main CI compilation, unit tests and lint, publish the verified 
 
 CI APKs must use the run-based versionCode/versionName, the exact post-sync source SHA and locked Design System identity, and the existing persistent CI signing certificate. Do not silently rotate or regenerate missing signing keys. The APK identity gate and checksum binding must pass before private prerelease publication. Preserve the About Orbit metadata and Home build label. See docs/CI.md for initialization and migration constraints.
 
-## Manual CI and FAST delivery (current policy)
+## FAST delivery (current policy)
 
-Only Design-System-NOUS has automatic commit-triggered builds. Orbit Actions run only on explicit `workflow_dispatch`; do not trigger builds for routine commits or upstream publication. FAST publishes the signature-verified APK before tests and lint; validation records apply only to the exact APK digest and pinned source. Validated/full retain their gates.
+FAST publishes the signature-verified APK before tests and lint; validation records apply only to the exact APK digest and pinned source. Validated/full retain their gates.

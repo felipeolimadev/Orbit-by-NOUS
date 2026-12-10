@@ -1,6 +1,6 @@
 # GitHub Actions APK
 
-Manual dispatch uses JDK 21, Android API 37 and the exact synchronized private NOUS Maven package. FAST publishes the signature-verified APK before tests and lint; validated/full retain their pre-publication gates. Instrumentation APK compilation is full only. Device instrumentation execution is separate. The APK identity gate inspects the actual package/version, DEX class definitions, embedded commit and library markers, resources, and certificate. Actions uploads the raw APK (14 days) and a separate reports archive. Private prereleases use ci-<run>-<attempt>, exact built commit, APK, checksums, signing report and build-info.json. Stable releases remain owner-approved.
+Main pushes and manual dispatch use JDK 21, Android API 37 and the exact synchronized private NOUS Maven package. FAST publishes the signature-verified APK before tests and lint; validated/full retain their pre-publication gates. Instrumentation APK compilation is full only. Device instrumentation execution is separate. The APK identity gate inspects the actual package/version, DEX class definitions, embedded commit and library markers, resources, and certificate. Actions uploads the raw APK (14 days) and a separate reports archive. Private prereleases use ci-<run>-<attempt>, exact built commit, APK, checksums, signing report and build-info.json. Stable releases remain owner-approved.
 
 ## Build identity
 
@@ -17,5 +17,3 @@ Use NOUS_PACKAGES_USER and NOUS_PACKAGES_TOKEN with upstream repository, Actions
 ## Final artifact signing
 
 Build 13 compiled and produced a valid v2-signed APK with certificate DN CN=Orbit CI, O=NOUS. Its archived original-signing report used the newer apksigner scheme-specific label "V2 Signer: certificate SHA-256 digest:" instead of "Signer #1 certificate SHA-256 digest:". The old verifier did not recognize this format. A redundant second signing attempt failed because apksigner consumed two password lines from a single-line file. The pipeline now records the original Gradle-signed APK certificate and verifies its exact SHA-256 against the existing persistent keystore fingerprint, without re-signing. The verifier accepts numbered and scheme-specific formats, requires an explicit single signer for scheme-specific reports, rejects conflicting digests, and ignores source stamps/public keys. Regression tests include the actual Build 13 report format. No key rotation or verification bypass. Gradle build-output cache remains disabled during validation; dependency caching remains enabled.
-
-No automatic consumer builds on push or upstream publication. Benchmarks are manual.
