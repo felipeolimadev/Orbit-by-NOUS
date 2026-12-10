@@ -28,8 +28,12 @@ cp -- "$apk" "$out/$app.apk"
 apksigner="$(find "$ANDROID_HOME/build-tools" -name apksigner -type f | sort -V | tail -1)"
 test -n "$apksigner"
 "$apksigner" verify --verbose --print-certs "$out/$app.apk" > "$out/signing.txt"
-actual="$(sed -n 's/^Signer #1 certificate SHA-256 digest: //p' "$out/signing.txt")"
-[[ "$actual" == "$fingerprint" ]] || { echo "::error::APK certificate differs from verified fingerprint"; exit 1; }
+python3 - "$out/signing.txt" "$fingerprint" <<'PY'
+import pathlib, runpy, sys
+parse = runpy.run_path("tools/verify-ci-apk.py")["signer_fingerprints"]
+if parse(pathlib.Path(sys.argv[1]).read_text()) != {1: sys.argv[2]}:
+    raise SystemExit("APK certificate differs from verified fingerprint")
+PY
 (cd "$out" && sha256sum "$app.apk" > SHA256SUMS.txt)
 export RELEASE_SHA="$sha" RELEASE_APP="$app" RELEASE_OUT="$out" RELEASE_VALIDATION="$validation" RELEASE_PROFILE="$profile"
 python3 - <<'PY'
