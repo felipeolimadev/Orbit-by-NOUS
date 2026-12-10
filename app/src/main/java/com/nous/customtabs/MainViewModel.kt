@@ -45,7 +45,7 @@ class MainViewModel(private val container: AppContainer) : ViewModel() {
                 container.preferences.preferences.collect { p ->
                     mutableState.update { it.copy(preferences = p, preferencesReady = true) }
                     if (p.warmup) p.selectedBrowserPackage?.takeIf { pkg -> uiState.value.browsers.any { it.packageName == pkg } }?.let { container.sessions.warm(it) }
-                    if (!p.warmup && !p.actions && p.presentation == TabPresentation.FULL && p.rules.none { it.presentation == TabPresentation.ADAPTIVE }) container.sessions.clear()
+                    if (!p.warmup && !p.actions && p.presentation == TabPresentation.FULL && p.rules.none { it.presentation in setOf(TabPresentation.ADAPTIVE, TabPresentation.HOST) }) container.sessions.clear()
                 }
             } catch (e: CancellationException) { throw e }
             catch (_: Exception) { mutableState.update { it.copy(preferencesReady = false, preferencesError = true) } }

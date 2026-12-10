@@ -25,8 +25,22 @@ internal object TabLauncher {
     }
 
     suspend fun open(activity: Activity, container: AppContainer, target: String, uri: Uri,
-             prefs: OrbitPreferences, mode: TabPresentation, canLaunch: () -> Boolean = { true }): Boolean {
+             prefs: OrbitPreferences, mode: TabPresentation, hosted: Boolean = false, canLaunch: () -> Boolean = { true }): Boolean {
         if (target.isBlank() || target == activity.packageName || !WebUrlPolicy.isValid(uri.toString())) return false
+        if (mode == TabPresentation.HOST) {
+            if (target !in container.browsers.candidatesFor(uri)) return false
+            currentCoroutineContext().ensureActive()
+            return runCatching {
+                check(canLaunch())
+                val token = container.pendingHost.offer(LinkChoice(uri, prefs, mode, target))
+                try {
+                    activity.startActivity(Intent(activity, OrbitHostActivity::class.java).putExtra(OrbitHostActivity.TOKEN, token))
+                } catch (e: Exception) {
+                    container.pendingHost.cancel(token)
+                    throw e
+                }
+            }.isSuccess
+        }
         if (mode.external) {
             if (!container.browsers.canOpenExternal(target, uri, mode)) return false
             currentCoroutineContext().ensureActive()
@@ -36,8 +50,9 @@ internal object TabLauncher {
             }.isSuccess
         }
         if (mode !in setOf(TabPresentation.FULL, TabPresentation.ADAPTIVE)) return false
+        if (target !in container.browsers.candidatesFor(uri)) return false
         val partial = mode == TabPresentation.ADAPTIVE
-        val session = container.sessions.prepare(target, prefs.warmup, partial, prefs.actions)
+        val session = container.sessions.prepare(target, prefs.warmup, partial, prefs.actions || hosted)
         currentCoroutineContext().ensureActive()
         return runCatching {
             val builder = (if (session == null) CustomTabsIntent.Builder() else CustomTabsIntent.Builder(session))
@@ -57,8 +72,9 @@ internal object TabLauncher {
             when (mode) {
                 TabPresentation.ADAPTIVE -> {
                     builder.setActivitySideSheetBreakpointDp(600)
-                    builder.setInitialActivityWidthPx((width * 0.65f).toInt().coerceAtLeast(1))
-                    builder.setInitialActivityHeightPx((height * 0.7f).toInt().coerceAtLeast(1))
+                    if (hosted) builder.setBackgroundInteractionEnabled(true)
+                    builder.setInitialActivityWidthPx((width * (if (hosted) 0.60f else 0.65f)).toInt().coerceAtLeast(1))
+                    builder.setInitialActivityHeightPx((height * (if (hosted) 0.58f else 0.7f)).toInt().coerceAtLeast(1))
                 }
                 else -> Unit
             }
@@ -74,6 +90,7 @@ internal object TabLauncher {
                 builder.addMenuItem(activity.getString(R.string.action_rule), pending(activity, OrbitActionActivity.RULE))
                 builder.addMenuItem(activity.getString(R.string.action_open_with), pending(activity, OrbitActionActivity.OPEN_WITH))
                 builder.addMenuItem(activity.getString(R.string.open_in_browser), pending(activity, OrbitActionActivity.BROWSER_HANDOFF))
+                if (!hosted) {
                 val remote = RemoteViews(activity.packageName, R.layout.orbit_secondary_toolbar)
                 val dark = prefs.colorScheme == PreferencesRepository.ColorScheme.DARK ||
                     prefs.colorScheme == PreferencesRepository.ColorScheme.SYSTEM &&
@@ -94,6 +111,7 @@ internal object TabLauncher {
                     remote.setContentDescription(R.id.orbit_toolbar_folio, activity.getString(R.string.open_in_browser))
                 }
                 builder.setSecondaryToolbarViews(remote, ids, pending(activity, if (folio) OrbitActionActivity.DOCK else OrbitActionActivity.DOCK_NO_FOLIO))
+                }
             }
             val tab = builder.build()
             tab.intent.setPackage(target)

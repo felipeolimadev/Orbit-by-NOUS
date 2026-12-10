@@ -36,7 +36,7 @@ android {
     compileSdk = libs.versions.compileSdk.get().toInt()
 
     defaultConfig {
-        applicationId = "com.nous.customtabs"
+        applicationId = "com.nous.customtabs.lab"
         minSdk = 31
         targetSdk = libs.versions.targetSdk.get().toInt()
         versionCode = ciVersionCode

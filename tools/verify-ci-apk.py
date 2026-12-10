@@ -22,6 +22,8 @@ REQUIRED_CLASSES = {
     "Lcom/nous/customtabs/SettingsBackup;",
     "Lcom/nous/customtabs/FolioBridge;",
     "Lcom/nous/customtabs/DownloadPolicy;",
+    "Lcom/nous/customtabs/OrbitLinkEngine;",
+    "Lcom/nous/customtabs/OrbitHostActivity;",
     "Lcom/nous/customtabs/ui/components/GettingStartedKt;",
     "Lcom/nous/customtabs/SitePresets;",
     "Lcom/nous/customtabs/ui/components/PopularSitesKt;",
@@ -89,7 +91,7 @@ def main():
     badging = subprocess.check_output([str(tool/"aapt"),"dump","badging",str(args.apk)],text=True)
     version_name = f"1.0.0-ci.{args.run_number}.{args.attempt}"
     version_code = args.run_number*1000+args.attempt
-    expected = f"name='com.nous.customtabs' versionCode='{version_code}' versionName='{version_name}'"
+    expected = f"name='com.nous.customtabs.lab' versionCode='{version_code}' versionName='{version_name}'"
     if expected not in badging:
         raise SystemExit("Wrong APK package/version")
     lock = json.loads(pathlib.Path("gradle/nous-design-system.lock.json").read_text())
@@ -105,7 +107,7 @@ def main():
     if any(x.encode("ascii") not in strings for x in markers):
         raise SystemExit("APK provenance markers do not match source and dependency lock")
     resources = subprocess.check_output([str(tool/"aapt2"),"dump","resources",str(args.apk)],text=True)
-    for resource in ("nav_home","nav_rules","nav_settings","about_orbit","warmup_title","orbit_actions_title","mode_adaptive","personalize_site","conflict_title","tools_title","backup_title","mode_native","dock_toggle","popular_sites","download_settings"):
+    for resource in ("nav_home","nav_rules","nav_settings","about_orbit","warmup_title","orbit_actions_title","mode_adaptive","personalize_site","conflict_title","tools_title","backup_title","mode_native","dock_toggle","popular_sites","download_settings","mode_host","lab_title"):
         if not re.search(r"\bstring/"+resource+r"\b",resources):
             raise SystemExit("Missing feature resource: "+resource)
     report = subprocess.check_output([str(tool/"apksigner"),"verify","--verbose","--print-certs",str(args.apk)],text=True)
@@ -115,7 +117,7 @@ def main():
         raise SystemExit(f"APK certificate mismatch: expected SHA-256 {expected_fingerprint}; detected {fingerprints}; recognized signer count {len(fingerprints)}")
     with args.apk.open("rb") as f:
         digest=hashlib.file_digest(f,"sha256").hexdigest()
-    info={"package":"com.nous.customtabs","version_code":version_code,"version_name":version_name,"commit":args.commit,"design_system":lock,"signing_sha256":expected_fingerprint,"apk_sha256":digest,"features":sorted(REQUIRED_CLASSES),"verified":True}
+    info={"package":"com.nous.customtabs.lab","version_code":version_code,"version_name":version_name,"commit":args.commit,"design_system":lock,"signing_sha256":expected_fingerprint,"apk_sha256":digest,"features":sorted(REQUIRED_CLASSES),"verified":True}
     args.output.write_text(json.dumps(info,indent=2)+"\n")
     print("Verified APK package, version, DEX features, resource IDs, provenance and signing certificate")
 

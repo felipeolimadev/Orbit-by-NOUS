@@ -1,3 +1,5 @@
+> **Orbit Lab — experimental branch.** Installs alongside Orbit as `com.nous.customtabs.lab` with independent settings. This branch does not publish production releases. Use the Compare modes card to test full, adaptive, hosted and chooser flows against the same link. Host requests a partial Custom Tab over its own Activity, not true embedding. The host only knows the initial processed link. See [experiment plan and manual validation](docs/exec-plans/active/orbit-host-experiment/PLAN.md).
+
 # Orbit by NOUS
 
 [![License](https://img.shields.io/badge/license-Apache--2.0-blue.svg)](LICENSE)

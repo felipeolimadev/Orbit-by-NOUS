@@ -132,3 +132,7 @@ CI APKs must use the run-based versionCode/versionName, the exact post-sync sour
 ## FAST delivery (current policy)
 
 FAST publishes the signature-verified APK before tests and lint; validation records apply only to the exact APK digest and pinned source. Validated/full retain their gates.
+
+## Experimental branch override
+
+On experiment/orbit-link-engine-host only: Orbit Lab uses application ID com.nous.customtabs.lab, an independent preference store, explicit anti-loop exclusion of both production and lab IDs, and a private OrbitHostActivity. Host is a partial Custom Tab over an Activity, not embedding. The original invisible RedirectActivity remains an intent trampoline. Do not publish Lab into production Releases; deliver raw signed CI artifacts through the branch-specific workflow. Preserve exact Design System pin verification and NOUS signing. Read docs/exec-plans/active/orbit-host-experiment/PLAN.md before further changes. No new permissions or production branch edits; do not merge without owner approval and physical evidence.

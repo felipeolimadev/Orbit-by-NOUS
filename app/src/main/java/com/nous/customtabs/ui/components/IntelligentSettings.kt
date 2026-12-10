@@ -21,6 +21,7 @@ internal fun modeLabel(mode: TabPresentation): String = stringResource(when (mod
     TabPresentation.DEFAULT -> R.string.mode_default
     TabPresentation.FULL -> R.string.mode_full
     TabPresentation.ADAPTIVE -> R.string.mode_adaptive
+    TabPresentation.HOST -> R.string.mode_host
     TabPresentation.ASK -> R.string.mode_ask
     TabPresentation.NATIVE -> R.string.mode_native
 })
@@ -33,6 +34,7 @@ fun IntelligentSettings(viewModel: MainViewModel) {
     NousSettingsGroup(stringResource(R.string.presentation_title)) {
         PresentationOptions(p.presentation, viewModel::setPresentation, enabled = enabled)
         Text(stringResource(R.string.optional_features_note))
+        if (p.presentation == TabPresentation.HOST) Text(stringResource(R.string.host_help))
         NousSettingsSwitch(stringResource(R.string.animations_title), null, p.animations, viewModel::setAnimations, enabled = enabled)
     }
     NousSettingsGroup(stringResource(R.string.performance_title)) {

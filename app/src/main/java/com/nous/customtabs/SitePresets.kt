@@ -22,7 +22,7 @@ internal object SitePresets {
     fun append(existing: List<DomainRule>, preset: SitePreset, mode: TabPresentation, provider: String?,
                ids: List<String>): List<DomainRule> {
         require(preset in all && ids.size == preset.hosts.size)
-        require(mode in setOf(TabPresentation.DEFAULT, TabPresentation.FULL, TabPresentation.ADAPTIVE, TabPresentation.ASK, TabPresentation.NATIVE))
+        require(mode in setOf(TabPresentation.DEFAULT, TabPresentation.FULL, TabPresentation.ADAPTIVE, TabPresentation.HOST, TabPresentation.ASK, TabPresentation.NATIVE))
         require(if (mode == TabPresentation.NATIVE) provider in preset.packages else provider == null)
         val proposed = preset.hosts.zip(ids).map { (host, id) ->
             requireNotNull(RoutingPolicy.normalize(DomainRule(id, host, true, provider = provider, presentation = mode)))
