@@ -7,11 +7,21 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import com.felipeserver.nous.designsystem.components.*
+import com.felipeserver.nous.designsystem.components.NousButton
+import com.felipeserver.nous.designsystem.components.NousButtonStyle
+import com.felipeserver.nous.designsystem.components.NousCard
+import com.felipeserver.nous.designsystem.components.NousDialog
+import com.felipeserver.nous.designsystem.components.NousTextField
 import com.felipeserver.nous.designsystem.foundation.NousSpacing
 import com.felipeserver.nous.designsystem.patterns.NousSettingsGroup
 import com.felipeserver.nous.designsystem.patterns.NousSettingsSwitch
-import com.nous.customtabs.*
+import com.nous.customtabs.DomainRule
+import com.nous.customtabs.MainViewModel
+import com.nous.customtabs.OrbitUiState
+import com.nous.customtabs.R
+import com.nous.customtabs.RoutingPolicy
+import com.nous.customtabs.SessionStatus
+import com.nous.customtabs.TabPresentation
 import java.util.UUID
 
 @Composable
