@@ -82,3 +82,9 @@ jobs:
             app/build/test-results/
           if-no-files-found: ignore
           retention-days: 14
+      - name: Publish verified APK prerelease
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          bash tools/publish-ci-apk.sh Orbit "$RUNNER_TEMP/Orbit-debug-$GITHUB_RUN_NUMBER-$GITHUB_RUN_ATTEMPT.apk"
