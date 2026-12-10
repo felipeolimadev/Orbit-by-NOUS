@@ -5,14 +5,21 @@ apk="${2:?APK required}"
 [[ "$GITHUB_REF" == refs/heads/main ]] || { echo "::error::CI releases require main"; exit 1; }
 [[ "$(gh repo view "$GITHUB_REPOSITORY" --json isPrivate --jq .isPrivate)" == true ]] || { echo "::error::Refusing CI release in a non-private repository"; exit 1; }
 test -s "$apk"
+profile="${NOUS_VALIDATION_PROFILE:-validated}"
+case "$profile" in
+  fast) validation="APK built and signature verified; unit tests and lint pending or not run" ;;
+  validated) validation="Unit tests and lint passed; device tests not run" ;;
+  full) validation="Unit tests, lint and instrumentation APK compilation passed; device tests not run" ;;
+  *) echo "::error::Unknown validation profile"; exit 1 ;;
+esac
 test -s "$RUNNER_TEMP/orbit-apk-verification.json"
 test "$(git ls-remote origin refs/heads/main | cut -f1)" = "$(git rev-parse HEAD)" || { echo "::error::main advanced; refusing stale publication"; exit 1; }
 fingerprint="$(python3 -c 'import json,sys; print(json.load(open(sys.argv[1]))["signing_sha256"])' "$RUNNER_TEMP/orbit-apk-verification.json")"
 [[ "$fingerprint" =~ ^[0-9a-f]{64}$ ]] || { echo "::error::Invalid verified fingerprint"; exit 1; }
 prior="$(gh api --paginate "repos/$GITHUB_REPOSITORY/releases?per_page=100" --jq '.[].body')"
 while IFS= read -r previous; do
-  [[ -z "$previous" || "$previous" == "$fingerprint" ]] || { echo "::error::Persistent signing certificate differs from previous release; refusing publication"; exit 1; }
-done < <(sed -n 's/^Persistent signing certificate SHA-256: \([0-9a-f]\{64\}\).*/\1/p' <<< "$prior")
+  [[ -z "$previous" || "$previous" == "$fingerprint" ]] || { echo "::error::Unified signing certificate differs from a previous unified release; refusing publication"; exit 1; }
+done < <(sed -n 's/^NOUS unified signing certificate SHA-256: \([0-9a-f]\{64\}\).*/\1/p' <<< "$prior")
 sha="$(git rev-parse HEAD)"
 tag="ci-$GITHUB_RUN_NUMBER-$GITHUB_RUN_ATTEMPT"
 out="$(mktemp -d "$RUNNER_TEMP/nous-release.XXXXXX")"
@@ -24,12 +31,12 @@ test -n "$apksigner"
 actual="$(sed -n 's/^Signer #1 certificate SHA-256 digest: //p' "$out/signing.txt")"
 [[ "$actual" == "$fingerprint" ]] || { echo "::error::APK certificate differs from verified fingerprint"; exit 1; }
 (cd "$out" && sha256sum "$app.apk" > SHA256SUMS.txt)
-export RELEASE_SHA="$sha" RELEASE_APP="$app" RELEASE_OUT="$out"
+export RELEASE_SHA="$sha" RELEASE_APP="$app" RELEASE_OUT="$out" RELEASE_VALIDATION="$validation" RELEASE_PROFILE="$profile"
 python3 - <<'PY'
 import hashlib, json, os, pathlib
 out = pathlib.Path(os.environ["RELEASE_OUT"])
 lock = pathlib.Path("gradle/nous-design-system.lock.json")
-info = {"app": os.environ["RELEASE_APP"], "commit": os.environ["RELEASE_SHA"], "run_id": os.environ["GITHUB_RUN_ID"], "run_number": os.environ["GITHUB_RUN_NUMBER"], "run_attempt": os.environ["GITHUB_RUN_ATTEMPT"], "design_system": json.loads(lock.read_text()) if lock.is_file() else None, "variant": "debug", "validation": "configured CI gates passed"}
+info = {"app": os.environ["RELEASE_APP"], "commit": os.environ["RELEASE_SHA"], "run_id": os.environ["GITHUB_RUN_ID"], "run_number": os.environ["GITHUB_RUN_NUMBER"], "run_attempt": os.environ["GITHUB_RUN_ATTEMPT"], "design_system": json.loads(lock.read_text()) if lock.is_file() else None, "variant": "debug", "validation": os.environ["RELEASE_VALIDATION"], "profile": os.environ["RELEASE_PROFILE"]}
 verification=json.loads((pathlib.Path(os.environ["RUNNER_TEMP"])/"orbit-apk-verification.json").read_text())
 assert verification["verified"] and verification["commit"]==info["commit"]
 with (out / (info["app"]+".apk")).open("rb") as f:
@@ -37,6 +44,20 @@ with (out / (info["app"]+".apk")).open("rb") as f:
 info.update({"version_name":verification["version_name"],"version_code":verification["version_code"],"signing_sha256":verification["signing_sha256"],"apk_verification":verification})
 (out / "build-info.json").write_text(json.dumps(info, indent=2) + "\n")
 PY
-printf "Automated debug prerelease; configured build, unit tests and lint passed.\n\nSource: %s\n\nWorkflow: %s/%s/actions/runs/%s\n\nSee build-info.json, signing.txt and SHA256SUMS.txt. Not a stable or device-approved release.\n" "$sha" "$GITHUB_SERVER_URL" "$GITHUB_REPOSITORY" "$GITHUB_RUN_ID" > "$out/notes.md"
-printf "\nPersistent signing certificate SHA-256: %s\n" "$fingerprint" >> "$out/notes.md"
-gh release create "$tag" "$out/$app.apk" "$out/SHA256SUMS.txt" "$out/build-info.json" "$out/signing.txt" --repo "$GITHUB_REPOSITORY" --target "$sha" --prerelease --latest=false --title "$app — Build $GITHUB_RUN_NUMBER.$GITHUB_RUN_ATTEMPT" --notes-file "$out/notes.md"
+printf "Automated debug prerelease; %s.\n\nSource: %s\n\nWorkflow: %s/%s/actions/runs/%s\n\nSee build-info.json, signing.txt and SHA256SUMS.txt. Not a stable or device-approved release.\n" "$validation" "$sha" "$GITHUB_SERVER_URL" "$GITHUB_REPOSITORY" "$GITHUB_RUN_ID" > "$out/notes.md"
+printf "\nNOUS unified signing certificate SHA-256: %s\n" "$fingerprint" >> "$out/notes.md"
+# An interrupted publication leaves a draft, never a partially uploaded public release.
+if gh release view "$tag" --repo "$GITHUB_REPOSITORY" --json isDraft,targetCommitish > "$out/existing.json" 2>/dev/null; then
+  [[ "$(jq -r .targetCommitish "$out/existing.json")" == "$sha" ]] || { echo "::error::Existing release target mismatch"; exit 1; }
+  if [[ "$(jq -r .isDraft "$out/existing.json")" != true ]]; then
+    mkdir -p "$out/check"
+    gh release download "$tag" --repo "$GITHUB_REPOSITORY" --pattern "$app.apk" --pattern build-info.json --dir "$out/check"
+    cmp "$out/$app.apk" "$out/check/$app.apk"
+    jq -e --arg sha "$sha" --arg profile "$profile" '.commit==$sha and .profile==$profile' "$out/check/build-info.json" > /dev/null
+    exit 0
+  fi
+else
+  gh release create "$tag" --repo "$GITHUB_REPOSITORY" --target "$sha" --draft --prerelease --latest=false --title "$app — Build $GITHUB_RUN_NUMBER.$GITHUB_RUN_ATTEMPT [$profile]" --notes-file "$out/notes.md"
+fi
+gh release upload "$tag" "$out/$app.apk" "$out/SHA256SUMS.txt" "$out/build-info.json" "$out/signing.txt" --repo "$GITHUB_REPOSITORY" --clobber
+gh release edit "$tag" --repo "$GITHUB_REPOSITORY" --draft=false --prerelease --latest=false

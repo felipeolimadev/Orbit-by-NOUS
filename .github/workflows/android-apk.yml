@@ -1,159 +1,32 @@
-name: Android APK
+name: NOUS Android APK
 on:
   push:
     branches: [main]
-    paths-ignore:
-      - '**/*.md'
-      - 'docs/**'
-  workflow_dispatch:
   repository_dispatch:
     types: [nous-design-system-published]
+  workflow_dispatch:
+    inputs:
+      profile:
+        description: Build profile (full compiles instrumentation APK, no device run)
+        type: choice
+        options: [fast, validated, full, benchmark, probe]
+        default: fast
+      sync:
+        description: Update to latest verified Design System before building
+        type: boolean
+        default: false
 permissions:
   contents: write
   packages: read
 concurrency:
-  group: orbit-android-${{ github.ref }}
-  cancel-in-progress: true
+  group: nous-apk-${{ github.ref }}-${{ github.event_name == 'workflow_dispatch' && inputs.profile || 'automatic' }}
+  cancel-in-progress: ${{ github.event_name != 'workflow_dispatch' }}
 jobs:
-  build:
-    if: github.ref == 'refs/heads/main'
-    runs-on: ubuntu-latest
-    timeout-minutes: 40
-    steps:
-      - uses: actions/checkout@v4
-        with:
-          persist-credentials: true
-      - uses: actions/setup-java@v4
-        with:
-          distribution: temurin
-          java-version: '21'
-      - uses: gradle/actions/setup-gradle@v4
-        with:
-          cache-disabled: false
-          cache-read-only: ${{ github.ref != 'refs/heads/main' }}
-      - uses: android-actions/setup-android@v3
-        with:
-          packages: platform-tools
-      - name: Install Android API 37
-        shell: bash
-        run: |
-          set -euo pipefail
-          if ! test -f "$ANDROID_HOME/platforms/android-37/android.jar" && ! test -f "$ANDROID_HOME/platforms/android-37.0/android.jar"; then
-            sdkmanager 'platforms;android-37' || sdkmanager 'platforms;android-37.0'
-          fi
-          test -f "$ANDROID_HOME/platforms/android-37/android.jar" || test -f "$ANDROID_HOME/platforms/android-37.0/android.jar"
-      - name: Retrieve private package credentials from Bitwarden
-        uses: bitwarden/sm-action@f1de238fc00c738c56140796018be9084c2b5d21 # v2
-        with:
-          access_token: ${{ secrets.BWS_ACCESS_TOKEN }}
-          secrets: |
-            9300ad15-148f-474f-8c30-b51c00d62616 > NOUS_PACKAGES_USER
-            4807a9ae-8fec-4657-a718-b51c00d67c13 > NOUS_PACKAGES_TOKEN
-      - name: Sync published Design System and commit lock
-        run: |
-          test "$(git ls-remote origin refs/heads/main | cut -f1)" = "$GITHUB_SHA" || { echo '::error::main advanced'; exit 1; }
-          python3 tools/test_sync_design_system_auth.py
-          if [[ "$GITHUB_EVENT_NAME" == push ]]; then
-            python3 tools/sync_design_system.py --verify-pinned
-          else
-            python3 tools/sync_design_system.py --write --wait-seconds 0
-            if ! git diff --quiet -- gradle/nous-design-system.lock.json; then
-              git add gradle/nous-design-system.lock.json
-              git -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' commit -m 'Sync published NOUS Design System'
-              git push origin HEAD:main
-            fi
-          fi
-          python3 tools/nous_check.py . --consumer
-      - name: Retrieve NOUS signing secrets from Bitwarden
-        uses: bitwarden/sm-action@f1de238fc00c738c56140796018be9084c2b5d21 # v2
-        with:
-          access_token: ${{ secrets.BWS_ACCESS_TOKEN }}
-          secrets: |
-            7cf9150f-a199-46b0-a602-b51c00d50740 > NOUS_SIGNING_KEYSTORE_BASE64
-            264d5538-e35a-4f86-83db-b51c00d530e9 > NOUS_SIGNING_STORE_PASSWORD
-            6166bf5c-3e93-4597-8e9e-b51c00d553db > NOUS_SIGNING_KEY_ALIAS
-            f6a91f67-e8d2-42a2-a4db-b51c00d581cc > NOUS_SIGNING_KEY_PASSWORD
-            6fe0977c-29d7-4b51-a3db-b51c00d5b7fa > NOUS_SIGNING_SHA256
-            98af6278-4b21-4368-8cf3-b51c00d5caf4 > NOUS_SIGNING_SHA1
-      - name: Prepare and verify unified signing key
-        shell: bash
-        run: |
-          set -euo pipefail
-          python3 tools/nous_signing.py prepare "$RUNNER_TEMP/nous-signing"
-          echo "NOUS_SIGNING_KEYSTORE_PATH=$RUNNER_TEMP/nous-signing/key.p12" >> "$GITHUB_ENV"
-          echo "NOUS_SIGNING_KEYSTORE_BASE64=" >> "$GITHUB_ENV"
-      - name: Build debug APK, unit tests and lint
-        shell: bash
-        run: |
-          set -euo pipefail
-          export ORBIT_BUILD_SHA="$(git rev-parse HEAD)"
-          bash gradlew --profile :app:assembleDebug :app:testDebugUnitTest :app:lintDebug :app:assembleDebugAndroidTest --build-cache --no-configuration-cache --stacktrace --console=plain
-      - name: Prepare single APK
-        shell: bash
-        run: |
-          set -euo pipefail
-          shopt -s nullglob
-          apks=(app/build/outputs/apk/debug/*.apk)
-          if (( ${#apks[@]} != 1 )); then
-            echo "::error::Expected exactly one APK, found ${#apks[@]}"
-            exit 1
-          fi
-          cp -- "${apks[0]}" "$RUNNER_TEMP/Orbit-debug-$GITHUB_RUN_NUMBER-$GITHUB_RUN_ATTEMPT.apk"
-      - name: Record final APK signing certificate
-        shell: bash
-        run: |
-          set -euo pipefail
-          apksigner="$(find "$ANDROID_HOME/build-tools" -name apksigner -type f | sort -V | tail -1)"
-          test -x "$apksigner"
-          apk="$RUNNER_TEMP/Orbit-debug-$GITHUB_RUN_NUMBER-$GITHUB_RUN_ATTEMPT.apk"
-          "$apksigner" verify --verbose --print-certs "$apk" > "$RUNNER_TEMP/orbit-final-signing.txt"
-      - name: Verify exact APK identity and feature classes
-        shell: bash
-        run: |
-          python3 tools/test_verify_ci_apk.py
-          python3 tools/verify-ci-apk.py "$RUNNER_TEMP/Orbit-debug-$GITHUB_RUN_NUMBER-$GITHUB_RUN_ATTEMPT.apk" --commit "$(git rev-parse HEAD)" --run-number "$GITHUB_RUN_NUMBER" --attempt "$GITHUB_RUN_ATTEMPT" --fingerprint "$RUNNER_TEMP/nous-signing/fingerprint" --output "$RUNNER_TEMP/orbit-apk-verification.json"
-      - name: Verify final APK certificate
-        shell: bash
-        run: |
-          set -euo pipefail
-          apksigner="$(find "$ANDROID_HOME/build-tools" -name apksigner -type f | sort -V | tail -1)"
-          python3 tools/nous_signing.py verify "$RUNNER_TEMP/Orbit-debug-$GITHUB_RUN_NUMBER-$GITHUB_RUN_ATTEMPT.apk" "$apksigner"
-      - name: Remove temporary signing material
-        if: always()
-        shell: bash
-        run: |
-          rm -rf -- "$RUNNER_TEMP/nous-signing"
-          for name in NOUS_SIGNING_KEYSTORE_BASE64 NOUS_SIGNING_STORE_PASSWORD NOUS_SIGNING_KEY_PASSWORD NOUS_SIGNING_KEYSTORE_PATH NOUS_PACKAGES_TOKEN; do echo "$name=" >> "$GITHUB_ENV"; done
-      - name: Upload APK directly
-        uses: actions/upload-artifact@v7
-        with:
-          path: ${{ runner.temp }}/Orbit-debug-${{ github.run_number }}-${{ github.run_attempt }}.apk
-          archive: false
-          if-no-files-found: error
-          retention-days: 14
-      - uses: actions/upload-artifact@v4
-        if: always()
-        with:
-          name: orbit-validation-reports
-          path: |
-            app/build/reports/
-            app/build/test-results/
-            ${{ runner.temp }}/orbit-apk-verification.json
-            ${{ runner.temp }}/orbit-final-signing.txt
-          if-no-files-found: ignore
-          retention-days: 14
-      - name: Publish verified APK prerelease
-        env:
-          GH_TOKEN: ${{ github.token }}
-        shell: bash
-        run: |
-          bash tools/publish-ci-apk.sh Orbit "$RUNNER_TEMP/Orbit-debug-$GITHUB_RUN_NUMBER-$GITHUB_RUN_ATTEMPT.apk"
-
-      - name: Upload Gradle performance profile
-        if: always()
-        uses: actions/upload-artifact@v4
-        with:
-          name: gradle-profile-${{ github.run_attempt }}
-          path: build/reports/profile/
-          if-no-files-found: ignore
-          retention-days: 7
+  pipeline:
+    uses: felipeolimadev/NOUS-Build-Infrastructure/.github/workflows/orbit-pipeline.yml@5b63250c67c5a12927d1b64fec952a3e3d755262
+    with:
+      profile: ${{ github.event_name == 'workflow_dispatch' && inputs.profile || 'fast' }}
+      sync: ${{ github.event_name == 'workflow_dispatch' && inputs.sync || false }}
+    secrets:
+      BWS_ACCESS_TOKEN: ${{ secrets.BWS_ACCESS_TOKEN }}
+      GRADLE_ENCRYPTION_KEY: ${{ secrets.GRADLE_ENCRYPTION_KEY }}
