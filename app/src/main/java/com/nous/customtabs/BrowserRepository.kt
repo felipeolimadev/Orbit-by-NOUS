@@ -16,6 +16,8 @@ class BrowserRepository(context: Context) {
     private val app = context.applicationContext
     private val pm = app.packageManager
     private fun view(uri: Uri) = Intent(Intent.ACTION_VIEW, uri).addCategory(Intent.CATEGORY_BROWSABLE)
+    // LinkSheet is a link router, not a browsing engine. Avoid delegation loops.
+    private fun excluded(pkg: String) = pkg == app.packageName || pkg == "fe.linksheet" || pkg.startsWith("fe.linksheet.")
     private val probe = "https://example.com".toUri()
 
     // Unscoped web queries can be filtered by Android's default-browser/domain
@@ -29,7 +31,7 @@ class BrowserRepository(context: Context) {
         val serviceIntent = Intent(CustomTabsService.ACTION_CUSTOM_TABS_CONNECTION)
         return pm.queryIntentServices(serviceIntent, 0)
             .mapNotNull { it.serviceInfo?.takeIf { s -> s.exported && s.enabled && s.applicationInfo.enabled }?.packageName }
-            .filter { it != app.packageName }.distinct()
+            .filterNot(::excluded).distinct()
             .filter { handlesWeb(it, probe) }.sorted()
     }
 
@@ -48,18 +50,29 @@ class BrowserRepository(context: Context) {
         val browsers = providers().toSet()
         pm.queryIntentActivities(view(uri), PackageManager.MATCH_ALL).mapNotNull { r ->
             val a = r.activityInfo ?: return@mapNotNull null
-            if (a.packageName == app.packageName || a.packageName in browsers || !a.exported || !a.enabled ||
+            if (excluded(a.packageName) || a.packageName in browsers || !a.exported || !a.enabled ||
                 !a.applicationInfo.enabled || handlesWeb(a.packageName, probe)) return@mapNotNull null
             runCatching { BrowserInfo(a.packageName, pm.getApplicationLabel(a.applicationInfo).toString(), pm.getApplicationIcon(a.applicationInfo), false) }.getOrNull()
         }.distinctBy { it.packageName }.sortedBy { it.appName.lowercase(Locale.ROOT) }
     }
 
     suspend fun canOpenExternal(pkg: String, uri: Uri, mode: TabPresentation): Boolean = withContext(Dispatchers.IO) {
-        if (pkg.isBlank() || pkg == app.packageName || !WebUrlPolicy.isValid(uri.toString()) || !handlesWeb(pkg, uri)) return@withContext false
+        if (pkg.isBlank() || excluded(pkg) || !WebUrlPolicy.isValid(uri.toString()) || !handlesWeb(pkg, uri)) return@withContext false
         when (mode) {
-            TabPresentation.BROWSER -> pkg in providers()
             TabPresentation.NATIVE -> pkg !in providers() && !handlesWeb(pkg, probe)
             else -> false
+        }
+    }
+
+    internal suspend fun appsForPreset(preset: SitePreset): List<BrowserInfo> = withContext(Dispatchers.IO) {
+        // Only known package names are queried, then an actual URI is revalidated at dispatch.
+        preset.packages.filterNot(::excluded).mapNotNull { pkg ->
+            if (pkg in providers() || handlesWeb(pkg, probe)) return@mapNotNull null
+            if (preset.hosts.none { handlesWeb(pkg, ("https://" + it).toUri()) }) return@mapNotNull null
+            runCatching {
+                val info = pm.getApplicationInfo(pkg, 0)
+                if (!info.enabled) null else BrowserInfo(pkg, pm.getApplicationLabel(info).toString(), pm.getApplicationIcon(info), false)
+            }.getOrNull()
         }
     }
 

@@ -46,4 +46,23 @@ class PreferencesRepositoryTest {
             assertEquals(TabPresentation.FULL, repo.snapshot().presentation)
         } finally { scope.cancel() }
     }
+
+    @Test fun legacyBrowserAndCopyBarMigrateToUnifiedActions() = runBlocking {
+        val scope = CoroutineScope(Dispatchers.IO + SupervisorJob())
+        try {
+            val store = PreferenceDataStoreFactory.create(scope = scope) { directory.root.resolve("dock.preferences_pb") }
+            val repo = PreferencesRepository(store)
+            store.edit {
+                it[stringPreferencesKey("tab_presentation")] = "BROWSER"
+                it[androidx.datastore.preferences.core.booleanPreferencesKey("secondary_toolbar")] = true
+            }
+            assertEquals(TabPresentation.FULL, repo.snapshot().presentation)
+            assertEquals(true, repo.snapshot().actions)
+            repo.setActions(false)
+            assertEquals(false, repo.snapshot().actions)
+            assertEquals(false, repo.snapshot().secondaryToolbar)
+            repo.setActions(true)
+            assertEquals(true, repo.snapshot().secondaryToolbar)
+        } finally { scope.cancel() }
+    }
 }

@@ -7,7 +7,7 @@ import java.io.ByteArrayInputStream
 class SettingsBackupDeviceTest {
     @Test fun roundTripPreservesAllPreferences() {
         val p = OrbitPreferences("org.browser.example", PreferencesRepository.ColorScheme.DARK,
-            false, false, false, true, true, TabPresentation.BROWSER, true, true, true, true,
+            false, false, false, true, true, TabPresentation.FULL, true, true, true, true,
             listOf(DomainRule("one", "example.com", true, "/docs", "org.example.app", TabPresentation.NATIVE)), true)
         assertEquals(p, SettingsBackup.decode(SettingsBackup.encode(p), "com.nous.customtabs"))
     }

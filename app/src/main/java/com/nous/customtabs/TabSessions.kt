@@ -101,13 +101,13 @@ class TabSessions(context: Context) {
         handler.postDelayed(expiry, 300_000L)
     }
 
-    /** Full tabs never wait for a cold connection. Partial requests may wait asynchronously
+    /** Plain full tabs need not wait for a cold connection. Enhanced requests may wait asynchronously
      * for a short bounded interval because several browsers require a session for this feature. */
-    suspend fun prepare(packageName: String, warmup: Boolean, partial: Boolean): CustomTabsSession? {
-        if (!warmup && !partial) return null
+    suspend fun prepare(packageName: String, warmup: Boolean, partial: Boolean, actions: Boolean = false): CustomTabsSession? {
+        if (!warmup && !partial && !actions) return null
         connect(packageName, warmup)
-        if (partial && provider == packageName && status.value == SessionStatus.CONNECTING) {
-            withTimeoutOrNull(400L) { status.first { it != SessionStatus.CONNECTING } }
+        if ((partial || actions) && provider == packageName && status.value == SessionStatus.CONNECTING) {
+            withTimeoutOrNull(if (actions) 800L else 400L) { status.first { it != SessionStatus.CONNECTING } }
         }
         return session?.takeIf { provider == packageName }?.also { renew() }
     }

@@ -153,4 +153,25 @@
     <string name="diagnostics_optional">Janelas adaptativas, minimização, ações e barra inferior: não verificados automaticamente.</string>
     <string name="diagnostics_test">Testar %1$s</string>
     <string name="diagnostics_elapsed">O encaminhamento levou %1$d ms (não é o tempo de carregamento da página).</string>
+    <string name="dock_name">Orbit Dock</string>
+    <string name="dock_toggle">Ativar Orbit Actions e Dock</string>
+    <string name="dock_help">Solicita o menu e a barra inferior juntos. O suporte depende do navegador. Compartilhe o link com o Orbit se os controles não aparecerem.</string>
+    <string name="dock_copy">Copiar</string>
+    <string name="dock_share">Enviar</string>
+    <string name="dock_folio">Folio</string>
+    <string name="dock_more">Mais</string>
+    <string name="hide_compatibility">Ocultar compatibilidade</string>
+    <string name="manual_compatibility_help">Abra uma aba de teste e registre o que você realmente observa. Os resultados são suas observações locais para esta versão do navegador, não detecção automática.</string>
+    <string name="compatibility_unknown">Não testado</string>
+    <string name="compatibility_yes">Funcionou no meu teste</string>
+    <string name="compatibility_no">Não funcionou no meu teste</string>
+    <string name="minimize_label">Minimizar aba</string>
+    <string name="enable_actions_for_test">Ative Orbit Actions nos Ajustes antes de testar o menu e o Dock.</string>
+    <string name="popular_sites">Sites populares</string>
+    <string name="preset_help">Sugestões prontas. Nada muda até você salvar.</string>
+    <string name="preset_existing">Já personalizado; edite as regras existentes acima.</string>
+    <string name="preset_more">Mais sites populares</string>
+    <string name="preset_less">Mostrar menos</string>
+    <string name="preset_alias_help">Aplica-se a estes domínios e subdomínios relacionados. Todas as regras são criadas juntas.</string>
+    <string name="preset_native_fallback">O aplicativo escolhido precisa aceitar o link real. Se indisponível, o Orbit segue sua preferência alternativa ou pergunta onde abrir.</string>
 </resources>

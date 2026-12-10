@@ -25,7 +25,7 @@ internal object TabLauncher {
         }
         if (mode !in setOf(TabPresentation.FULL, TabPresentation.ADAPTIVE)) return false
         val partial = mode == TabPresentation.ADAPTIVE
-        val session = container.sessions.prepare(target, prefs.warmup, partial)
+        val session = container.sessions.prepare(target, prefs.warmup, partial, prefs.actions)
         currentCoroutineContext().ensureActive()
         return runCatching {
             val builder = (if (session == null) CustomTabsIntent.Builder() else CustomTabsIntent.Builder(session))
@@ -55,16 +55,26 @@ internal object TabLauncher {
                     .setExitAnimations(activity, R.anim.orbit_enter, R.anim.orbit_exit)
             }
             if (prefs.actions) {
-                val actions = listOf(OrbitActionActivity.COPY to R.string.action_copy,
-                    OrbitActionActivity.SHARE to R.string.action_share,
-                    OrbitActionActivity.OPEN_WITH to R.string.action_open_with,
-                    OrbitActionActivity.RULE to R.string.action_rule)
-                if (FolioBridge.available(activity)) builder.addMenuItem(activity.getString(R.string.action_folio), pending(activity, OrbitActionActivity.FOLIO))
-                actions.forEach { (action, label) -> builder.addMenuItem(activity.getString(label), pending(activity, action)) }
-                if (prefs.secondaryToolbar) {
-                    val remote = RemoteViews(activity.packageName, R.layout.orbit_secondary_toolbar)
-                    builder.setSecondaryToolbarViews(remote, intArrayOf(R.id.orbit_toolbar_copy), pending(activity, OrbitActionActivity.COPY))
+                val folio = FolioBridge.available(activity)
+                // Keep the browser menu useful even when the secondary toolbar is ignored.
+                builder.addMenuItem(activity.getString(R.string.orbit_actions_title), pending(activity, OrbitActionActivity.MORE))
+                builder.addMenuItem(activity.getString(R.string.action_copy), pending(activity, OrbitActionActivity.COPY))
+                builder.addMenuItem(activity.getString(R.string.action_rule), pending(activity, OrbitActionActivity.RULE))
+                builder.addMenuItem(activity.getString(R.string.action_open_with), pending(activity, OrbitActionActivity.OPEN_WITH))
+                if (folio) builder.addMenuItem(activity.getString(R.string.action_folio), pending(activity, OrbitActionActivity.FOLIO))
+                val remote = RemoteViews(activity.packageName, R.layout.orbit_secondary_toolbar)
+                val dark = prefs.colorScheme == PreferencesRepository.ColorScheme.DARK ||
+                    prefs.colorScheme == PreferencesRepository.ColorScheme.SYSTEM &&
+                    (activity.resources.configuration.uiMode and android.content.res.Configuration.UI_MODE_NIGHT_MASK) == android.content.res.Configuration.UI_MODE_NIGHT_YES
+                val bg = android.graphics.Color.parseColor(if (dark) "#292D26" else "#E5E9DD")
+                val fg = android.graphics.Color.parseColor(if (dark) "#DCE5D2" else "#46543C")
+                remote.setInt(R.id.orbit_dock, "setBackgroundColor", bg)
+                val ids = intArrayOf(R.id.orbit_toolbar_copy, R.id.orbit_toolbar_share, R.id.orbit_toolbar_folio, R.id.orbit_toolbar_more)
+                ids.forEach { remote.setTextColor(it, fg) }
+                if (!folio) {
+                    remote.setTextViewText(R.id.orbit_toolbar_folio, activity.getString(R.string.action_open_with))
                 }
+                builder.setSecondaryToolbarViews(remote, ids, pending(activity, if (folio) OrbitActionActivity.DOCK else OrbitActionActivity.DOCK_NO_FOLIO))
             }
             val tab = builder.build()
             tab.intent.setPackage(target)

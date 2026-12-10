@@ -30,6 +30,9 @@ class OrbitActionActivity : ComponentActivity() {
         const val SHARE = "com.nous.customtabs.SHARE"
         const val OPEN_WITH = "com.nous.customtabs.OPEN_WITH"
         const val FOLIO = "com.nous.customtabs.FOLIO"
+        const val MORE = "com.nous.customtabs.MORE"
+        const val DOCK = "com.nous.customtabs.DOCK"
+        const val DOCK_NO_FOLIO = "com.nous.customtabs.DOCK_NO_FOLIO"
         const val RULE = "com.nous.customtabs.RULE"
     }
     private val viewModel: MainViewModel by viewModels { MainViewModel.Factory(container) }
@@ -37,9 +40,18 @@ class OrbitActionActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         val uri = intent.data
-        val action = intent.action
+        val action = when (val requested = intent.action) {
+            DOCK, DOCK_NO_FOLIO -> when (runCatching { intent.getIntExtra(androidx.browser.customtabs.CustomTabsIntent.EXTRA_REMOTEVIEWS_CLICKED_ID, -1) }.getOrDefault(-1)) {
+                R.id.orbit_toolbar_copy -> COPY
+                R.id.orbit_toolbar_share -> SHARE
+                R.id.orbit_toolbar_folio -> if (requested == DOCK) FOLIO else OPEN_WITH
+                R.id.orbit_toolbar_more -> MORE
+                else -> null
+            }
+            else -> requested
+        }
         if (savedInstanceState != null || uri == null || !WebUrlPolicy.isValid(uri.toString()) ||
-            action !in setOf(COPY, SHARE, OPEN_WITH, RULE, FOLIO)) { fail(); return }
+            action !in setOf(COPY, SHARE, OPEN_WITH, RULE, FOLIO, MORE)) { fail(); return }
         val clean = UrlCleaner.clean(uri)
         lifecycleScope.launch {
             try {
@@ -64,6 +76,12 @@ class OrbitActionActivity : ComponentActivity() {
                         val matched = RoutingPolicy.match(uri.toString(), prefs.rules)
                         val token = container.pendingChoice.offer(LinkChoice(uri, prefs, RoutingPolicy.presentation(prefs.presentation, matched), matched?.provider ?: prefs.selectedBrowserPackage))
                         startActivity(Intent(this@OrbitActionActivity, LinkChooserActivity::class.java).putExtra(LinkChooserActivity.TOKEN, token))
+                        finish()
+                    }
+                    MORE -> {
+                        // Explicit handoff to our own UI; no stale URL fallback.
+                        startActivity(Intent(this@OrbitActionActivity, LinkToolsActivity::class.java)
+                            .setAction(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT, uri.toString()))
                         finish()
                     }
                     FOLIO -> { if (!FolioBridge.open(this@OrbitActionActivity, clean)) { fail(); return@launch }; finish() }

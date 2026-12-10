@@ -37,7 +37,7 @@ internal object SettingsBackup {
         require(rules.none { it.provider == self })
         return OrbitPreferences(browser, PreferencesRepository.ColorScheme.valueOf(o.getString("color")),
             o.getBoolean("title"), o.getBoolean("hiding"), o.getBoolean("share"), o.getBoolean("strip"),
-            o.getBoolean("warmup"), mode, o.getBoolean("animations"), o.getBoolean("actions"),
-            o.getBoolean("toolbar"), o.getBoolean("fallback"), rules, o.optBoolean("onboarding", true))
+            o.getBoolean("warmup"), mode, o.getBoolean("animations"), o.getBoolean("actions") || o.getBoolean("toolbar"),
+            o.getBoolean("actions") || o.getBoolean("toolbar"), o.getBoolean("fallback"), rules, o.optBoolean("onboarding", true))
     }
 }

@@ -6,7 +6,7 @@
 
 **Explore the web without leaving your flow.**
 
-Orbit is a lightweight Android link manager. Make it your default browser to route HTTP and HTTPS links to a compatible browser's Custom Tabs, open selected sites in native apps or full browsers, or choose a destination each time. Orbit does not implement a WebView or a browser engine.
+Orbit is a lightweight Android link manager. Make it your default browser to route HTTP and HTTPS links to a compatible browser's Custom Tabs, open selected sites in native apps, or choose a destination each time. Orbit does not implement a WebView or a browser engine.
 
 ## Download
 
@@ -16,17 +16,18 @@ Get a signed development APK from [GitHub Releases](https://github.com/felipeoli
 
 - Default-browser proxy with explicit package routing and browser selection.
 - Full-screen Custom Tabs or Adaptive window (bottom on narrow screens, side on supported wide screens). Browser support varies; the browser may ignore optional requests.
-- My sites: paste a link, choose a browser/presentation, or opt into a specific native app or full browser; advanced scope, priority and conflict controls.
+- My sites: paste a link, choose a browser/presentation, or opt into a specific native app; advanced scope, priority and conflict controls.
 - Ask every time: choose a compatible destination and presentation before opening.
 - Local tracking-parameter cleaning, preserving sensitive and ambiguous URLs.
 - Optional browser warmup and bounded Custom Tabs sessions; no speculative URL transmission.
-- Orbit Actions: copy/share clean link, open with, personalize site, and send to Folio when installed. Optional existing single-copy secondary toolbar; expanded toolbar is a planned feature.
-- Link tools: inspect a pasted/shared HTTP(S) URL, copy/share cleaned URL, choose a destination, personalize the site, send to Folio or generate a QR code offline.
-- Guided setup for new users and browser diagnostics with local dispatch-time measurements, not page load time.
+- Orbit Actions and Dock: one opt-in switch requests a custom menu and bottom toolbar (Copy, Share, Folio or Open with, More). Browser support varies; share the current page to Orbit as a fallback.
+- Contextual link tools (Dock More or Android sharing, not a separate Home shortcut): inspect a pasted/shared HTTP(S) URL, copy/share cleaned URL, choose a destination, personalize the site, send to Folio or generate a QR code offline.
+- Guided setup and expandable per-browser diagnostics, manual compatibility observations per installed version, and local dispatch-time measurements (not page load time).
+- Eleven popular-site presets with known domain aliases and installed native-app discovery. No rules activated without saving.
 - Versioned JSON backup and restore through Android's system file picker, with validation and explicit replacement confirmation.
 - NOUS Design System, English and Brazilian Portuguese interface, build identity and dependency provenance.
 
-Native apps appear only when Android exposes a site-specific HTTP(S) handler. Availability may vary by domain, path, app link verification and package visibility. Orbit never automatically chooses an unrelated native app. The full-browser mode uses compatible installed browser packages and does not attach Custom Tabs extras.
+Native apps appear only when Android exposes a site-specific HTTP(S) handler. Availability may vary by domain, path, app link verification and package visibility. Orbit never automatically chooses an unrelated native app. Legacy full-browser preferences migrate to full-screen Custom Tabs. LinkSheet is excluded to avoid known link-router loops.
 
 ## Getting started
 
@@ -59,7 +60,7 @@ Orbit has no INTERNET permission, runtime permissions, analytics, account or ser
 
 ## Roadmap
 
-See [Link Intelligence and ecosystem plan](docs/exec-plans/active/orbit-link-intelligence/PLAN.md) and [Custom Tabs bottom toolbar proposal](docs/exec-plans/active/orbit-link-intelligence/BOTTOM-TOOLBAR.md). Device compatibility, performance, accessibility, release readiness and visual review remain separate validation gates.
+See [Link Intelligence and ecosystem plan](docs/exec-plans/active/orbit-link-intelligence/PLAN.md) and [Custom Tabs bottom toolbar design](docs/exec-plans/active/orbit-link-intelligence/BOTTOM-TOOLBAR.md). Device compatibility, performance, accessibility, release readiness and visual review remain separate validation gates.
 
 ## License
 

@@ -85,6 +85,7 @@ fun RulesScreen(viewModel: MainViewModel, onDefaults: () -> Unit) {
         }
         if (priority) Text(stringResource(R.string.priority_help))
     }
+    PopularSites(viewModel)
     editing?.let { id ->
         val existing = rules.firstOrNull { it.id == id }
         if (id == "new" || existing != null) {

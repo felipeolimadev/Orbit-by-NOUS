@@ -63,7 +63,7 @@ class RoutingPolicyTest {
 
     @Test fun externalModesAreExplicitAndNativeNeedsTarget() {
         assertTrue(TabPresentation.NATIVE.external)
-        assertTrue(TabPresentation.BROWSER.external)
+        assertEquals(TabPresentation.FULL, TabPresentation.fromStored("BROWSER"))
         assertFalse(TabPresentation.ADAPTIVE.external)
         val rule = DomainRule("native", "example.com", presentation = TabPresentation.NATIVE)
         assertNull(RoutingPolicy.normalize(rule))

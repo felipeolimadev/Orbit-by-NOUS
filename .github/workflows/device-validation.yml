@@ -26,6 +26,9 @@ jobs:
         with:
           distribution: temurin
           java-version: '21'
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          cache-read-only: true
       - uses: android-actions/setup-android@v3
         with:
           packages: platform-tools
@@ -63,7 +66,20 @@ jobs:
           python3 tools/nous_signing.py prepare "$RUNNER_TEMP/nous-signing"
           export NOUS_SIGNING_KEYSTORE_PATH="$RUNNER_TEMP/nous-signing/key.p12"
           export ORBIT_BUILD_SHA="$(git rev-parse HEAD)"
-          bash gradlew :app:assembleDebug :app:assembleDebugAndroidTest --no-daemon --no-build-cache --no-configuration-cache --refresh-dependencies --stacktrace
+          # Retry only dependency resolution failures; compilation/test failures remain fatal.
+          for attempt in 1 2; do
+            if bash gradlew :app:assembleDebug :app:assembleDebugAndroidTest --no-daemon --no-build-cache --no-configuration-cache --refresh-dependencies --stacktrace > "$RUNNER_TEMP/orbit-device-gradle.log" 2>&1; then
+              tail -n 30 "$RUNNER_TEMP/orbit-device-gradle.log"
+              rm -f "$RUNNER_TEMP/orbit-device-gradle.log"
+              break
+            fi
+            if [[ "$attempt" == 2 ]] || ! grep -Eq 'could not resolve plugin artifact|Could not resolve all (files|dependencies)|Could not GET' "$RUNNER_TEMP/orbit-device-gradle.log"; then
+              grep -E '^\* What went wrong:|^Plugin \[id:|^> Task .*FAILED|^BUILD FAILED|^e: ' "$RUNNER_TEMP/orbit-device-gradle.log" || true
+              exit 1
+            fi
+            echo "::warning::Dependency resolution failed; retrying once."
+            sleep 15
+          done
       - name: Clear temporary credentials
         if: always()
         shell: bash

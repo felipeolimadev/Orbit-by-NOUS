@@ -45,7 +45,7 @@ class LinkChooserActivity : ComponentActivity() {
                         NousScreenHeader(stringResource(R.string.action_open_with))
                         if (providers.isEmpty() && nativeApps.isEmpty()) Text(stringResource(R.string.empty_browsers))
                         var provider by rememberSaveable { mutableStateOf(choice.preferredProvider?.takeIf { pkg -> (providers + nativeApps).any { it.packageName == pkg } } ?: providers.singleOrNull()?.packageName) }
-                        var mode by rememberSaveable { mutableStateOf(when { choice.presentation == TabPresentation.NATIVE && nativeApps.isNotEmpty() -> TabPresentation.NATIVE; choice.presentation == TabPresentation.BROWSER -> TabPresentation.BROWSER; choice.presentation == TabPresentation.ADAPTIVE -> TabPresentation.ADAPTIVE; providers.isEmpty() && nativeApps.isNotEmpty() -> TabPresentation.NATIVE; else -> TabPresentation.FULL }) }
+                        var mode by rememberSaveable { mutableStateOf(when { choice.presentation == TabPresentation.NATIVE && nativeApps.isNotEmpty() -> TabPresentation.NATIVE; choice.presentation == TabPresentation.ADAPTIVE -> TabPresentation.ADAPTIVE; providers.isEmpty() && nativeApps.isNotEmpty() -> TabPresentation.NATIVE; else -> TabPresentation.FULL }) }
                         val options = if (mode == TabPresentation.NATIVE) nativeApps else providers
                         val selectedProvider = provider?.takeIf { p -> options.any { it.packageName == p } } ?: options.singleOrNull()?.packageName
                         Text(stringResource(R.string.presentation_title))

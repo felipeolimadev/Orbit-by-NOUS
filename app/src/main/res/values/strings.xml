@@ -153,4 +153,25 @@
     <string name="diagnostics_optional">Adaptive windows, minimization, menu actions and secondary toolbar: not automatically verified.</string>
     <string name="diagnostics_test">Test %1$s</string>
     <string name="diagnostics_elapsed">Dispatch took %1$d ms (not page loading time).</string>
+    <string name="dock_name">Orbit Dock</string>
+    <string name="dock_toggle">Enable Orbit Actions and Dock</string>
+    <string name="dock_help">Requests the browser menu and bottom toolbar together. Support depends on your browser. Share a link to Orbit if these controls are unavailable.</string>
+    <string name="dock_copy">Copy</string>
+    <string name="dock_share">Share</string>
+    <string name="dock_folio">Folio</string>
+    <string name="dock_more">More</string>
+    <string name="hide_compatibility">Hide compatibility</string>
+    <string name="manual_compatibility_help">Open a test tab and record what you actually see. Results are your observations, stored locally for this browser version, not automatic detection.</string>
+    <string name="compatibility_unknown">Not tested</string>
+    <string name="compatibility_yes">Works in my test</string>
+    <string name="compatibility_no">Did not work in my test</string>
+    <string name="minimize_label">Minimize tab</string>
+    <string name="enable_actions_for_test">Enable Orbit Actions in Settings before testing the menu and Dock.</string>
+    <string name="popular_sites">Popular sites</string>
+    <string name="preset_help">Ready-made suggestions. Nothing changes until you save.</string>
+    <string name="preset_existing">Already personalized; edit the existing rules above.</string>
+    <string name="preset_more">More popular sites</string>
+    <string name="preset_less">Show fewer</string>
+    <string name="preset_alias_help">Applies to these domains and related subdomains. All rules are created together.</string>
+    <string name="preset_native_fallback">The chosen app must handle the actual link. If unavailable, Orbit follows your fallback setting or asks where to open.</string>
 </resources>

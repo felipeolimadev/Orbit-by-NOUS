@@ -1,8 +1,6 @@
 package com.nous.customtabs
 
 import android.os.Bundle
-import android.content.Intent
-import androidx.compose.ui.platform.LocalContext
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.viewModels
@@ -48,7 +46,6 @@ class MainActivity : ComponentActivity() {
 fun MainScreen(viewModel: MainViewModel) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
     UpdateSystemBarIcons()
-    val context = LocalContext.current
     var destination by rememberSaveable { mutableStateOf("home") }
     val destinations = listOf(NousDestination("home", stringResource(R.string.nav_home), NousIcons.Home),
         NousDestination("rules", stringResource(R.string.nav_rules), NousIcons.Link),
@@ -71,9 +68,9 @@ fun MainScreen(viewModel: MainViewModel) {
                     NousButton(onClick = viewModel::retry, style = NousButtonStyle.Text) { Text(stringResource(R.string.retry)) }
                 } else if (!state.preferencesReady) NousProgress(Modifier.align(Alignment.CenterHorizontally))
                 when (destination) {
-                    "home" -> { GettingStarted(viewModel); StatusCard(viewModel); BrowserSelector(viewModel); CapabilityCard(viewModel); TestButton(viewModel); NousButton(onClick = { context.startActivity(Intent(context, LinkToolsActivity::class.java)) }, modifier = Modifier.fillMaxWidth(), style = NousButtonStyle.Secondary) { Text(stringResource(R.string.tools_title)) } }
+                    "home" -> { GettingStarted(viewModel); StatusCard(viewModel); BrowserSelector(viewModel); TestButton(viewModel) }
                     "rules" -> RulesScreen(viewModel) { destination = "settings" }
-                    "settings" -> { BrowserSelector(viewModel); PreferencesCard(viewModel); IntelligentSettings(viewModel); BrowserDiagnostics(viewModel); BackupSettings(viewModel); AboutOrbitCard() }
+                    "settings" -> { BrowserSelector(viewModel); PreferencesCard(viewModel); IntelligentSettings(viewModel); BackupSettings(viewModel); AboutOrbitCard() }
                 }
                 Spacer(Modifier.height(reserved))
             }

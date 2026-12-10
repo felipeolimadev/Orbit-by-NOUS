@@ -22,7 +22,6 @@ internal fun modeLabel(mode: TabPresentation): String = stringResource(when (mod
     TabPresentation.FULL -> R.string.mode_full
     TabPresentation.ADAPTIVE -> R.string.mode_adaptive
     TabPresentation.ASK -> R.string.mode_ask
-    TabPresentation.BROWSER -> R.string.mode_browser
     TabPresentation.NATIVE -> R.string.mode_native
 })
 
@@ -57,8 +56,7 @@ fun IntelligentSettings(viewModel: MainViewModel) {
         NousSettingsSwitch(stringResource(R.string.warmup_title), stringResource(R.string.warmup_note), p.warmup, viewModel::setWarmup, enabled = enabled)
     }
     NousSettingsGroup(stringResource(R.string.orbit_actions_title)) {
-        NousSettingsSwitch(stringResource(R.string.actions_title), null, p.actions, viewModel::setActions, enabled = enabled)
-        NousSettingsSwitch(stringResource(R.string.toolbar_title), stringResource(R.string.optional_features_note), p.secondaryToolbar, viewModel::setToolbar, enabled = enabled && p.actions)
+        NousSettingsSwitch(stringResource(R.string.dock_toggle), stringResource(R.string.dock_help), p.actions, viewModel::setActions, enabled = enabled)
         NousSettingsSwitch(stringResource(R.string.rule_fallback_title), null, p.allowRuleFallback, viewModel::setRuleFallback, enabled = enabled)
     }
 }

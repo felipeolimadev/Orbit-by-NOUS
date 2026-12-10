@@ -49,7 +49,7 @@ class PreferencesRepository(private val dataStore: DataStore<Preferences>) {
         OrbitPreferences(p[Keys.browser], ColorScheme.values().firstOrNull { it.value == p[Keys.color] } ?: ColorScheme.SYSTEM,
             p[Keys.title] ?: true, p[Keys.hiding] ?: true, p[Keys.share] ?: true, p[Keys.strip] ?: false,
             p[Keys.warmup] ?: false, TabPresentation.fromStored(p[Keys.presentation])?.takeUnless { it == TabPresentation.DEFAULT || it == TabPresentation.NATIVE } ?: TabPresentation.FULL,
-            p[Keys.animations] ?: false, p[Keys.actions] ?: false, p[Keys.toolbar] ?: false,
+            p[Keys.animations] ?: false, (p[Keys.actions] ?: false) || (p[Keys.toolbar] ?: false), (p[Keys.actions] ?: false) || (p[Keys.toolbar] ?: false),
             p[Keys.fallback] ?: false, RuleStorage.decode(p[Keys.rules]), p[Keys.onboarding] ?: false)
     }.distinctUntilChanged()
     suspend fun snapshot(): OrbitPreferences = preferences.first()
@@ -62,7 +62,7 @@ class PreferencesRepository(private val dataStore: DataStore<Preferences>) {
     suspend fun setWarmup(value: Boolean) { dataStore.edit { it[Keys.warmup] = value } }
     suspend fun setPresentation(value: TabPresentation) { require(value != TabPresentation.DEFAULT && value != TabPresentation.NATIVE); dataStore.edit { it[Keys.presentation] = value.name } }
     suspend fun setAnimations(value: Boolean) { dataStore.edit { it[Keys.animations] = value } }
-    suspend fun setActions(value: Boolean) { dataStore.edit { it[Keys.actions] = value } }
+    suspend fun setActions(value: Boolean) { dataStore.edit { it[Keys.actions] = value; it[Keys.toolbar] = value } }
     suspend fun setSecondaryToolbar(value: Boolean) { dataStore.edit { it[Keys.toolbar] = value } }
     suspend fun setRuleFallback(value: Boolean) { dataStore.edit { it[Keys.fallback] = value } }
     suspend fun finishOnboarding() { dataStore.edit { it[Keys.onboarding] = true } }
@@ -75,7 +75,7 @@ class PreferencesRepository(private val dataStore: DataStore<Preferences>) {
             it[Keys.color] = p.colorScheme.value
             it[Keys.title] = p.showTitle; it[Keys.hiding] = p.urlBarHiding; it[Keys.share] = p.shareState
             it[Keys.strip] = p.stripTrackingParams; it[Keys.warmup] = p.warmup; it[Keys.presentation] = p.presentation.name
-            it[Keys.animations] = p.animations; it[Keys.actions] = p.actions; it[Keys.toolbar] = p.secondaryToolbar
+            it[Keys.animations] = p.animations; it[Keys.actions] = p.actions || p.secondaryToolbar; it[Keys.toolbar] = p.actions || p.secondaryToolbar
             it[Keys.fallback] = p.allowRuleFallback; it[Keys.rules] = rules; it[Keys.onboarding] = p.onboardingDone
         }
     }

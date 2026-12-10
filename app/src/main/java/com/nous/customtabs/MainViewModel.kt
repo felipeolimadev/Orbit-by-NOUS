@@ -45,7 +45,7 @@ class MainViewModel(private val container: AppContainer) : ViewModel() {
                 container.preferences.preferences.collect { p ->
                     mutableState.update { it.copy(preferences = p, preferencesReady = true) }
                     if (p.warmup) p.selectedBrowserPackage?.takeIf { pkg -> uiState.value.browsers.any { it.packageName == pkg } }?.let { container.sessions.warm(it) }
-                    if (!p.warmup && p.presentation == TabPresentation.FULL && p.rules.none { it.presentation == TabPresentation.ADAPTIVE }) container.sessions.clear()
+                    if (!p.warmup && !p.actions && p.presentation == TabPresentation.FULL && p.rules.none { it.presentation == TabPresentation.ADAPTIVE }) container.sessions.clear()
                 }
             } catch (e: CancellationException) { throw e }
             catch (_: Exception) { mutableState.update { it.copy(preferencesReady = false, preferencesError = true) } }
@@ -118,6 +118,10 @@ class MainViewModel(private val container: AppContainer) : ViewModel() {
         val normalized = requireNotNull(RoutingPolicy.normalize(rule))
         require(normalized.provider != container.context.packageName)
         editRules { existing -> RoutingPolicy.upsert(existing, normalized, acceptOverlap, preferFirst) }
+    }
+    internal fun savePreset(preset: SitePreset, mode: TabPresentation, provider: String?, onComplete: (Boolean) -> Unit) = write(onComplete) {
+        if (mode == TabPresentation.NATIVE) require(container.browsers.appsForPreset(preset).any { it.packageName == provider })
+        editRules { existing -> SitePresets.append(existing, preset, mode, provider, preset.hosts.map { java.util.UUID.randomUUID().toString() }) }
     }
     fun removeRule(id: String) = write { editRules { rules -> rules.filterNot { it.id == id } } }
     fun toggleRule(id: String, enabled: Boolean) = write { editRules { rules -> rules.map { if (it.id == id) it.copy(enabled = enabled) else it } } }
