@@ -55,10 +55,22 @@ jobs:
           GITHUB_ACTOR: ${{ secrets.NOUS_PACKAGES_USER || github.actor }}
           GITHUB_TOKEN: ${{ secrets.NOUS_PACKAGES_TOKEN || github.token }}
         run: bash gradlew :app:assembleDebug :app:testDebugUnitTest :app:lintDebug --no-daemon --build-cache --no-configuration-cache --refresh-dependencies --stacktrace --console=plain
-      - uses: actions/upload-artifact@v4
+      - name: Prepare single APK
+        shell: bash
+        run: |
+          set -euo pipefail
+          shopt -s nullglob
+          apks=(app/build/outputs/apk/debug/*.apk)
+          if (( ${#apks[@]} != 1 )); then
+            echo "::error::Expected exactly one APK, found ${#apks[@]}"
+            exit 1
+          fi
+          cp -- "${apks[0]}" "$RUNNER_TEMP/Orbit-debug-$GITHUB_RUN_NUMBER-$GITHUB_RUN_ATTEMPT.apk"
+      - name: Upload APK directly
+        uses: actions/upload-artifact@v7
         with:
-          name: orbit-debug-${{ github.run_number }}-${{ github.run_attempt }}
-          path: app/build/outputs/apk/debug/*.apk
+          path: ${{ runner.temp }}/Orbit-debug-${{ github.run_number }}-${{ github.run_attempt }}.apk
+          archive: false
           if-no-files-found: error
           retention-days: 14
       - uses: actions/upload-artifact@v4

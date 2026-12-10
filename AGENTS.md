@@ -116,3 +116,7 @@ This owner-authorized policy supersedes conflicting legacy design-system depende
 ## Mandatory pre-build sync
 
 Run `python3 tools/sync_design_system.py --write` (Windows: `python tools/sync_design_system.py --write`), commit the lock file and run `python3 tools/nous_check.py . --consumer` before building. Always pass `--refresh-dependencies` to Gradle APK tasks. The verifier rejects stale pins and missing private registry authorization. No local fallback. CI uses `NOUS_PACKAGES_USER` and `NOUS_PACKAGES_TOKEN` with upstream repository, Actions and package read access. Never commit credentials.
+
+## GitHub Actions APK artifacts
+
+Upload each distributable APK as a single raw `.apk` file using `actions/upload-artifact@v7` with `archive: false`. Use a unique filename including run number and attempt (or equivalent immutable build identity). Require exactly one intended APK per upload; fail on missing or ambiguous outputs. Keep reports, checksums and provenance as separate archived artifacts; preserve signing, tests and mandatory remote Design System synchronization. Do not create public releases to deliver CI APKs.
