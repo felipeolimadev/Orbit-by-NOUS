@@ -42,6 +42,27 @@ class BrowserRepository(context: Context) {
         }.sortedWith(compareBy<BrowserInfo> { it.appName.lowercase(Locale.ROOT) }.thenBy { it.packageName })
     }
 
+    // Android package visibility/verified links may limit results; never enumerate all apps.
+    suspend fun nativeAppsFor(uri: Uri): List<BrowserInfo> = withContext(Dispatchers.IO) {
+        if (!WebUrlPolicy.isValid(uri.toString())) return@withContext emptyList()
+        val browsers = providers().toSet()
+        pm.queryIntentActivities(view(uri), PackageManager.MATCH_ALL).mapNotNull { r ->
+            val a = r.activityInfo ?: return@mapNotNull null
+            if (a.packageName == app.packageName || a.packageName in browsers || !a.exported || !a.enabled ||
+                !a.applicationInfo.enabled || handlesWeb(a.packageName, probe)) return@mapNotNull null
+            runCatching { BrowserInfo(a.packageName, pm.getApplicationLabel(a.applicationInfo).toString(), pm.getApplicationIcon(a.applicationInfo), false) }.getOrNull()
+        }.distinctBy { it.packageName }.sortedBy { it.appName.lowercase(Locale.ROOT) }
+    }
+
+    suspend fun canOpenExternal(pkg: String, uri: Uri, mode: TabPresentation): Boolean = withContext(Dispatchers.IO) {
+        if (pkg.isBlank() || pkg == app.packageName || !WebUrlPolicy.isValid(uri.toString()) || !handlesWeb(pkg, uri)) return@withContext false
+        when (mode) {
+            TabPresentation.BROWSER -> pkg in providers()
+            TabPresentation.NATIVE -> pkg !in providers() && !handlesWeb(pkg, probe)
+            else -> false
+        }
+    }
+
     suspend fun isBrowserAvailable(packageName: String): Boolean = withContext(Dispatchers.IO) {
         packageName in providers()
     }

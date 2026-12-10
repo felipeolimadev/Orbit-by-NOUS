@@ -15,6 +15,15 @@ internal object TabLauncher {
     suspend fun open(activity: Activity, container: AppContainer, target: String, uri: Uri,
              prefs: OrbitPreferences, mode: TabPresentation, canLaunch: () -> Boolean = { true }): Boolean {
         if (target.isBlank() || target == activity.packageName || !WebUrlPolicy.isValid(uri.toString())) return false
+        if (mode.external) {
+            if (!container.browsers.canOpenExternal(target, uri, mode)) return false
+            currentCoroutineContext().ensureActive()
+            return runCatching {
+                check(canLaunch())
+                activity.startActivity(Intent(Intent.ACTION_VIEW, uri).addCategory(Intent.CATEGORY_BROWSABLE).setPackage(target))
+            }.isSuccess
+        }
+        if (mode !in setOf(TabPresentation.FULL, TabPresentation.ADAPTIVE)) return false
         val partial = mode == TabPresentation.ADAPTIVE
         val session = container.sessions.prepare(target, prefs.warmup, partial)
         currentCoroutineContext().ensureActive()
@@ -50,6 +59,7 @@ internal object TabLauncher {
                     OrbitActionActivity.SHARE to R.string.action_share,
                     OrbitActionActivity.OPEN_WITH to R.string.action_open_with,
                     OrbitActionActivity.RULE to R.string.action_rule)
+                if (FolioBridge.available(activity)) builder.addMenuItem(activity.getString(R.string.action_folio), pending(activity, OrbitActionActivity.FOLIO))
                 actions.forEach { (action, label) -> builder.addMenuItem(activity.getString(label), pending(activity, action)) }
                 if (prefs.secondaryToolbar) {
                     val remote = RemoteViews(activity.packageName, R.layout.orbit_secondary_toolbar)

@@ -22,6 +22,8 @@ internal fun modeLabel(mode: TabPresentation): String = stringResource(when (mod
     TabPresentation.FULL -> R.string.mode_full
     TabPresentation.ADAPTIVE -> R.string.mode_adaptive
     TabPresentation.ASK -> R.string.mode_ask
+    TabPresentation.BROWSER -> R.string.mode_browser
+    TabPresentation.NATIVE -> R.string.mode_native
 })
 
 @Composable
@@ -64,8 +66,8 @@ fun IntelligentSettings(viewModel: MainViewModel) {
 
 @Composable
 internal fun PresentationOptions(selected: TabPresentation, onSelect: (TabPresentation) -> Unit,
-                                 enabled: Boolean = true, inherit: Boolean = false, ask: Boolean = true) {
-    val options = TabPresentation.entries.filter { (inherit || it != TabPresentation.DEFAULT) && (ask || it != TabPresentation.ASK) }
+                                 enabled: Boolean = true, inherit: Boolean = false, ask: Boolean = true, native: Boolean = false) {
+    val options = TabPresentation.entries.filter { (inherit || it != TabPresentation.DEFAULT) && (ask || it != TabPresentation.ASK) && (native || it != TabPresentation.NATIVE) }
     options.forEach { mode ->
         NousButton(onClick = { onSelect(mode) }, enabled = enabled,
             modifier = Modifier.fillMaxWidth(),

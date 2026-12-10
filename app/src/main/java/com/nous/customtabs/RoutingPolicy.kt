@@ -5,7 +5,8 @@ import java.net.URI
 import java.util.Locale
 
 enum class TabPresentation {
-    DEFAULT, FULL, ADAPTIVE, ASK;
+    DEFAULT, FULL, ADAPTIVE, ASK, BROWSER, NATIVE;
+    val external get() = this == BROWSER || this == NATIVE
     companion object {
         fun fromStored(value: String?): TabPresentation? = when (value) {
             "BOTTOM", "SIDE" -> ADAPTIVE
@@ -84,6 +85,7 @@ internal object RoutingPolicy {
         val host = normalizeHost(rule.host) ?: return null
         if (rule.id.isBlank() || rule.id.length > 100 || !validPath(rule.pathPrefix)) return null
         if (rule.provider != null && (rule.provider.length > 255 || !rule.provider.matches(Regex("[A-Za-z0-9_]+(\\.[A-Za-z0-9_]+)+")))) return null
+        if (rule.presentation == TabPresentation.NATIVE && rule.provider == null) return null
         return rule.copy(host = host, pathPrefix = rule.pathPrefix.trimEnd('/'))
     }
 
@@ -97,6 +99,11 @@ internal object RoutingPolicy {
                 (rule.pathPrefix.isEmpty() || safePath(path) && (path == rule.pathPrefix || path.startsWith(rule.pathPrefix + "/")))
         }
     }
+
+    // Native routing requires an explicit per-site package. Missing targets cannot
+    // silently hand the URL to another native application.
+    fun nativeFallback(global: String?, allowed: List<String>, enabled: Boolean): String? =
+        global?.takeIf { enabled && it in allowed }
 
     fun chooseProvider(self: String, global: String?, rule: DomainRule?, allowed: List<String>, allowFallback: Boolean): String? {
         val candidates = allowed.filter { it.isNotBlank() && it != self }

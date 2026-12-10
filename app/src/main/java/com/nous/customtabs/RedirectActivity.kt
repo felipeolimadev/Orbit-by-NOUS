@@ -39,8 +39,15 @@ class RedirectActivity : ComponentActivity() {
         val finalUri = if (preferences.stripTrackingParams) UrlCleaner.clean(uri) else uri
         val rule = RoutingPolicy.match(finalUri.toString(), preferences.rules)
         val candidates = container.browsers.candidatesFor(finalUri)
-        if (candidates.isEmpty()) return DispatchResult.NoProvider
         val mode = RoutingPolicy.presentation(preferences.presentation, rule)
+        if (mode == TabPresentation.NATIVE) {
+            val target = rule?.provider
+            if (target != null && container.browsers.canOpenExternal(target, finalUri, mode)) return DispatchResult.Open(target, finalUri, preferences, mode)
+            val fallback = RoutingPolicy.nativeFallback(preferences.selectedBrowserPackage, candidates, preferences.allowRuleFallback)
+            if (fallback != null) return DispatchResult.Open(fallback, finalUri, preferences, TabPresentation.FULL)
+            return DispatchResult.Ask(finalUri, preferences, mode)
+        }
+        if (candidates.isEmpty() && container.browsers.nativeAppsFor(finalUri).isEmpty()) return DispatchResult.NoProvider
         val target = RoutingPolicy.chooseProvider(packageName, preferences.selectedBrowserPackage, rule, candidates, preferences.allowRuleFallback)
         if (mode == TabPresentation.ASK || target == null) return DispatchResult.Ask(finalUri, preferences, mode, target)
         return DispatchResult.Open(target, finalUri, preferences, mode)

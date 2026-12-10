@@ -8,6 +8,9 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
+import androidx.core.net.toUri
+import com.nous.customtabs.BrowserRepository
 import androidx.compose.ui.res.stringResource
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.felipeserver.nous.designsystem.components.NousButton
@@ -32,7 +35,13 @@ import java.util.UUID
 private fun browserLabel(state: OrbitUiState, provider: String?): String =
     if (provider == null) stringResource(R.string.browser_inherit)
     else state.browsers.firstOrNull { it.packageName == provider }?.appName
-        ?: stringResource(R.string.browser_missing_label, provider)
+        ?: installedLabel(provider) ?: stringResource(R.string.browser_missing_label, provider)
+
+@Composable
+private fun installedLabel(provider: String): String? {
+    val context = LocalContext.current
+    return remember(provider) { runCatching { context.packageManager.getApplicationLabel(context.packageManager.getApplicationInfo(provider, 0)).toString() }.getOrNull() }
+}
 
 @Composable
 fun RulesScreen(viewModel: MainViewModel, onDefaults: () -> Unit) {
@@ -111,29 +120,42 @@ internal fun SiteEditor(rule: DomainRule?, initialHost: String, state: OrbitUiSt
     var failed by remember { mutableStateOf(false) }
     val id = remember(rule?.id) { rule?.id ?: UUID.randomUUID().toString() }
     val host = RoutingPolicy.siteFromInput(input)
+    val context = LocalContext.current.applicationContext
+    val repository = remember(context) { BrowserRepository(context) }
+    var nativeApps by remember { mutableStateOf<List<BrowserRepository.BrowserInfo>>(emptyList()) }
+    LaunchedEffect(host, path, mode) {
+        nativeApps = emptyList()
+        if (host != null && mode == TabPresentation.NATIVE && RoutingPolicy.validPath(path)) {
+            try { nativeApps = repository.nativeAppsFor(("https://" + host + path).toUri()) }
+            catch (e: kotlinx.coroutines.CancellationException) { throw e }
+            catch (_: Exception) { nativeApps = emptyList() }
+        }
+    }
     val draft = host?.let { RoutingPolicy.normalize(DomainRule(id, it, subdomains, path, provider, mode, active)) }
     val others = state.preferences.rules.filterNot { it.id == id }
     val duplicate = draft != null && others.any { RoutingPolicy.sameScope(it, draft) }
     val conflicts = if (draft == null) emptyList() else others.filter { RoutingPolicy.overlaps(it, draft) }
     var conflictChoice by remember(draft?.host, draft?.pathPrefix, draft?.includeSubdomains, active, conflicts.map { it.id }) { mutableStateOf<String?>(null) }
-    val valid = draft != null && !duplicate && (conflicts.isEmpty() || conflictChoice != null)
+    val valid = draft != null && !duplicate && (mode != TabPresentation.NATIVE || provider == rule?.provider || nativeApps.any { it.packageName == provider }) && (conflicts.isEmpty() || conflictChoice != null)
     val enabled = state.preferencesReady && !saving
-    val browserOptions = listOf("" to stringResource(R.string.browser_inherit)) +
-        state.browsers.map { it.packageName to it.appName } +
-        listOfNotNull(provider?.takeIf { pkg -> state.browsers.none { it.packageName == pkg } }?.let { it to browserLabel(state, it) })
+    val candidates = if (mode == TabPresentation.NATIVE) nativeApps else state.browsers
+    val browserOptions = (if (mode == TabPresentation.NATIVE) emptyList() else listOf("" to stringResource(R.string.browser_inherit))) +
+        candidates.map { it.packageName to it.appName } +
+        listOfNotNull(provider?.takeIf { pkg -> candidates.none { it.packageName == pkg } }?.let { it to browserLabel(state, it) })
     Column(Modifier.fillMaxWidth().imePadding().verticalScroll(rememberScrollState()).padding(NousSpacing.lg),
         verticalArrangement = Arrangement.spacedBy(NousSpacing.md)) {
         Text(stringResource(R.string.personalize_site), style = MaterialTheme.typography.headlineSmall)
         NousTextField(input, { input = it.take(8192); failed = false }, stringResource(R.string.site_input),
             Modifier.fillMaxWidth(), enabled = enabled, isError = input.isNotBlank() && host == null,
             supportingText = host?.let { stringResource(R.string.site_identified, it) } ?: stringResource(R.string.site_input_help))
-        Text(stringResource(R.string.which_browser), style = MaterialTheme.typography.titleMedium)
-        NousSelectField(stringResource(R.string.which_browser), browserOptions, provider.orEmpty(),
-            { provider = it.ifEmpty { null } }, Modifier.fillMaxWidth(), enabled)
         Text(stringResource(R.string.presentation_title), style = MaterialTheme.typography.titleMedium)
         NousSelectField(stringResource(R.string.presentation_title),
             TabPresentation.entries.map { it.name to modeLabel(it) }, mode.name,
-            { mode = TabPresentation.valueOf(it) }, Modifier.fillMaxWidth(), enabled)
+            { val next = TabPresentation.valueOf(it); if ((next == TabPresentation.NATIVE) != (mode == TabPresentation.NATIVE)) provider = null; mode = next }, Modifier.fillMaxWidth(), enabled)
+        Text(stringResource(if (mode == TabPresentation.NATIVE) R.string.target_app else R.string.which_browser), style = MaterialTheme.typography.titleMedium)
+        NousSelectField(stringResource(R.string.target_app), browserOptions, provider.orEmpty(),
+            { provider = it.ifEmpty { null } }, Modifier.fillMaxWidth(), enabled && browserOptions.isNotEmpty())
+        if (mode == TabPresentation.NATIVE && nativeApps.isEmpty()) Text(stringResource(R.string.native_unavailable))
         if (mode == TabPresentation.ADAPTIVE) Text(stringResource(R.string.adaptive_help))
         NousButton(onClick = { advanced = !advanced }, enabled = enabled, style = NousButtonStyle.Text) {
             Text(stringResource(if (advanced) R.string.hide_advanced else R.string.advanced_options))
@@ -157,7 +179,7 @@ internal fun SiteEditor(rule: DomainRule?, initialHost: String, state: OrbitUiSt
         host?.let {
             NousCard {
                 Text(stringResource(R.string.rule_summary), style = MaterialTheme.typography.labelLarge)
-                Text(stringResource(R.string.summary_site, it + path, browserLabel(state, provider), modeLabel(mode)))
+                Text(stringResource(R.string.summary_site, it + path, (candidates.firstOrNull { app -> app.packageName == provider }?.appName ?: browserLabel(state, provider)), modeLabel(mode)))
                 Text(stringResource(if (subdomains) R.string.scope_subdomains else R.string.scope_exact), style = MaterialTheme.typography.bodySmall)
             }
         }

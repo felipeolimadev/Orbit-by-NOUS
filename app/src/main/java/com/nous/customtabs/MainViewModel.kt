@@ -102,6 +102,17 @@ class MainViewModel(private val container: AppContainer) : ViewModel() {
     fun setAnimations(value: Boolean) = write { this.setAnimations(value) }
     fun setActions(value: Boolean) = write { this.setActions(value) }
     fun setToolbar(value: Boolean) = write { setSecondaryToolbar(value) }
+    fun finishOnboarding() = write { this.finishOnboarding() }
+    fun restoreBackup(p: OrbitPreferences, onComplete: (Boolean) -> Unit) = recover(onComplete) { restore(p) }
+    fun resetCorruptRules(onComplete: (Boolean) -> Unit) = recover(onComplete) { resetRules() }
+    private fun recover(onComplete: (Boolean) -> Unit, action: suspend PreferencesRepository.() -> Unit) {
+        viewModelScope.launch {
+            val success = try { container.preferences.action(); observePreferences(); true }
+            catch (e: CancellationException) { throw e }
+            catch (_: Exception) { mutableState.update { it.copy(writeError = true) }; false }
+            onComplete(success)
+        }
+    }
     fun setRuleFallback(value: Boolean) = write { this.setRuleFallback(value) }
     fun saveRule(rule: DomainRule, acceptOverlap: Boolean = false, preferFirst: Boolean = false, onComplete: (Boolean) -> Unit = {}) = write(onComplete) {
         val normalized = requireNotNull(RoutingPolicy.normalize(rule))

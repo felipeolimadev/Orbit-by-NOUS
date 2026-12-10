@@ -23,7 +23,8 @@ data class OrbitPreferences(
     val actions: Boolean = false,
     val secondaryToolbar: Boolean = false,
     val allowRuleFallback: Boolean = false,
-    val rules: List<DomainRule> = emptyList()
+    val rules: List<DomainRule> = emptyList(),
+    val onboardingDone: Boolean = false
 )
 
 class PreferencesRepository(private val dataStore: DataStore<Preferences>) {
@@ -42,13 +43,14 @@ class PreferencesRepository(private val dataStore: DataStore<Preferences>) {
         val toolbar = booleanPreferencesKey("secondary_toolbar")
         val fallback = booleanPreferencesKey("rule_fallback")
         val rules = stringPreferencesKey("domain_rules_v1")
+        val onboarding = booleanPreferencesKey("onboarding_done")
     }
     val preferences: Flow<OrbitPreferences> = dataStore.data.map { p ->
         OrbitPreferences(p[Keys.browser], ColorScheme.values().firstOrNull { it.value == p[Keys.color] } ?: ColorScheme.SYSTEM,
             p[Keys.title] ?: true, p[Keys.hiding] ?: true, p[Keys.share] ?: true, p[Keys.strip] ?: false,
-            p[Keys.warmup] ?: false, TabPresentation.fromStored(p[Keys.presentation])?.takeUnless { it == TabPresentation.DEFAULT } ?: TabPresentation.FULL,
+            p[Keys.warmup] ?: false, TabPresentation.fromStored(p[Keys.presentation])?.takeUnless { it == TabPresentation.DEFAULT || it == TabPresentation.NATIVE } ?: TabPresentation.FULL,
             p[Keys.animations] ?: false, p[Keys.actions] ?: false, p[Keys.toolbar] ?: false,
-            p[Keys.fallback] ?: false, RuleStorage.decode(p[Keys.rules]))
+            p[Keys.fallback] ?: false, RuleStorage.decode(p[Keys.rules]), p[Keys.onboarding] ?: false)
     }.distinctUntilChanged()
     suspend fun snapshot(): OrbitPreferences = preferences.first()
     suspend fun setSelectedBrowserPackage(value: String?) { dataStore.edit { if (value.isNullOrBlank()) it.remove(Keys.browser) else it[Keys.browser] = value } }
@@ -58,11 +60,25 @@ class PreferencesRepository(private val dataStore: DataStore<Preferences>) {
     suspend fun setShareState(value: Boolean) { dataStore.edit { it[Keys.share] = value } }
     suspend fun setStripTrackingParams(value: Boolean) { dataStore.edit { it[Keys.strip] = value } }
     suspend fun setWarmup(value: Boolean) { dataStore.edit { it[Keys.warmup] = value } }
-    suspend fun setPresentation(value: TabPresentation) { require(value != TabPresentation.DEFAULT); dataStore.edit { it[Keys.presentation] = value.name } }
+    suspend fun setPresentation(value: TabPresentation) { require(value != TabPresentation.DEFAULT && value != TabPresentation.NATIVE); dataStore.edit { it[Keys.presentation] = value.name } }
     suspend fun setAnimations(value: Boolean) { dataStore.edit { it[Keys.animations] = value } }
     suspend fun setActions(value: Boolean) { dataStore.edit { it[Keys.actions] = value } }
     suspend fun setSecondaryToolbar(value: Boolean) { dataStore.edit { it[Keys.toolbar] = value } }
     suspend fun setRuleFallback(value: Boolean) { dataStore.edit { it[Keys.fallback] = value } }
+    suspend fun finishOnboarding() { dataStore.edit { it[Keys.onboarding] = true } }
+    suspend fun resetRules() { dataStore.edit { it.remove(Keys.rules) } }
+    suspend fun restore(p: OrbitPreferences) {
+        val rules = RuleStorage.encode(p.rules)
+        require(p.presentation != TabPresentation.NATIVE && p.presentation != TabPresentation.DEFAULT)
+        dataStore.edit {
+            if (p.selectedBrowserPackage == null) it.remove(Keys.browser) else it[Keys.browser] = p.selectedBrowserPackage
+            it[Keys.color] = p.colorScheme.value
+            it[Keys.title] = p.showTitle; it[Keys.hiding] = p.urlBarHiding; it[Keys.share] = p.shareState
+            it[Keys.strip] = p.stripTrackingParams; it[Keys.warmup] = p.warmup; it[Keys.presentation] = p.presentation.name
+            it[Keys.animations] = p.animations; it[Keys.actions] = p.actions; it[Keys.toolbar] = p.secondaryToolbar
+            it[Keys.fallback] = p.allowRuleFallback; it[Keys.rules] = rules; it[Keys.onboarding] = p.onboardingDone
+        }
+    }
     suspend fun editRules(change: (List<DomainRule>) -> List<DomainRule>) {
         dataStore.edit { it[Keys.rules] = RuleStorage.encode(change(RuleStorage.decode(it[Keys.rules]))) }
     }

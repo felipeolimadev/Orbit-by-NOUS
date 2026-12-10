@@ -29,6 +29,7 @@ class OrbitActionActivity : ComponentActivity() {
         const val COPY = "com.nous.customtabs.COPY"
         const val SHARE = "com.nous.customtabs.SHARE"
         const val OPEN_WITH = "com.nous.customtabs.OPEN_WITH"
+        const val FOLIO = "com.nous.customtabs.FOLIO"
         const val RULE = "com.nous.customtabs.RULE"
     }
     private val viewModel: MainViewModel by viewModels { MainViewModel.Factory(container) }
@@ -38,7 +39,7 @@ class OrbitActionActivity : ComponentActivity() {
         val uri = intent.data
         val action = intent.action
         if (savedInstanceState != null || uri == null || !WebUrlPolicy.isValid(uri.toString()) ||
-            action !in setOf(COPY, SHARE, OPEN_WITH, RULE)) { fail(); return }
+            action !in setOf(COPY, SHARE, OPEN_WITH, RULE, FOLIO)) { fail(); return }
         val clean = UrlCleaner.clean(uri)
         lifecycleScope.launch {
             try {
@@ -65,6 +66,7 @@ class OrbitActionActivity : ComponentActivity() {
                         startActivity(Intent(this@OrbitActionActivity, LinkChooserActivity::class.java).putExtra(LinkChooserActivity.TOKEN, token))
                         finish()
                     }
+                    FOLIO -> { if (!FolioBridge.open(this@OrbitActionActivity, clean)) { fail(); return@launch }; finish() }
                     RULE -> {
                         val host = RoutingPolicy.normalizeHost(uri.host.orEmpty()) ?: run { fail(); return@launch }
                         val existing = prefs.rules.firstOrNull { it.host == host && it.pathPrefix.isEmpty() }

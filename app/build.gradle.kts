@@ -96,6 +96,7 @@ android {
 
 
 dependencies {
+    implementation("com.google.zxing:core:3.5.3") // Apache-2.0, offline QR encoding only
     // AndroidX Core
     implementation(libs.androidx.core.ktx)
     implementation(libs.androidx.activity.compose)

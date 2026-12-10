@@ -60,4 +60,17 @@ class RoutingPolicyTest {
         assertTrue(runCatching { RoutingPolicy.upsert(existing, broad.copy(id = "duplicate"), true, true) }.isFailure)
         assertEquals(listOf(unrelated, broad.copy(provider = "org.browser.one")), RoutingPolicy.upsert(existing, broad.copy(provider = "org.browser.one"), false, false))
     }
+
+    @Test fun externalModesAreExplicitAndNativeNeedsTarget() {
+        assertTrue(TabPresentation.NATIVE.external)
+        assertTrue(TabPresentation.BROWSER.external)
+        assertFalse(TabPresentation.ADAPTIVE.external)
+        val rule = DomainRule("native", "example.com", presentation = TabPresentation.NATIVE)
+        assertNull(RoutingPolicy.normalize(rule))
+        assertNotNull(RoutingPolicy.normalize(rule.copy(provider = "org.example.app")))
+        assertEquals(TabPresentation.NATIVE, RoutingPolicy.presentation(TabPresentation.FULL, rule.copy(provider = "org.example.app")))
+        assertNull(RoutingPolicy.nativeFallback("org.browser.one", listOf("org.browser.one"), false))
+        assertNull(RoutingPolicy.nativeFallback("org.browser.one", listOf("org.browser.two"), true))
+        assertEquals("org.browser.one", RoutingPolicy.nativeFallback("org.browser.one", listOf("org.browser.one"), true))
+    }
 }

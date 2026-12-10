@@ -1,0 +1,26 @@
+package com.nous.customtabs
+
+import org.junit.Assert.*
+import org.junit.Test
+import java.io.ByteArrayInputStream
+
+class SettingsBackupDeviceTest {
+    @Test fun roundTripPreservesAllPreferences() {
+        val p = OrbitPreferences("org.browser.example", PreferencesRepository.ColorScheme.DARK,
+            false, false, false, true, true, TabPresentation.BROWSER, true, true, true, true,
+            listOf(DomainRule("one", "example.com", true, "/docs", "org.example.app", TabPresentation.NATIVE)), true)
+        assertEquals(p, SettingsBackup.decode(SettingsBackup.encode(p), "com.nous.customtabs"))
+    }
+    @Test fun rejectsInvalidSchemaAndSelfRouting() {
+        val p = OrbitPreferences(selectedBrowserPackage = "com.nous.customtabs")
+        assertTrue(runCatching { SettingsBackup.decode(SettingsBackup.encode(p), "com.nous.customtabs") }.isFailure)
+        assertTrue(runCatching { SettingsBackup.decode("{}", "com.nous.customtabs") }.isFailure)
+        val oversized = ByteArray(SettingsBackup.MAX_BYTES + 1)
+        assertTrue(runCatching { SettingsBackup.readBounded(ByteArrayInputStream(oversized)) }.isFailure)
+    }
+    @Test fun acceptsLegacyModeAndBoundsStream() {
+        val raw = SettingsBackup.encode(OrbitPreferences()).replace("\"FULL\"", "\"SIDE\"")
+        assertEquals(TabPresentation.ADAPTIVE, SettingsBackup.decode(raw, "com.nous.customtabs").presentation)
+        assertEquals("hello", SettingsBackup.readBounded(ByteArrayInputStream("hello".toByteArray())))
+    }
+}

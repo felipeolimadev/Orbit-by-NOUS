@@ -3,6 +3,7 @@
 
     <!-- Package visibility queries for Android 11+ -->
     <queries>
+        <package android:name="com.felipeserver.nous_readitlater" />
         <!-- Browser apps handling https links -->
         <intent>
             <action android:name="android.intent.action.VIEW" />
@@ -37,6 +38,13 @@
             </intent-filter>
         </activity>
 
+        <activity android:name=".LinkToolsActivity" android:exported="true" android:excludeFromRecents="true" android:windowSoftInputMode="adjustResize">
+            <intent-filter>
+                <action android:name="android.intent.action.SEND" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <data android:mimeType="text/plain" />
+            </intent-filter>
+        </activity>
         <activity android:name=".LinkChooserActivity" android:exported="false" />
         <activity android:name=".OrbitActionActivity" android:exported="false" android:noHistory="true" />
 

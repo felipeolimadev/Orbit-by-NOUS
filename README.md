@@ -1,97 +1,66 @@
-# NOUS-Orbit
+# Orbit by NOUS
 
 [![License](https://img.shields.io/badge/license-Apache--2.0-blue.svg)](LICENSE)
-[![Platform](https://img.shields.io/badge/platform-Android-green.svg)](https://www.android.com/)
-[![Language](https://img.shields.io/badge/language-Kotlin-7F52FF.svg)](https://kotlinlang.org/)
-
-> **Note:** this repository is currently private while the app is under development.
-
----
-
-# Orbit by NOUS
+[![Android](https://img.shields.io/badge/Android-12%2B-green.svg)](https://www.android.com/)
+[![Build](https://github.com/felipeolimadev/Orbit-by-NOUS/actions/workflows/android-apk.yml/badge.svg)](https://github.com/felipeolimadev/Orbit-by-NOUS/actions/workflows/android-apk.yml)
 
 **Explore the web without leaving your flow.**
 
-Orbit is an Android application designed to make web navigation seamless and unobtrusive. It intercepts incoming web links and opens them in Custom Tabs using the user's preferred compatible browser, providing a lightweight and integrated browsing experience without unnecessarily switching between applications.
+Orbit is a lightweight Android link manager. Make it your default browser to route HTTP and HTTPS links to a compatible browser's Custom Tabs, open selected sites in native apps or full browsers, or choose a destination each time. Orbit does not implement a WebView or a browser engine.
 
-Rather than disrupting your current activity, Orbit keeps the web within reach, allowing you to explore content while maintaining the context of what you were doing.
+## Download
 
-## Behind the name
-
-The name **Orbit** is inspired by the way celestial bodies move around a central point while remaining connected to it. Similarly, Orbit keeps web content revolving around your current activity, rather than pulling you away from it.
-
-The name embodies continuity, fluidity, freedom of movement, and the idea that technology should adapt to your workflow, not interrupt it.
-
-## Part of the NOUS ecosystem
-
-Derived from the ancient Greek word *νοῦς*, meaning mind, intellect, and understanding, NOUS is an ecosystem of thoughtfully designed applications that extend human capabilities through intuitive technology.
-
-Within this ecosystem, Orbit represents **exploration** — the freedom to discover, navigate, and interact with information without losing your sense of context.
-
-**Orbit — Stay in your flow.**
-
-*NOUS — Extensions of the mind.*
-
----
+Get a signed development APK from [GitHub Releases](https://github.com/felipeolimadev/Orbit-by-NOUS/releases). CI prereleases are not stable releases. Check the build profile and provenance before installing. A previous APK signed with a different certificate cannot be updated in place; export your settings before migrating when possible.
 
 ## Features
 
-- **Default-browser proxy via Custom Tabs** — Orbit registers itself as the system browser. When another app opens an `http://`/`https://` link, Orbit intercepts it and hands the URL to a Chrome Custom Tab in your chosen browser, instead of launching the full browser app.
-- **Browser picker with Custom Tabs support badges** — choose which installed browser Orbit should use; browsers that implement the Custom Tabs service are clearly marked.
-- **Custom Tab preferences** — fine-tune how links open:
-  - color scheme (light / dark / browser default)
-  - page title display
-  - URL-bar auto-hide
-  - share button
-  - tracking-parameter stripping
-- **Test Custom Tab** — a built-in action that opens a sample link in a Custom Tab so you can verify your configuration instantly.
-- **Material You / Dynamic Color** — a Material 3 interface that follows your wallpaper-derived theme on Android 12+.
-- **Zero-permission privacy design** — Orbit requests no runtime permissions and does not hold the `INTERNET` permission; it only delegates intents on your behalf.
+- Default-browser proxy with explicit package routing and browser selection.
+- Full-screen Custom Tabs or Adaptive window (bottom on narrow screens, side on supported wide screens). Browser support varies; the browser may ignore optional requests.
+- My sites: paste a link, choose a browser/presentation, or opt into a specific native app or full browser; advanced scope, priority and conflict controls.
+- Ask every time: choose a compatible destination and presentation before opening.
+- Local tracking-parameter cleaning, preserving sensitive and ambiguous URLs.
+- Optional browser warmup and bounded Custom Tabs sessions; no speculative URL transmission.
+- Orbit Actions: copy/share clean link, open with, personalize site, and send to Folio when installed. Optional existing single-copy secondary toolbar; expanded toolbar is a planned feature.
+- Link tools: inspect a pasted/shared HTTP(S) URL, copy/share cleaned URL, choose a destination, personalize the site, send to Folio or generate a QR code offline.
+- Guided setup for new users and browser diagnostics with local dispatch-time measurements, not page load time.
+- Versioned JSON backup and restore through Android's system file picker, with validation and explicit replacement confirmation.
+- NOUS Design System, English and Brazilian Portuguese interface, build identity and dependency provenance.
 
-## How it works
+Native apps appear only when Android exposes a site-specific HTTP(S) handler. Availability may vary by domain, path, app link verification and package visibility. Orbit never automatically chooses an unrelated native app. The full-browser mode uses compatible installed browser packages and does not attach Custom Tabs extras.
 
-Orbit sits between apps and your browser as a transparent trampoline:
+## Getting started
 
-```mermaid
-flowchart LR
-    A[Other app] -- ACTION_VIEW http/https --> B[RedirectActivity<br/>invisible trampoline]
-    B --> C[CustomTabsIntent.launchUrl]
-    C --> D[Chosen browser<br/>Custom Tab]
-```
+1. Install the APK.
+2. Set Orbit as your default browser using its system role prompt.
+3. Select a compatible browser and your preferred presentation.
+4. Test a sample link.
+5. Optionally personalize sites or enable Orbit Actions.
 
-1. Another app fires a standard `ACTION_VIEW` intent with a web link.
-2. `RedirectActivity` receives it, immediately finishes itself (no UI, no state), and forwards the URL.
-3. The URL is opened through `CustomTabsIntent` in the browser the user selected in Orbit's settings — never as a full browser launch.
+Other apps that handle links internally or through verified Android App Links may bypass Orbit. Custom Tabs and minimized tabs belong to the browser; Orbit cannot force a particular layout or browser-specific feature.
 
-## Requirements & build
+## Build and requirements
 
-- **Android 8.0 (API 26) or newer** — the app targets Android 15+ (API 35).
-- **JDK 17+** and the **Android SDK** (installed via Android Studio or `sdkmanager`).
-
-### Command line
+- Android 12+ (API 31), target API 35, compile SDK 37.
+- JDK 21 and the Android SDK.
+- Gradle wrapper; Kotlin and Compose, shared published NOUS Design System.
+- The exact dependency version and source commit are in `gradle/nous-design-system.lock.json`. Authenticated GitHub Packages access is required for local builds. Follow [CI documentation](docs/CI.md); do not use a local composite or stale dependency.
 
 ```bash
-# Linux / macOS
-./gradlew assembleDebug
-
-# Windows
-gradlew assembleDebug
+python3 tools/sync_design_system.py --write
+# Review and commit the synchronized dependency lock before compiling.
+bash gradlew :app:assembleDebug :app:testDebugUnitTest :app:lintDebug :app:assembleDebugAndroidTest --refresh-dependencies
 ```
 
-The debug APK is produced under `app/build/outputs/apk/debug/`.
-
-### Android Studio
-
-1. Clone the repository and open the project folder in Android Studio.
-2. Let Gradle sync finish (first sync downloads dependencies).
-3. Select a device or emulator and press **Run** (or build with **Build → Build APK(s)**).
+GitHub Actions uses the shared NOUS build infrastructure, an authenticated package and signing workflow, and immutable APK verification. The full profile compiles instrumentation tests but does not execute them. Physical browser/device testing remains separate.
 
 ## Privacy
 
-- **No `INTERNET` permission** — Orbit never makes network requests; the OS delivers links to it and it delegates them onward.
-- **No data collection** — no analytics, no tracking, no accounts, no telemetry.
-- **Links are never read server-side** — there is no backend. Tracking parameters, when stripping is enabled, are removed **locally on your device** before the URL is passed to the browser; with the feature disabled, the link is forwarded untouched.
+Orbit has no INTERNET permission, runtime permissions, analytics, account or server. It does not maintain a browsing history. URLs are processed locally and sent to a selected browser/app only to perform the requested action. The exported settings file contains site rules and configuration (which may reveal sites you use); keep it private. QR codes encode the link locally. Folio is optional and receives the selected link via explicit Android sharing. The QR encoder is [ZXing Core](https://github.com/zxing/zxing), Apache-2.0.
+
+## Roadmap
+
+See [Link Intelligence and ecosystem plan](docs/exec-plans/active/orbit-link-intelligence/PLAN.md) and [Custom Tabs bottom toolbar proposal](docs/exec-plans/active/orbit-link-intelligence/BOTTOM-TOOLBAR.md). Device compatibility, performance, accessibility, release readiness and visual review remain separate validation gates.
 
 ## License
 
-Licensed under the [Apache License 2.0](LICENSE).
+[Apache License 2.0](LICENSE).

@@ -18,6 +18,11 @@ REQUIRED_CLASSES = {
     "Lcom/nous/customtabs/LinkChooserActivity;",
     "Lcom/nous/customtabs/ui/components/IntelligentSettingsKt;",
     "Lcom/nous/customtabs/ui/components/SitePreferencesKt;",
+    "Lcom/nous/customtabs/LinkToolsActivity;",
+    "Lcom/nous/customtabs/SettingsBackup;",
+    "Lcom/nous/customtabs/FolioBridge;",
+    "Lcom/nous/customtabs/ui/components/BrowserDiagnosticsKt;",
+    "Lcom/nous/customtabs/ui/components/GettingStartedKt;",
     "Lcom/nous/customtabs/ui/components/AboutOrbitCardKt;",
 }
 
@@ -98,7 +103,7 @@ def main():
     if any(x.encode("ascii") not in strings for x in markers):
         raise SystemExit("APK provenance markers do not match source and dependency lock")
     resources = subprocess.check_output([str(tool/"aapt2"),"dump","resources",str(args.apk)],text=True)
-    for resource in ("nav_home","nav_rules","nav_settings","about_orbit","warmup_title","orbit_actions_title","mode_adaptive","personalize_site","conflict_title"):
+    for resource in ("nav_home","nav_rules","nav_settings","about_orbit","warmup_title","orbit_actions_title","mode_adaptive","personalize_site","conflict_title","tools_title","backup_title","mode_native","mode_browser","diagnostics_title"):
         if not re.search(r"\bstring/"+resource+r"\b",resources):
             raise SystemExit("Missing feature resource: "+resource)
     report = subprocess.check_output([str(tool/"apksigner"),"verify","--verbose","--print-certs",str(args.apk)],text=True)
