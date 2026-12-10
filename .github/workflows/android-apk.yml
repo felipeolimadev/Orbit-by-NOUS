@@ -23,6 +23,9 @@ jobs:
           distribution: temurin
           java-version: '21'
       - uses: gradle/actions/setup-gradle@v4
+        with:
+          cache-disabled: false
+          cache-read-only: ${{ github.ref != 'refs/heads/main' }}
       - uses: android-actions/setup-android@v3
         with:
           packages: platform-tools
@@ -47,22 +50,17 @@ jobs:
             git push origin HEAD:main
           fi
           python3 tools/nous_check.py . --consumer
-      - name: Build debug APK
+      - name: Build debug APK, unit tests and lint
         env:
           GITHUB_ACTOR: ${{ secrets.NOUS_PACKAGES_USER || github.actor }}
           GITHUB_TOKEN: ${{ secrets.NOUS_PACKAGES_TOKEN || github.token }}
-        run: bash gradlew :app:assembleDebug --no-daemon --refresh-dependencies --stacktrace --console=plain
+        run: bash gradlew :app:assembleDebug :app:testDebugUnitTest :app:lintDebug --no-daemon --build-cache --no-configuration-cache --refresh-dependencies --stacktrace --console=plain
       - uses: actions/upload-artifact@v4
         with:
           name: orbit-debug-${{ github.run_number }}-${{ github.run_attempt }}
           path: app/build/outputs/apk/debug/*.apk
           if-no-files-found: error
           retention-days: 14
-      - name: Unit tests and lint
-        env:
-          GITHUB_ACTOR: ${{ secrets.NOUS_PACKAGES_USER || github.actor }}
-          GITHUB_TOKEN: ${{ secrets.NOUS_PACKAGES_TOKEN || github.token }}
-        run: bash gradlew :app:testDebugUnitTest :app:lintDebug --no-daemon --refresh-dependencies --stacktrace --console=plain
       - uses: actions/upload-artifact@v4
         if: always()
         with:
