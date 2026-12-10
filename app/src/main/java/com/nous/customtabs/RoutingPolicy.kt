@@ -4,7 +4,15 @@ import java.net.IDN
 import java.net.URI
 import java.util.Locale
 
-enum class TabPresentation { DEFAULT, FULL, BOTTOM, SIDE, ASK }
+enum class TabPresentation {
+    DEFAULT, FULL, ADAPTIVE, ASK;
+    companion object {
+        fun fromStored(value: String?): TabPresentation? = when (value) {
+            "BOTTOM", "SIDE" -> ADAPTIVE
+            else -> entries.firstOrNull { it.name == value }
+        }
+    }
+}
 
 data class DomainRule(
     val id: String,
@@ -24,6 +32,45 @@ internal object RoutingPolicy {
             .lowercase(Locale.ROOT).takeIf { it.isNotEmpty() && it.length <= 253 &&
                 it.split('.').all { part -> part.isNotEmpty() && part.length <= 63 } }
     } catch (_: IllegalArgumentException) { null }
+
+    // Extract only the normalized host. Never persist pasted query, fragment or user info.
+    fun siteFromInput(value: String): String? {
+        val input = value.trim()
+        if (input.isEmpty() || input.length > 8192 || '\\' in input) return null
+        val raw = if (input.contains("://")) input else "https://$input"
+        val uri = runCatching { URI(raw) }.getOrNull() ?: return null
+        if (uri.scheme?.lowercase(Locale.ROOT) !in setOf("http", "https") || uri.rawUserInfo != null || uri.isOpaque || uri.port !in -1..65535 || uri.rawAuthority?.endsWith(':') == true) return null
+        return normalizeHost(uri.host ?: return null)
+    }
+
+    fun sameScope(a: DomainRule, b: DomainRule): Boolean =
+        a.host == b.host && a.includeSubdomains == b.includeSubdomains && a.pathPrefix == b.pathPrefix
+
+    fun overlaps(a: DomainRule, b: DomainRule): Boolean {
+        if (!a.enabled || !b.enabled) return false
+        val hosts = a.host == b.host || a.includeSubdomains && b.host.endsWith("." + a.host) ||
+            b.includeSubdomains && a.host.endsWith("." + b.host)
+        val paths = a.pathPrefix.isEmpty() || b.pathPrefix.isEmpty() || a.pathPrefix == b.pathPrefix ||
+            a.pathPrefix.startsWith(b.pathPrefix + "/") || b.pathPrefix.startsWith(a.pathPrefix + "/")
+        return hosts && paths
+    }
+
+    fun upsert(existing: List<DomainRule>, draft: DomainRule, acceptOverlap: Boolean, preferFirst: Boolean): List<DomainRule> {
+        val normalized = requireNotNull(normalize(draft))
+        require(existing.none { it.id != normalized.id && sameScope(it, normalized) })
+        require(acceptOverlap || existing.none { it.id != normalized.id && overlaps(it, normalized) })
+        val updated = if (existing.any { it.id == normalized.id }) existing.map { if (it.id == normalized.id) normalized else it } else existing + normalized
+        require(updated.size <= MAX_RULES)
+        if (!preferFirst) return updated
+        // Move only before first overlapping rule, preserving all unrelated priorities.
+        val currentIndex = updated.indexOfFirst { it.id == normalized.id }
+        val firstOverlap = updated.indexOfFirst { it.id != normalized.id && overlaps(it, normalized) }
+        if (firstOverlap < 0 || currentIndex < firstOverlap) return updated
+        val rest = updated.filterNot { it.id == normalized.id }.toMutableList()
+        val index = rest.indexOfFirst { overlaps(it, normalized) }
+        rest.add(index, normalized)
+        return rest
+    }
 
     private fun safePath(value: String): Boolean =
         !value.split('/').any { it == "." || it == ".." } &&

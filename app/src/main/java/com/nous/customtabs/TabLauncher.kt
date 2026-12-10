@@ -15,7 +15,7 @@ internal object TabLauncher {
     suspend fun open(activity: Activity, container: AppContainer, target: String, uri: Uri,
              prefs: OrbitPreferences, mode: TabPresentation, canLaunch: () -> Boolean = { true }): Boolean {
         if (target.isBlank() || target == activity.packageName || !WebUrlPolicy.isValid(uri.toString())) return false
-        val partial = mode == TabPresentation.BOTTOM || mode == TabPresentation.SIDE
+        val partial = mode == TabPresentation.ADAPTIVE
         val session = container.sessions.prepare(target, prefs.warmup, partial)
         currentCoroutineContext().ensureActive()
         return runCatching {
@@ -34,8 +34,8 @@ internal object TabLauncher {
             val height = (bounds.height() - insets.top - insets.bottom).coerceAtLeast(1)
             val width = (bounds.width() - insets.left - insets.right).coerceAtLeast(1)
             when (mode) {
-                TabPresentation.BOTTOM -> builder.setInitialActivityHeightPx((height * 0.7f).toInt().coerceAtLeast(1))
-                TabPresentation.SIDE -> {
+                TabPresentation.ADAPTIVE -> {
+                    builder.setActivitySideSheetBreakpointDp(600)
                     builder.setInitialActivityWidthPx((width * 0.65f).toInt().coerceAtLeast(1))
                     builder.setInitialActivityHeightPx((height * 0.7f).toInt().coerceAtLeast(1))
                 }

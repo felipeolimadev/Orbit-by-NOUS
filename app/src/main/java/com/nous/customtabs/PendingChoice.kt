@@ -6,7 +6,7 @@ import android.os.Looper
 import android.os.SystemClock
 import java.util.UUID
 
-internal data class LinkChoice(val uri: Uri, val preferences: OrbitPreferences, val presentation: TabPresentation)
+internal data class LinkChoice(val uri: Uri, val preferences: OrbitPreferences, val presentation: TabPresentation, val preferredProvider: String? = null)
 
 /** Single in-memory request; never persisted or put in extras. Expired/newer requests cannot dispatch. */
 class PendingChoice {

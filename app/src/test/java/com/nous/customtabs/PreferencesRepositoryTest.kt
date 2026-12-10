@@ -1,6 +1,8 @@
 package com.nous.customtabs
 
 import androidx.datastore.preferences.core.PreferenceDataStoreFactory
+import androidx.datastore.preferences.core.edit
+import androidx.datastore.preferences.core.stringPreferencesKey
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -28,6 +30,20 @@ class PreferencesRepositoryTest {
             assertEquals(OrbitPreferences("browser.example", PreferencesRepository.ColorScheme.DARK, false, true, true, true), repository.snapshot())
             repository.setSelectedBrowserPackage(null)
             assertEquals(null, repository.snapshot().selectedBrowserPackage)
+        } finally { scope.cancel() }
+    }
+
+    @Test fun legacyGlobalPresentationIsReadAsAdaptive() = runBlocking {
+        val scope = CoroutineScope(Dispatchers.IO + SupervisorJob())
+        try {
+            val store = PreferenceDataStoreFactory.create(scope = scope) { directory.root.resolve("legacy.preferences_pb") }
+            val repo = PreferencesRepository(store)
+            for (legacy in listOf("BOTTOM", "SIDE")) {
+                store.edit { it[stringPreferencesKey("tab_presentation")] = legacy }
+                assertEquals(TabPresentation.ADAPTIVE, repo.snapshot().presentation)
+            }
+            repo.setPresentation(TabPresentation.FULL)
+            assertEquals(TabPresentation.FULL, repo.snapshot().presentation)
         } finally { scope.cancel() }
     }
 }

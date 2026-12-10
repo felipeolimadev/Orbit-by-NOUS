@@ -46,7 +46,7 @@ class PreferencesRepository(private val dataStore: DataStore<Preferences>) {
     val preferences: Flow<OrbitPreferences> = dataStore.data.map { p ->
         OrbitPreferences(p[Keys.browser], ColorScheme.values().firstOrNull { it.value == p[Keys.color] } ?: ColorScheme.SYSTEM,
             p[Keys.title] ?: true, p[Keys.hiding] ?: true, p[Keys.share] ?: true, p[Keys.strip] ?: false,
-            p[Keys.warmup] ?: false, TabPresentation.entries.firstOrNull { it.name == p[Keys.presentation] && it != TabPresentation.DEFAULT } ?: TabPresentation.FULL,
+            p[Keys.warmup] ?: false, TabPresentation.fromStored(p[Keys.presentation])?.takeUnless { it == TabPresentation.DEFAULT } ?: TabPresentation.FULL,
             p[Keys.animations] ?: false, p[Keys.actions] ?: false, p[Keys.toolbar] ?: false,
             p[Keys.fallback] ?: false, RuleStorage.decode(p[Keys.rules]))
     }.distinctUntilChanged()

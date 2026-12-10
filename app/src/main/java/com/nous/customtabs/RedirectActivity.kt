@@ -13,7 +13,7 @@ import kotlinx.coroutines.launch
 
 internal sealed interface DispatchResult {
     data class Open(val targetPackage: String, val uri: Uri, val preferences: OrbitPreferences, val mode: TabPresentation) : DispatchResult
-    data class Ask(val uri: Uri, val preferences: OrbitPreferences, val mode: TabPresentation = TabPresentation.FULL) : DispatchResult
+    data class Ask(val uri: Uri, val preferences: OrbitPreferences, val mode: TabPresentation = TabPresentation.FULL, val preferredProvider: String? = null) : DispatchResult
     data object Invalid : DispatchResult
     data object NoProvider : DispatchResult
 }
@@ -41,9 +41,8 @@ class RedirectActivity : ComponentActivity() {
         val candidates = container.browsers.candidatesFor(finalUri)
         if (candidates.isEmpty()) return DispatchResult.NoProvider
         val mode = RoutingPolicy.presentation(preferences.presentation, rule)
-        if (mode == TabPresentation.ASK) return DispatchResult.Ask(finalUri, preferences)
         val target = RoutingPolicy.chooseProvider(packageName, preferences.selectedBrowserPackage, rule, candidates, preferences.allowRuleFallback)
-            ?: return DispatchResult.Ask(finalUri, preferences, mode)
+        if (mode == TabPresentation.ASK || target == null) return DispatchResult.Ask(finalUri, preferences, mode, target)
         return DispatchResult.Open(target, finalUri, preferences, mode)
     }
 
@@ -60,7 +59,7 @@ class RedirectActivity : ComponentActivity() {
                     }
                     is DispatchResult.Open -> launchTab(result)
                     is DispatchResult.Ask -> {
-                        val token = container.pendingChoice.offer(LinkChoice(result.uri, result.preferences, result.mode))
+                        val token = container.pendingChoice.offer(LinkChoice(result.uri, result.preferences, result.mode, result.preferredProvider))
                         startActivity(Intent(this@RedirectActivity, LinkChooserActivity::class.java).putExtra(LinkChooserActivity.TOKEN, token))
                     }
                 }

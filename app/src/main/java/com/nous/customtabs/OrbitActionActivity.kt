@@ -10,6 +10,9 @@ import androidx.compose.runtime.*
 import android.widget.Toast
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
+import androidx.activity.viewModels
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.nous.customtabs.ui.components.SiteEditor
 import androidx.compose.foundation.layout.*
 import androidx.compose.material3.Text
 import androidx.compose.ui.Modifier
@@ -20,7 +23,6 @@ import com.felipeserver.nous.designsystem.foundation.NousSpacing
 import com.felipeserver.nous.designsystem.foundation.NousTheme
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.launch
-import java.util.UUID
 
 class OrbitActionActivity : ComponentActivity() {
     companion object {
@@ -29,6 +31,7 @@ class OrbitActionActivity : ComponentActivity() {
         const val OPEN_WITH = "com.nous.customtabs.OPEN_WITH"
         const val RULE = "com.nous.customtabs.RULE"
     }
+    private val viewModel: MainViewModel by viewModels { MainViewModel.Factory(container) }
     private val container get() = (application as NousApplication).container
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -57,33 +60,33 @@ class OrbitActionActivity : ComponentActivity() {
                         finish()
                     }
                     OPEN_WITH -> {
-                        val token = container.pendingChoice.offer(LinkChoice(uri, prefs, TabPresentation.FULL))
+                        val matched = RoutingPolicy.match(uri.toString(), prefs.rules)
+                        val token = container.pendingChoice.offer(LinkChoice(uri, prefs, RoutingPolicy.presentation(prefs.presentation, matched), matched?.provider ?: prefs.selectedBrowserPackage))
                         startActivity(Intent(this@OrbitActionActivity, LinkChooserActivity::class.java).putExtra(LinkChooserActivity.TOKEN, token))
                         finish()
                     }
                     RULE -> {
                         val host = RoutingPolicy.normalizeHost(uri.host.orEmpty()) ?: run { fail(); return@launch }
+                        val existing = prefs.rules.firstOrNull { it.host == host && it.pathPrefix.isEmpty() }
+                        viewModel.loadBrowsers()
                         setContent {
                             NousTheme {
-                                var saving by remember { mutableStateOf(false) }
-                                Column(Modifier.fillMaxSize().windowInsetsPadding(WindowInsets.safeDrawing).padding(NousSpacing.lg),
-                                    verticalArrangement = Arrangement.spacedBy(NousSpacing.md)) {
-                                    Text(stringResource(R.string.rule_confirm, host))
-                                    NousButton(onClick = {
-                                        if (saving) return@NousButton
-                                        saving = true
-                                        lifecycleScope.launch {
-                                            try {
-                                                container.preferences.editRules { rules ->
-                                                    if (rules.any { it.host == host && !it.includeSubdomains && it.pathPrefix.isEmpty() }) rules else rules + DomainRule(UUID.randomUUID().toString(), host)
+                                val state by viewModel.uiState.collectAsStateWithLifecycle()
+                                Column(Modifier.fillMaxSize().windowInsetsPadding(WindowInsets.safeDrawing)) {
+                                    if (state.preferencesError) {
+                                        Text(stringResource(R.string.settings_error))
+                                        NousButton(onClick = viewModel::retry) { Text(stringResource(R.string.retry)) }
+                                    }
+                                    SiteEditor(existing, host, state,
+                                        onSave = { draft, accept, first, complete ->
+                                            viewModel.saveRule(draft, accept, first) { success ->
+                                                complete(success)
+                                                if (success) {
+                                                    Toast.makeText(this@OrbitActionActivity, R.string.rule_saved, Toast.LENGTH_SHORT).show()
+                                                    finish()
                                                 }
-                                                Toast.makeText(this@OrbitActionActivity, R.string.rule_saved, Toast.LENGTH_SHORT).show()
-                                                finish()
-                                            } catch (e: CancellationException) { throw e }
-                                            catch (_: Exception) { fail() }
-                                        }
-                                    }, enabled = !saving) { Text(stringResource(R.string.save_rule)) }
-                                    NousButton(onClick = { finish() }, style = NousButtonStyle.Secondary) { Text(stringResource(R.string.cancel_action)) }
+                                            }
+                                        }, onCancel = { finish() })
                                 }
                             }
                         }

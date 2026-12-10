@@ -15,7 +15,7 @@ internal object RuleStorage {
             RoutingPolicy.normalize(DomainRule(item.getString("id"), item.getString("host"),
                 item.getBoolean("subdomains"), item.getString("path"),
                 if (item.isNull("provider")) null else item.getString("provider"),
-                TabPresentation.valueOf(item.getString("mode")), item.getBoolean("enabled")))
+                requireNotNull(TabPresentation.fromStored(item.getString("mode"))), item.getBoolean("enabled")))
                 ?: error("Invalid routing rule")
         }
         validateUnique(rules)

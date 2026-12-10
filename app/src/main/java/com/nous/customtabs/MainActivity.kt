@@ -69,8 +69,8 @@ fun MainScreen(viewModel: MainViewModel) {
                 } else if (!state.preferencesReady) NousProgress(Modifier.align(Alignment.CenterHorizontally))
                 when (destination) {
                     "home" -> { StatusCard(viewModel); BrowserSelector(viewModel); CapabilityCard(viewModel); TestButton(viewModel) }
-                    "rules" -> RulesScreen(viewModel)
-                    "settings" -> { PreferencesCard(viewModel); IntelligentSettings(viewModel); AboutOrbitCard() }
+                    "rules" -> RulesScreen(viewModel) { destination = "settings" }
+                    "settings" -> { BrowserSelector(viewModel); PreferencesCard(viewModel); IntelligentSettings(viewModel); AboutOrbitCard() }
                 }
                 Spacer(Modifier.height(reserved))
             }
