@@ -124,3 +124,7 @@ Upload each distributable APK as a single raw `.apk` file using `actions/upload-
 ## Automated private APK prereleases
 
 After successful main CI compilation, unit tests and lint, publish the verified signed debug APK in a unique `ci-<run>-<attempt>` GitHub prerelease attached to the exact built commit, with SHA256SUMS.txt, signing.txt and build-info.json. Keep the repository private, use the scoped workflow GITHUB_TOKEN, preserve the raw Actions artifact, and never overwrite existing releases, change signing keys, or mark a CI prerelease as stable/latest. Stable releases remain explicitly owner-approved. This policy supersedes only the earlier prohibition on using Releases for CI APK delivery; public releases remain prohibited.
+
+## Orbit build identity and signing
+
+CI APKs must use the run-based versionCode/versionName, the exact post-sync source SHA and locked Design System identity, and the existing persistent CI signing certificate. Do not silently rotate or regenerate missing signing keys. The APK identity gate and checksum binding must pass before private prerelease publication. Preserve the About Orbit metadata and Home build label. See docs/CI.md for initialization and migration constraints.

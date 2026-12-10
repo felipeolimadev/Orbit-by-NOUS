@@ -62,6 +62,7 @@ fun MainScreen(viewModel: MainViewModel) {
                 verticalArrangement = Arrangement.spacedBy(NousSpacing.lg)) {
                 com.felipeserver.nous.designsystem.patterns.NousScreenHeader(
                     if (destination == "home") stringResource(R.string.app_name) else destinations.first { it.id == destination }.label)
+                if (destination == "home") Text(stringResource(R.string.build_badge, com.nous.customtabs.BuildConfig.VERSION_NAME), style = MaterialTheme.typography.labelMedium)
                 if (state.hasError) {
                     Text(stringResource(R.string.settings_error), color = MaterialTheme.colorScheme.error)
                     NousButton(onClick = viewModel::retry, style = NousButtonStyle.Text) { Text(stringResource(R.string.retry)) }
@@ -69,7 +70,7 @@ fun MainScreen(viewModel: MainViewModel) {
                 when (destination) {
                     "home" -> { StatusCard(viewModel); BrowserSelector(viewModel); CapabilityCard(viewModel); TestButton(viewModel) }
                     "rules" -> RulesScreen(viewModel)
-                    "settings" -> { PreferencesCard(viewModel); IntelligentSettings(viewModel) }
+                    "settings" -> { PreferencesCard(viewModel); IntelligentSettings(viewModel); AboutOrbitCard() }
                 }
                 Spacer(Modifier.height(reserved))
             }

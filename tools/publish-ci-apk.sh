@@ -5,6 +5,13 @@ apk="${2:?APK required}"
 [[ "$GITHUB_REF" == refs/heads/main ]] || { echo "::error::CI releases require main"; exit 1; }
 [[ "$(gh repo view "$GITHUB_REPOSITORY" --json isPrivate --jq .isPrivate)" == true ]] || { echo "::error::Refusing CI release in a non-private repository"; exit 1; }
 test -s "$apk"
+test -s "$RUNNER_TEMP/orbit-apk-verification.json"
+test "$(git ls-remote origin refs/heads/main | cut -f1)" = "$(git rev-parse HEAD)" || { echo "::error::main advanced; refusing stale publication"; exit 1; }
+fingerprint="$(cat "$RUNNER_TEMP/orbit-signing/fingerprint")"
+prior="$(gh api --paginate "repos/$GITHUB_REPOSITORY/releases?per_page=100" --jq '.[].body')"
+while IFS= read -r previous; do
+  [[ -z "$previous" || "$previous" == "$fingerprint" ]] || { echo "::error::Persistent signing certificate differs from previous release; refusing publication"; exit 1; }
+done < <(sed -n 's/^Persistent signing certificate SHA-256: \([0-9a-f]\{64\}\).*/\1/p' <<< "$prior")
 sha="$(git rev-parse HEAD)"
 tag="ci-$GITHUB_RUN_NUMBER-$GITHUB_RUN_ATTEMPT"
 out="$(mktemp -d "$RUNNER_TEMP/nous-release.XXXXXX")"
@@ -16,11 +23,17 @@ test -n "$apksigner"
 (cd "$out" && sha256sum "$app.apk" > SHA256SUMS.txt)
 export RELEASE_SHA="$sha" RELEASE_APP="$app" RELEASE_OUT="$out"
 python3 - <<'PY'
-import json, os, pathlib
+import hashlib, json, os, pathlib
 out = pathlib.Path(os.environ["RELEASE_OUT"])
 lock = pathlib.Path("gradle/nous-design-system.lock.json")
 info = {"app": os.environ["RELEASE_APP"], "commit": os.environ["RELEASE_SHA"], "run_id": os.environ["GITHUB_RUN_ID"], "run_number": os.environ["GITHUB_RUN_NUMBER"], "run_attempt": os.environ["GITHUB_RUN_ATTEMPT"], "design_system": json.loads(lock.read_text()) if lock.is_file() else None, "variant": "debug", "validation": "configured CI gates passed"}
+verification=json.loads((pathlib.Path(os.environ["RUNNER_TEMP"])/"orbit-apk-verification.json").read_text())
+assert verification["verified"] and verification["commit"]==info["commit"]
+with (out / (info["app"]+".apk")).open("rb") as f:
+    assert hashlib.file_digest(f,"sha256").hexdigest()==verification["apk_sha256"]
+info.update({"version_name":verification["version_name"],"version_code":verification["version_code"],"signing_sha256":verification["signing_sha256"],"apk_verification":verification})
 (out / "build-info.json").write_text(json.dumps(info, indent=2) + "\n")
 PY
 printf "Automated debug prerelease; configured build, unit tests and lint passed.\n\nSource: %s\n\nWorkflow: %s/%s/actions/runs/%s\n\nSee build-info.json, signing.txt and SHA256SUMS.txt. Not a stable or device-approved release.\n" "$sha" "$GITHUB_SERVER_URL" "$GITHUB_REPOSITORY" "$GITHUB_RUN_ID" > "$out/notes.md"
+printf "\nPersistent signing certificate SHA-256: %s\n" "$fingerprint" >> "$out/notes.md"
 gh release create "$tag" "$out/$app.apk" "$out/SHA256SUMS.txt" "$out/build-info.json" "$out/signing.txt" --repo "$GITHUB_REPOSITORY" --target "$sha" --prerelease --latest=false --title "$app — Build $GITHUB_RUN_NUMBER.$GITHUB_RUN_ATTEMPT" --notes-file "$out/notes.md"

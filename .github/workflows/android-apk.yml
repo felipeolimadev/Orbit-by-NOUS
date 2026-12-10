@@ -3,12 +3,17 @@ on:
   push:
     branches: [main]
   workflow_dispatch:
+    inputs:
+      initialize_signing:
+        description: 'Initialize missing signing key once (never rotate)'
+        type: boolean
+        default: false
 permissions:
   contents: write
   packages: read
 concurrency:
   group: orbit-android-${{ github.ref }}
-  cancel-in-progress: true
+  cancel-in-progress: false
 jobs:
   build:
     if: github.ref == 'refs/heads/main'
@@ -50,11 +55,33 @@ jobs:
             git push origin HEAD:main
           fi
           python3 tools/nous_check.py . --consumer
+      - name: Prepare persistent Orbit signing
+        env:
+          ORBIT_CI_SIGNING_BUNDLE: ${{ secrets.ORBIT_CI_SIGNING_BUNDLE }}
+          ANDROID_CI_SIGNING_BUNDLE: ${{ secrets.ANDROID_CI_SIGNING_BUNDLE }}
+          ANDROID_CI_KEYSTORE_BASE64: ${{ secrets.ANDROID_CI_KEYSTORE_BASE64 }}
+          ANDROID_CI_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_CI_KEYSTORE_PASSWORD }}
+          GH_TOKEN: ${{ secrets.NOUS_PACKAGES_TOKEN }}
+          ORBIT_RELEASE_READ_TOKEN: ${{ github.token }}
+          ORBIT_INITIALIZE_SIGNING: ${{ (github.event_name == 'push' && github.event.head_commit.message == 'Initialize persistent Orbit CI signing and identify APK builds') || (github.event_name == 'workflow_dispatch' && inputs.initialize_signing) }}
+        shell: bash
+        run: bash tools/prepare-ci-signing.sh "$RUNNER_TEMP/orbit-signing"
       - name: Build debug APK, unit tests and lint
         env:
           GITHUB_ACTOR: ${{ secrets.NOUS_PACKAGES_USER || github.actor }}
           GITHUB_TOKEN: ${{ secrets.NOUS_PACKAGES_TOKEN || github.token }}
-        run: bash gradlew :app:assembleDebug :app:testDebugUnitTest :app:lintDebug :app:assembleDebugAndroidTest --no-daemon --build-cache --no-configuration-cache --refresh-dependencies --stacktrace --console=plain
+        shell: bash
+        run: |
+          set -euo pipefail
+          dir="$RUNNER_TEMP/orbit-signing"
+          export ORBIT_SIGNING_PATH="$dir/key"
+          export ORBIT_SIGNING_PASSWORD="$(cat "$dir/password")"
+          echo "::add-mask::${ORBIT_SIGNING_PASSWORD//%/%25}"
+          export ORBIT_SIGNING_ALIAS="$(cat "$dir/alias")"
+          export ORBIT_SIGNING_TYPE="$(cat "$dir/type")"
+          export ORBIT_BUILD_SHA="$(git rev-parse HEAD)"
+          trap 'rm -f -- "$dir/key" "$dir/password" "$dir/alias" "$dir/type"' EXIT
+          bash gradlew :app:assembleDebug :app:testDebugUnitTest :app:lintDebug :app:assembleDebugAndroidTest --no-daemon --build-cache --no-configuration-cache --refresh-dependencies --stacktrace --console=plain
       - name: Prepare single APK
         shell: bash
         run: |
@@ -66,6 +93,10 @@ jobs:
             exit 1
           fi
           cp -- "${apks[0]}" "$RUNNER_TEMP/Orbit-debug-$GITHUB_RUN_NUMBER-$GITHUB_RUN_ATTEMPT.apk"
+      - name: Verify exact APK identity and feature classes
+        shell: bash
+        run: |
+          python3 tools/verify-ci-apk.py "$RUNNER_TEMP/Orbit-debug-$GITHUB_RUN_NUMBER-$GITHUB_RUN_ATTEMPT.apk" --commit "$(git rev-parse HEAD)" --run-number "$GITHUB_RUN_NUMBER" --attempt "$GITHUB_RUN_ATTEMPT" --fingerprint "$RUNNER_TEMP/orbit-signing/fingerprint" --output "$RUNNER_TEMP/orbit-apk-verification.json"
       - name: Upload APK directly
         uses: actions/upload-artifact@v7
         with:
@@ -80,6 +111,7 @@ jobs:
           path: |
             app/build/reports/
             app/build/test-results/
+            ${{ runner.temp }}/orbit-apk-verification.json
           if-no-files-found: ignore
           retention-days: 14
       - name: Publish verified APK prerelease
@@ -88,3 +120,7 @@ jobs:
         shell: bash
         run: |
           bash tools/publish-ci-apk.sh Orbit "$RUNNER_TEMP/Orbit-debug-$GITHUB_RUN_NUMBER-$GITHUB_RUN_ATTEMPT.apk"
+      - name: Remove temporary signing files
+        if: always()
+        shell: bash
+        run: rm -rf -- "$RUNNER_TEMP/orbit-signing"
