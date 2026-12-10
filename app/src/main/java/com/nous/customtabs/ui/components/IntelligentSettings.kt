@@ -13,7 +13,7 @@ import com.felipeserver.nous.designsystem.patterns.NousSettingsGroup
 import com.felipeserver.nous.designsystem.patterns.NousSettingsSwitch
 import com.nous.customtabs.MainViewModel
 import com.nous.customtabs.R
-import com.nous.customtabs.SessionStatus
+import com.nous.customtabs.DownloadMode
 import com.nous.customtabs.TabPresentation
 
 @Composable
@@ -24,23 +24,6 @@ internal fun modeLabel(mode: TabPresentation): String = stringResource(when (mod
     TabPresentation.ASK -> R.string.mode_ask
     TabPresentation.NATIVE -> R.string.mode_native
 })
-
-@Composable
-fun CapabilityCard(viewModel: MainViewModel) {
-    val state by viewModel.uiState.collectAsStateWithLifecycle()
-    val session by viewModel.sessionStatus.collectAsStateWithLifecycle()
-    NousCard(Modifier.fillMaxWidth()) {
-        Text(stringResource(R.string.capability_title))
-        Text(stringResource(if (state.browsers.isEmpty()) R.string.empty_browsers else R.string.capability_available))
-        Text(stringResource(when (session) {
-            SessionStatus.IDLE -> R.string.session_idle
-            SessionStatus.CONNECTING -> R.string.session_connecting
-            SessionStatus.READY -> R.string.session_ready
-            SessionStatus.UNAVAILABLE -> R.string.session_unavailable
-        }))
-        Text(stringResource(R.string.optional_features_note))
-    }
-}
 
 @Composable
 fun IntelligentSettings(viewModel: MainViewModel) {
@@ -54,6 +37,19 @@ fun IntelligentSettings(viewModel: MainViewModel) {
     }
     NousSettingsGroup(stringResource(R.string.performance_title)) {
         NousSettingsSwitch(stringResource(R.string.warmup_title), stringResource(R.string.warmup_note), p.warmup, viewModel::setWarmup, enabled = enabled)
+    }
+    NousSettingsGroup(stringResource(R.string.download_settings)) {
+        Text(stringResource(R.string.download_help))
+        for (mode in DownloadMode.entries) {
+            NousButton(onClick = { viewModel.setDownloadMode(mode) }, enabled = enabled, modifier = Modifier.fillMaxWidth(),
+                style = if (p.downloadMode == mode) NousButtonStyle.Primary else NousButtonStyle.Secondary) {
+                Text(stringResource(when (mode) {
+                    DownloadMode.AUTO -> R.string.download_auto
+                    DownloadMode.ASK -> R.string.download_ask
+                    DownloadMode.OFF -> R.string.download_off
+                }))
+            }
+        }
     }
     NousSettingsGroup(stringResource(R.string.orbit_actions_title)) {
         NousSettingsSwitch(stringResource(R.string.dock_toggle), stringResource(R.string.dock_help), p.actions, viewModel::setActions, enabled = enabled)

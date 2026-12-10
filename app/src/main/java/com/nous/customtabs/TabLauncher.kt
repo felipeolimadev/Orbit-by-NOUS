@@ -6,12 +6,24 @@ import android.app.PendingIntent
 import android.content.Intent
 import android.net.Uri
 import android.widget.RemoteViews
+import androidx.compose.ui.graphics.toArgb
+import com.felipeserver.nous.designsystem.foundation.NousDarkPalette
+import com.felipeserver.nous.designsystem.foundation.NousLightPalette
 import androidx.browser.customtabs.CustomTabsIntent
 import java.util.UUID
 import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.ensureActive
 
 internal object TabLauncher {
+    suspend fun openBrowser(activity: Activity, container: AppContainer, target: String, uri: Uri, canLaunch: () -> Boolean = { true }): Boolean {
+        if (!WebUrlPolicy.isValid(uri.toString()) || target == activity.packageName || target !in container.browsers.candidatesFor(uri)) return false
+        currentCoroutineContext().ensureActive()
+        return runCatching {
+            check(canLaunch())
+            activity.startActivity(Intent(Intent.ACTION_VIEW, uri).addCategory(Intent.CATEGORY_BROWSABLE).setPackage(target))
+        }.isSuccess
+    }
+
     suspend fun open(activity: Activity, container: AppContainer, target: String, uri: Uri,
              prefs: OrbitPreferences, mode: TabPresentation, canLaunch: () -> Boolean = { true }): Boolean {
         if (target.isBlank() || target == activity.packageName || !WebUrlPolicy.isValid(uri.toString())) return false
@@ -61,18 +73,25 @@ internal object TabLauncher {
                 builder.addMenuItem(activity.getString(R.string.action_copy), pending(activity, OrbitActionActivity.COPY))
                 builder.addMenuItem(activity.getString(R.string.action_rule), pending(activity, OrbitActionActivity.RULE))
                 builder.addMenuItem(activity.getString(R.string.action_open_with), pending(activity, OrbitActionActivity.OPEN_WITH))
-                if (folio) builder.addMenuItem(activity.getString(R.string.action_folio), pending(activity, OrbitActionActivity.FOLIO))
+                builder.addMenuItem(activity.getString(R.string.open_in_browser), pending(activity, OrbitActionActivity.BROWSER_HANDOFF))
                 val remote = RemoteViews(activity.packageName, R.layout.orbit_secondary_toolbar)
                 val dark = prefs.colorScheme == PreferencesRepository.ColorScheme.DARK ||
                     prefs.colorScheme == PreferencesRepository.ColorScheme.SYSTEM &&
                     (activity.resources.configuration.uiMode and android.content.res.Configuration.UI_MODE_NIGHT_MASK) == android.content.res.Configuration.UI_MODE_NIGHT_YES
-                val bg = android.graphics.Color.parseColor(if (dark) "#292D26" else "#E5E9DD")
-                val fg = android.graphics.Color.parseColor(if (dark) "#DCE5D2" else "#46543C")
+                val palette = if (dark) NousDarkPalette else NousLightPalette
+                val bg = palette.surface.toArgb()
+                val fg = palette.ink.toArgb()
                 remote.setInt(R.id.orbit_dock, "setBackgroundColor", bg)
+                remote.setInt(R.id.orbit_dock_divider, "setBackgroundColor", palette.border.toArgb())
                 val ids = intArrayOf(R.id.orbit_toolbar_copy, R.id.orbit_toolbar_share, R.id.orbit_toolbar_folio, R.id.orbit_toolbar_more)
-                ids.forEach { remote.setTextColor(it, fg) }
+                val icons = intArrayOf(R.id.orbit_icon_copy, R.id.orbit_icon_share, R.id.orbit_icon_folio, R.id.orbit_icon_more)
+                val labels = intArrayOf(R.id.orbit_label_copy, R.id.orbit_label_share, R.id.orbit_label_folio, R.id.orbit_label_more)
+                labels.forEach { remote.setTextColor(it, fg) }
+                icons.forEach { remote.setInt(it, "setColorFilter", palette.olive.toArgb()) }
                 if (!folio) {
-                    remote.setTextViewText(R.id.orbit_toolbar_folio, activity.getString(R.string.action_open_with))
+                    remote.setTextViewText(R.id.orbit_label_folio, activity.getString(R.string.dock_browser))
+                    remote.setImageViewResource(R.id.orbit_icon_folio, R.drawable.orbit_dock_browser)
+                    remote.setContentDescription(R.id.orbit_toolbar_folio, activity.getString(R.string.open_in_browser))
                 }
                 builder.setSecondaryToolbarViews(remote, ids, pending(activity, if (folio) OrbitActionActivity.DOCK else OrbitActionActivity.DOCK_NO_FOLIO))
             }

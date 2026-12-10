@@ -9,10 +9,7 @@ import com.felipeserver.nous.designsystem.components.*
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.setValue
 import androidx.compose.runtime.key
-import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.asImageBitmap
@@ -28,7 +25,6 @@ import com.nous.customtabs.R
 @Composable
 fun BrowserSelector(viewModel: MainViewModel, modifier: Modifier = Modifier) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
-    var expanded by rememberSaveable { mutableStateOf<String?>(null) }
     NousCard(modifier.fillMaxWidth()) {
         Column(Modifier.selectableGroup(), verticalArrangement = Arrangement.spacedBy(NousSpacing.sm)) {
             Text(stringResource(R.string.section_browser), style = MaterialTheme.typography.titleMedium)
@@ -48,8 +44,6 @@ fun BrowserSelector(viewModel: MainViewModel, modifier: Modifier = Modifier) {
                         }
                         RadioButton(selected, onClick = null, enabled = state.preferencesReady)
                     }
-                    NousButton(onClick = { expanded = if (expanded == browser.packageName) null else browser.packageName }, modifier = Modifier.fillMaxWidth(), style = NousButtonStyle.Text) { Text(stringResource(if (expanded == browser.packageName) R.string.hide_compatibility else R.string.diagnostics_title)) }
-                    if (expanded == browser.packageName) BrowserDiagnostics(viewModel, browser)
                 } }
             }
         }

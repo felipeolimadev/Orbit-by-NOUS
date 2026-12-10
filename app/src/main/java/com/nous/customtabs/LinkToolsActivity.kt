@@ -55,6 +55,7 @@ class LinkToolsActivity : ComponentActivity() {
                 val state by viewModel.uiState.collectAsStateWithLifecycle()
                 var input by remember { mutableStateOf(initial) }
                 var editing by remember { mutableStateOf(false) }
+                var details by remember { mutableStateOf(false) }
                 var qr by remember { mutableStateOf<Bitmap?>(null) }
                 var generating by remember { mutableStateOf(false) }
                 val scope = rememberCoroutineScope()
@@ -73,7 +74,8 @@ class LinkToolsActivity : ComponentActivity() {
                         NousTextField(input, { if (it.length <= 8192) { input = it; qr = null } }, stringResource(R.string.tools_url),
                             Modifier.fillMaxWidth(), isError = input.isNotBlank() && !valid, supportingText = stringResource(R.string.tools_hint))
                         if (uri != null && cleaned != null) {
-                            NousCard {
+                            NousButton(onClick = { details = !details }, style = NousButtonStyle.Text) { Text(stringResource(R.string.tools_inspect)) }
+                            if (details) NousCard {
                                 Text(stringResource(R.string.tools_inspect), style = MaterialTheme.typography.titleMedium)
                                 Text(stringResource(R.string.tools_host, uri.host.orEmpty()))
                                 Text(stringResource(R.string.tools_scheme, uri.scheme.orEmpty()))
@@ -81,6 +83,10 @@ class LinkToolsActivity : ComponentActivity() {
                                 Text(stringResource(if (uri == cleaned) R.string.tools_unchanged else R.string.tools_cleaned))
                                 SelectionContainer { Text(cleaned.toString()) }
                             }
+                            NousButton(onClick = {
+                                val token = container.pendingChoice.offer(LinkChoice(uri, state.preferences, TabPresentation.FULL, state.preferences.selectedBrowserPackage, browserOnly = true))
+                                startActivity(Intent(this@LinkToolsActivity, LinkChooserActivity::class.java).putExtra(LinkChooserActivity.TOKEN, token))
+                            }, enabled = state.preferencesReady, modifier = Modifier.fillMaxWidth()) { Text(stringResource(R.string.open_in_browser)) }
                             NousButton(onClick = { copy(cleaned.toString()) }, modifier = Modifier.fillMaxWidth()) { Text(stringResource(R.string.action_copy)) }
                             NousButton(onClick = { startActivity(Intent.createChooser(Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT, cleaned.toString()), getString(R.string.action_share))) }, modifier = Modifier.fillMaxWidth(), style = NousButtonStyle.Secondary) { Text(stringResource(R.string.action_share)) }
                             NousButton(onClick = {
@@ -88,7 +94,7 @@ class LinkToolsActivity : ComponentActivity() {
                                 startActivity(Intent(this@LinkToolsActivity, LinkChooserActivity::class.java).putExtra(LinkChooserActivity.TOKEN, token))
                             }, enabled = state.preferencesReady, modifier = Modifier.fillMaxWidth(), style = NousButtonStyle.Secondary) { Text(stringResource(R.string.action_open_with)) }
                             NousButton(onClick = { editing = true }, enabled = state.preferencesReady && host != null, modifier = Modifier.fillMaxWidth(), style = NousButtonStyle.Secondary) { Text(stringResource(R.string.action_rule)) }
-                            NousButton(onClick = { if (!FolioBridge.open(this@LinkToolsActivity, cleaned)) notify(R.string.folio_unavailable) }, modifier = Modifier.fillMaxWidth(), style = NousButtonStyle.Secondary) { Text(stringResource(R.string.action_folio)) }
+                            if (FolioBridge.available(this@LinkToolsActivity)) NousButton(onClick = { if (!FolioBridge.open(this@LinkToolsActivity, cleaned)) notify(R.string.folio_unavailable) }, modifier = Modifier.fillMaxWidth(), style = NousButtonStyle.Secondary) { Text(stringResource(R.string.action_folio)) }
                             NousButton(onClick = {
                                 generating = true
                                 val source = cleaned.toString()

@@ -20,14 +20,14 @@ Get a signed development APK from [GitHub Releases](https://github.com/felipeoli
 - Ask every time: choose a compatible destination and presentation before opening.
 - Local tracking-parameter cleaning, preserving sensitive and ambiguous URLs.
 - Optional browser warmup and bounded Custom Tabs sessions; no speculative URL transmission.
-- Orbit Actions and Dock: one opt-in switch requests a custom menu and bottom toolbar (Copy, Share, Folio or Open with, More). Browser support varies; share the current page to Orbit as a fallback.
-- Contextual link tools (Dock More or Android sharing, not a separate Home shortcut): inspect a pasted/shared HTTP(S) URL, copy/share cleaned URL, choose a destination, personalize the site, send to Folio or generate a QR code offline.
-- Guided setup and expandable per-browser diagnostics, manual compatibility observations per installed version, and local dispatch-time measurements (not page load time).
+- Orbit Actions and Dock: one opt-in switch requests a custom menu and bottom toolbar (Copy, Share, Folio or Browser, More). Browser support varies; share the current page to Orbit as a fallback.
+- Contextual link options (Dock More or Android sharing, not a separate Home shortcut): inspect a pasted/shared HTTP(S) URL, copy/share cleaned URL, choose a destination, personalize the site, send to Folio or generate a QR code offline.
+- Guided setup and simple browser selection. Optional-feature diagnostics are deferred.
 - Eleven popular-site presets with known domain aliases and installed native-app discovery. No rules activated without saving.
 - Versioned JSON backup and restore through Android's system file picker, with validation and explicit replacement confirmation.
 - NOUS Design System, English and Brazilian Portuguese interface, build identity and dependency provenance.
 
-Native apps appear only when Android exposes a site-specific HTTP(S) handler. Availability may vary by domain, path, app link verification and package visibility. Orbit never automatically chooses an unrelated native app. Legacy full-browser preferences migrate to full-screen Custom Tabs. LinkSheet is excluded to avoid known link-router loops.
+Native apps appear only when Android exposes a site-specific HTTP(S) handler. Availability may vary by domain, path, app link verification and package visibility. Orbit never automatically chooses an unrelated native app. Legacy full-browser preferences migrate to full-screen Custom Tabs. Smart Download Handoff detects likely direct downloads locally (auto/ask/off), preserving the original URL and opening the selected full browser only for this exception. Manual Open in browser is available in Link options. No download monitoring inside Custom Tabs. LinkSheet is excluded to avoid known link-router loops.
 
 ## Getting started
 

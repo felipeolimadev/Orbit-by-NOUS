@@ -12,8 +12,8 @@ import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
 
 internal sealed interface DispatchResult {
-    data class Open(val targetPackage: String, val uri: Uri, val preferences: OrbitPreferences, val mode: TabPresentation) : DispatchResult
-    data class Ask(val uri: Uri, val preferences: OrbitPreferences, val mode: TabPresentation = TabPresentation.FULL, val preferredProvider: String? = null) : DispatchResult
+    data class Open(val targetPackage: String, val uri: Uri, val preferences: OrbitPreferences, val mode: TabPresentation, val browser: Boolean = false) : DispatchResult
+    data class Ask(val uri: Uri, val preferences: OrbitPreferences, val mode: TabPresentation = TabPresentation.FULL, val preferredProvider: String? = null, val download: Boolean = false) : DispatchResult
     data object Invalid : DispatchResult
     data object NoProvider : DispatchResult
 }
@@ -36,7 +36,8 @@ class RedirectActivity : ComponentActivity() {
         val uri = incoming?.data ?: return DispatchResult.Invalid
         if (incoming.action != Intent.ACTION_VIEW || !uri.isHierarchical || !WebUrlPolicy.isValid(uri.toString())) return DispatchResult.Invalid
         val preferences = container.preferences.snapshot()
-        val finalUri = if (preferences.stripTrackingParams) UrlCleaner.clean(uri) else uri
+        val download = preferences.downloadMode != DownloadMode.OFF && DownloadPolicy.likely(uri.toString())
+        val finalUri = if (!download && preferences.stripTrackingParams) UrlCleaner.clean(uri) else uri
         val rule = RoutingPolicy.match(finalUri.toString(), preferences.rules)
         val candidates = container.browsers.candidatesFor(finalUri)
         val mode = RoutingPolicy.presentation(preferences.presentation, rule)
@@ -44,11 +45,19 @@ class RedirectActivity : ComponentActivity() {
             val target = rule?.provider
             if (target != null && container.browsers.canOpenExternal(target, finalUri, mode)) return DispatchResult.Open(target, finalUri, preferences, mode)
             val fallback = RoutingPolicy.nativeFallback(preferences.selectedBrowserPackage, candidates, preferences.allowRuleFallback)
-            if (fallback != null) return DispatchResult.Open(fallback, finalUri, preferences, TabPresentation.FULL)
+            if (fallback != null) {
+                if (download && preferences.downloadMode == DownloadMode.ASK) return DispatchResult.Ask(finalUri, preferences, TabPresentation.FULL, fallback, download = true)
+                return DispatchResult.Open(fallback, finalUri, preferences, TabPresentation.FULL, browser = download)
+            }
             return DispatchResult.Ask(finalUri, preferences, mode)
         }
         if (candidates.isEmpty() && container.browsers.nativeAppsFor(finalUri).isEmpty()) return DispatchResult.NoProvider
         val target = RoutingPolicy.chooseProvider(packageName, preferences.selectedBrowserPackage, rule, candidates, preferences.allowRuleFallback)
+        if (download && candidates.isNotEmpty()) {
+            if (preferences.downloadMode == DownloadMode.ASK || mode == TabPresentation.ASK || target == null)
+                return DispatchResult.Ask(finalUri, preferences, mode, target, download = true)
+            return DispatchResult.Open(target, finalUri, preferences, mode, browser = true)
+        }
         if (mode == TabPresentation.ASK || target == null) return DispatchResult.Ask(finalUri, preferences, mode, target)
         return DispatchResult.Open(target, finalUri, preferences, mode)
     }
@@ -66,7 +75,7 @@ class RedirectActivity : ComponentActivity() {
                     }
                     is DispatchResult.Open -> launchTab(result)
                     is DispatchResult.Ask -> {
-                        val token = container.pendingChoice.offer(LinkChoice(result.uri, result.preferences, result.mode, result.preferredProvider))
+                        val token = container.pendingChoice.offer(LinkChoice(result.uri, result.preferences, result.mode, result.preferredProvider, result.download))
                         startActivity(Intent(this@RedirectActivity, LinkChooserActivity::class.java).putExtra(LinkChooserActivity.TOKEN, token))
                     }
                 }
@@ -77,7 +86,9 @@ class RedirectActivity : ComponentActivity() {
     }
 
     private suspend fun launchTab(result: DispatchResult.Open) {
-        if (!TabLauncher.open(this, container, result.targetPackage, result.uri, result.preferences, result.mode))
+        val opened = if (result.browser) TabLauncher.openBrowser(this, container, result.targetPackage, result.uri)
+            else TabLauncher.open(this, container, result.targetPackage, result.uri, result.preferences, result.mode)
+        if (!opened)
             notifyFailure(R.string.redirect_failed)
     }
     private fun notifyFailure(message: Int) = Toast.makeText(this, message, Toast.LENGTH_LONG).show()

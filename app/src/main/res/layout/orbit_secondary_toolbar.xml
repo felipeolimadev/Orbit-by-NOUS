@@ -1,50 +1,23 @@
 <?xml version="1.0" encoding="utf-8"?>
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
-    android:id="@+id/orbit_dock"
-    android:layout_width="match_parent"
-    android:layout_height="wrap_content"
-    android:orientation="horizontal"
-    android:gravity="center_vertical"
-    android:paddingStart="4dp"
-    android:paddingEnd="4dp">
-    <TextView
-        android:id="@+id/orbit_toolbar_copy"
-        android:layout_width="0dp"
-        android:layout_weight="1"
-        android:layout_height="wrap_content"
-        android:minHeight="48dp"
-        android:gravity="center"
-        android:padding="4dp"
-        android:textSize="12sp"
-        android:text="@string/dock_copy" />
-    <TextView
-        android:id="@+id/orbit_toolbar_share"
-        android:layout_width="0dp"
-        android:layout_weight="1"
-        android:layout_height="wrap_content"
-        android:minHeight="48dp"
-        android:gravity="center"
-        android:padding="4dp"
-        android:textSize="12sp"
-        android:text="@string/dock_share" />
-    <TextView
-        android:id="@+id/orbit_toolbar_folio"
-        android:layout_width="0dp"
-        android:layout_weight="1"
-        android:layout_height="wrap_content"
-        android:minHeight="48dp"
-        android:gravity="center"
-        android:padding="4dp"
-        android:textSize="12sp"
-        android:text="@string/dock_folio" />
-    <TextView
-        android:id="@+id/orbit_toolbar_more"
-        android:layout_width="0dp"
-        android:layout_weight="1"
-        android:layout_height="wrap_content"
-        android:minHeight="48dp"
-        android:gravity="center"
-        android:padding="4dp"
-        android:textSize="12sp"
-        android:text="@string/dock_more" />
+    android:id="@+id/orbit_dock" android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical">
+    <TextView android:id="@+id/orbit_dock_divider" android:layout_width="match_parent" android:layout_height="1dp" android:importantForAccessibility="no"/>
+    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:paddingStart="8dp" android:paddingEnd="8dp" android:paddingTop="4dp" android:paddingBottom="4dp">
+        <LinearLayout android:id="@+id/orbit_toolbar_copy" android:layout_width="0dp" android:layout_weight="1" android:layout_height="wrap_content" android:minHeight="56dp" android:orientation="vertical" android:gravity="center" android:padding="4dp" android:contentDescription="@string/action_copy" android:focusable="true">
+            <ImageView android:id="@+id/orbit_icon_copy" android:layout_width="24dp" android:layout_height="24dp" android:src="@drawable/orbit_dock_copy" android:importantForAccessibility="no"/>
+            <TextView android:id="@+id/orbit_label_copy" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="2dp" android:gravity="center" android:fontFamily="sans-serif-medium" android:textSize="12sp" android:text="@string/dock_copy" android:importantForAccessibility="no"/>
+        </LinearLayout>
+        <LinearLayout android:id="@+id/orbit_toolbar_share" android:layout_width="0dp" android:layout_weight="1" android:layout_height="wrap_content" android:minHeight="56dp" android:orientation="vertical" android:gravity="center" android:padding="4dp" android:contentDescription="@string/action_share" android:focusable="true">
+            <ImageView android:id="@+id/orbit_icon_share" android:layout_width="24dp" android:layout_height="24dp" android:src="@drawable/orbit_dock_share" android:importantForAccessibility="no"/>
+            <TextView android:id="@+id/orbit_label_share" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="2dp" android:gravity="center" android:fontFamily="sans-serif-medium" android:textSize="12sp" android:text="@string/dock_share" android:importantForAccessibility="no"/>
+        </LinearLayout>
+        <LinearLayout android:id="@+id/orbit_toolbar_folio" android:layout_width="0dp" android:layout_weight="1" android:layout_height="wrap_content" android:minHeight="56dp" android:orientation="vertical" android:gravity="center" android:padding="4dp" android:contentDescription="@string/action_folio" android:focusable="true">
+            <ImageView android:id="@+id/orbit_icon_folio" android:layout_width="24dp" android:layout_height="24dp" android:src="@drawable/orbit_dock_folio" android:importantForAccessibility="no"/>
+            <TextView android:id="@+id/orbit_label_folio" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="2dp" android:gravity="center" android:fontFamily="sans-serif-medium" android:textSize="12sp" android:text="@string/dock_folio" android:importantForAccessibility="no"/>
+        </LinearLayout>
+        <LinearLayout android:id="@+id/orbit_toolbar_more" android:layout_width="0dp" android:layout_weight="1" android:layout_height="wrap_content" android:minHeight="56dp" android:orientation="vertical" android:gravity="center" android:padding="4dp" android:contentDescription="@string/tools_title" android:focusable="true">
+            <ImageView android:id="@+id/orbit_icon_more" android:layout_width="24dp" android:layout_height="24dp" android:src="@drawable/orbit_dock_more" android:importantForAccessibility="no"/>
+            <TextView android:id="@+id/orbit_label_more" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="2dp" android:gravity="center" android:fontFamily="sans-serif-medium" android:textSize="12sp" android:text="@string/dock_more" android:importantForAccessibility="no"/>
+        </LinearLayout>
+    </LinearLayout>
 </LinearLayout>

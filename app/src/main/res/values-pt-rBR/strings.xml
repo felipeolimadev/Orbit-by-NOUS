@@ -116,7 +116,7 @@
     <string name="native_unavailable">Nenhum aplicativo específico encontrado para este endereço. Tente uma seção mais específica ou outro modo.</string>
     <string name="action_folio">Ler depois no Folio</string>
     <string name="folio_unavailable">O Folio não está disponível neste dispositivo.</string>
-    <string name="tools_title">Ferramentas de links</string>
+    <string name="tools_title">Opções do link</string>
     <string name="tools_url">Link da web</string>
     <string name="tools_hint">Cole um link HTTP ou HTTPS completo. Nada é aberto automaticamente.</string>
     <string name="tools_inspect">Detalhes do link</string>
@@ -174,4 +174,13 @@
     <string name="preset_less">Mostrar menos</string>
     <string name="preset_alias_help">Aplica-se a estes domínios e subdomínios relacionados. Todas as regras são criadas juntas.</string>
     <string name="preset_native_fallback">O aplicativo escolhido precisa aceitar o link real. Se indisponível, o Orbit segue sua preferência alternativa ou pergunta onde abrir.</string>
+    <string name="download_settings">Downloads</string>
+    <string name="download_help">Identifica prováveis downloads diretos localmente e abre o navegador completo. Links clicados dentro de uma aba já aberta não podem ser interceptados.</string>
+    <string name="download_auto">Abrir downloads no navegador</string>
+    <string name="download_ask">Perguntar antes de abrir</string>
+    <string name="download_off">Manter Custom Tabs</string>
+    <string name="download_detected">Provável download direto. Escolha como abrir o link original.</string>
+    <string name="download_use_tab">Usar Custom Tab</string>
+    <string name="open_in_browser">Abrir no navegador</string>
+    <string name="dock_browser">Abrir</string>
 </resources>

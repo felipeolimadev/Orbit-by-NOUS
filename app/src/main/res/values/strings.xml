@@ -116,7 +116,7 @@
     <string name="native_unavailable">No site-specific app found for this address. Try a more specific section or another mode.</string>
     <string name="action_folio">Read later in Folio</string>
     <string name="folio_unavailable">Folio is not available on this device.</string>
-    <string name="tools_title">Link tools</string>
+    <string name="tools_title">Link options</string>
     <string name="tools_url">Web link</string>
     <string name="tools_hint">Paste a complete HTTP or HTTPS link. Nothing is opened automatically.</string>
     <string name="tools_inspect">Link details</string>
@@ -174,4 +174,13 @@
     <string name="preset_less">Show fewer</string>
     <string name="preset_alias_help">Applies to these domains and related subdomains. All rules are created together.</string>
     <string name="preset_native_fallback">The chosen app must handle the actual link. If unavailable, Orbit follows your fallback setting or asks where to open.</string>
+    <string name="download_settings">Downloads</string>
+    <string name="download_help">Recognize likely direct downloads locally and open the full browser. Links clicked inside an already open tab cannot be intercepted.</string>
+    <string name="download_auto">Open downloads in browser</string>
+    <string name="download_ask">Ask before opening</string>
+    <string name="download_off">Keep using Custom Tabs</string>
+    <string name="download_detected">Likely direct download. Choose how to open the original link.</string>
+    <string name="download_use_tab">Use Custom Tab</string>
+    <string name="open_in_browser">Open in browser</string>
+    <string name="dock_browser">Browser</string>
 </resources>

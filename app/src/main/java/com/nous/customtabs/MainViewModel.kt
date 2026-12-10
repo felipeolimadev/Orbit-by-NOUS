@@ -100,6 +100,7 @@ class MainViewModel(private val container: AppContainer) : ViewModel() {
     fun setWarmup(value: Boolean) = write { this.setWarmup(value); if (value) snapshot().selectedBrowserPackage?.let { if (container.browsers.isBrowserAvailable(it)) container.sessions.warm(it) } }
     fun setPresentation(value: TabPresentation) = write { this.setPresentation(value) }
     fun setAnimations(value: Boolean) = write { this.setAnimations(value) }
+    fun setDownloadMode(value: DownloadMode) = write { this.setDownloadMode(value) }
     fun setActions(value: Boolean) = write { this.setActions(value) }
     fun setToolbar(value: Boolean) = write { setSecondaryToolbar(value) }
     fun finishOnboarding() = write { this.finishOnboarding() }

@@ -30,6 +30,7 @@ class OrbitActionActivity : ComponentActivity() {
         const val SHARE = "com.nous.customtabs.SHARE"
         const val OPEN_WITH = "com.nous.customtabs.OPEN_WITH"
         const val FOLIO = "com.nous.customtabs.FOLIO"
+        const val BROWSER_HANDOFF = "com.nous.customtabs.BROWSER_HANDOFF"
         const val MORE = "com.nous.customtabs.MORE"
         const val DOCK = "com.nous.customtabs.DOCK"
         const val DOCK_NO_FOLIO = "com.nous.customtabs.DOCK_NO_FOLIO"
@@ -44,14 +45,14 @@ class OrbitActionActivity : ComponentActivity() {
             DOCK, DOCK_NO_FOLIO -> when (runCatching { intent.getIntExtra(androidx.browser.customtabs.CustomTabsIntent.EXTRA_REMOTEVIEWS_CLICKED_ID, -1) }.getOrDefault(-1)) {
                 R.id.orbit_toolbar_copy -> COPY
                 R.id.orbit_toolbar_share -> SHARE
-                R.id.orbit_toolbar_folio -> if (requested == DOCK) FOLIO else OPEN_WITH
+                R.id.orbit_toolbar_folio -> if (requested == DOCK) FOLIO else BROWSER_HANDOFF
                 R.id.orbit_toolbar_more -> MORE
                 else -> null
             }
             else -> requested
         }
         if (savedInstanceState != null || uri == null || !WebUrlPolicy.isValid(uri.toString()) ||
-            action !in setOf(COPY, SHARE, OPEN_WITH, RULE, FOLIO, MORE)) { fail(); return }
+            action !in setOf(COPY, SHARE, OPEN_WITH, RULE, FOLIO, MORE, BROWSER_HANDOFF)) { fail(); return }
         val clean = UrlCleaner.clean(uri)
         lifecycleScope.launch {
             try {
@@ -75,6 +76,15 @@ class OrbitActionActivity : ComponentActivity() {
                     OPEN_WITH -> {
                         val matched = RoutingPolicy.match(uri.toString(), prefs.rules)
                         val token = container.pendingChoice.offer(LinkChoice(uri, prefs, RoutingPolicy.presentation(prefs.presentation, matched), matched?.provider ?: prefs.selectedBrowserPackage))
+                        startActivity(Intent(this@OrbitActionActivity, LinkChooserActivity::class.java).putExtra(LinkChooserActivity.TOKEN, token))
+                        finish()
+                    }
+                    BROWSER_HANDOFF -> {
+                        val target = prefs.selectedBrowserPackage
+                        if (target != null && TabLauncher.openBrowser(this@OrbitActionActivity, container, target, uri)) {
+                            finish(); return@launch
+                        }
+                        val token = container.pendingChoice.offer(LinkChoice(uri, prefs, TabPresentation.FULL, target, browserOnly = true))
                         startActivity(Intent(this@OrbitActionActivity, LinkChooserActivity::class.java).putExtra(LinkChooserActivity.TOKEN, token))
                         finish()
                     }
