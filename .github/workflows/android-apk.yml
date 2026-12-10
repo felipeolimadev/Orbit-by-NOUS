@@ -54,7 +54,7 @@ jobs:
         env:
           GITHUB_ACTOR: ${{ secrets.NOUS_PACKAGES_USER || github.actor }}
           GITHUB_TOKEN: ${{ secrets.NOUS_PACKAGES_TOKEN || github.token }}
-        run: bash gradlew :app:assembleDebug :app:testDebugUnitTest :app:lintDebug --no-daemon --build-cache --no-configuration-cache --refresh-dependencies --stacktrace --console=plain
+        run: bash gradlew :app:assembleDebug :app:testDebugUnitTest :app:lintDebug :app:assembleDebugAndroidTest --no-daemon --build-cache --no-configuration-cache --refresh-dependencies --stacktrace --console=plain
       - name: Prepare single APK
         shell: bash
         run: |

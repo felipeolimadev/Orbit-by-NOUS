@@ -16,7 +16,14 @@ data class OrbitPreferences(
     val showTitle: Boolean = true,
     val urlBarHiding: Boolean = true,
     val shareState: Boolean = true,
-    val stripTrackingParams: Boolean = false
+    val stripTrackingParams: Boolean = false,
+    val warmup: Boolean = false,
+    val presentation: TabPresentation = TabPresentation.FULL,
+    val animations: Boolean = false,
+    val actions: Boolean = false,
+    val secondaryToolbar: Boolean = false,
+    val allowRuleFallback: Boolean = false,
+    val rules: List<DomainRule> = emptyList()
 )
 
 class PreferencesRepository(private val dataStore: DataStore<Preferences>) {
@@ -28,10 +35,20 @@ class PreferencesRepository(private val dataStore: DataStore<Preferences>) {
         val hiding = booleanPreferencesKey("url_bar_hiding")
         val share = booleanPreferencesKey("share_state")
         val strip = booleanPreferencesKey("strip_tracking_params")
+        val warmup = booleanPreferencesKey("warmup")
+        val presentation = stringPreferencesKey("tab_presentation")
+        val animations = booleanPreferencesKey("tab_animations")
+        val actions = booleanPreferencesKey("orbit_actions")
+        val toolbar = booleanPreferencesKey("secondary_toolbar")
+        val fallback = booleanPreferencesKey("rule_fallback")
+        val rules = stringPreferencesKey("domain_rules_v1")
     }
     val preferences: Flow<OrbitPreferences> = dataStore.data.map { p ->
         OrbitPreferences(p[Keys.browser], ColorScheme.values().firstOrNull { it.value == p[Keys.color] } ?: ColorScheme.SYSTEM,
-            p[Keys.title] ?: true, p[Keys.hiding] ?: true, p[Keys.share] ?: true, p[Keys.strip] ?: false)
+            p[Keys.title] ?: true, p[Keys.hiding] ?: true, p[Keys.share] ?: true, p[Keys.strip] ?: false,
+            p[Keys.warmup] ?: false, TabPresentation.entries.firstOrNull { it.name == p[Keys.presentation] && it != TabPresentation.DEFAULT } ?: TabPresentation.FULL,
+            p[Keys.animations] ?: false, p[Keys.actions] ?: false, p[Keys.toolbar] ?: false,
+            p[Keys.fallback] ?: false, RuleStorage.decode(p[Keys.rules]))
     }.distinctUntilChanged()
     suspend fun snapshot(): OrbitPreferences = preferences.first()
     suspend fun setSelectedBrowserPackage(value: String?) { dataStore.edit { if (value.isNullOrBlank()) it.remove(Keys.browser) else it[Keys.browser] = value } }
@@ -40,4 +57,13 @@ class PreferencesRepository(private val dataStore: DataStore<Preferences>) {
     suspend fun setUrlBarHiding(value: Boolean) { dataStore.edit { it[Keys.hiding] = value } }
     suspend fun setShareState(value: Boolean) { dataStore.edit { it[Keys.share] = value } }
     suspend fun setStripTrackingParams(value: Boolean) { dataStore.edit { it[Keys.strip] = value } }
+    suspend fun setWarmup(value: Boolean) { dataStore.edit { it[Keys.warmup] = value } }
+    suspend fun setPresentation(value: TabPresentation) { require(value != TabPresentation.DEFAULT); dataStore.edit { it[Keys.presentation] = value.name } }
+    suspend fun setAnimations(value: Boolean) { dataStore.edit { it[Keys.animations] = value } }
+    suspend fun setActions(value: Boolean) { dataStore.edit { it[Keys.actions] = value } }
+    suspend fun setSecondaryToolbar(value: Boolean) { dataStore.edit { it[Keys.toolbar] = value } }
+    suspend fun setRuleFallback(value: Boolean) { dataStore.edit { it[Keys.fallback] = value } }
+    suspend fun editRules(change: (List<DomainRule>) -> List<DomainRule>) {
+        dataStore.edit { it[Keys.rules] = RuleStorage.encode(change(RuleStorage.decode(it[Keys.rules]))) }
+    }
 }

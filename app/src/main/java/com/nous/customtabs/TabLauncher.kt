@@ -1,0 +1,74 @@
+package com.nous.customtabs
+
+import android.animation.ValueAnimator
+import android.app.Activity
+import android.app.PendingIntent
+import android.content.Intent
+import android.net.Uri
+import android.widget.RemoteViews
+import androidx.browser.customtabs.CustomTabsIntent
+import java.util.UUID
+import kotlinx.coroutines.currentCoroutineContext
+import kotlinx.coroutines.ensureActive
+
+internal object TabLauncher {
+    suspend fun open(activity: Activity, container: AppContainer, target: String, uri: Uri,
+             prefs: OrbitPreferences, mode: TabPresentation, canLaunch: () -> Boolean = { true }): Boolean {
+        if (target.isBlank() || target == activity.packageName || !WebUrlPolicy.isValid(uri.toString())) return false
+        val partial = mode == TabPresentation.BOTTOM || mode == TabPresentation.SIDE
+        val session = container.sessions.prepare(target, prefs.warmup, partial)
+        currentCoroutineContext().ensureActive()
+        return runCatching {
+            val builder = (if (session == null) CustomTabsIntent.Builder() else CustomTabsIntent.Builder(session))
+                .setShowTitle(prefs.showTitle)
+                .setUrlBarHidingEnabled(prefs.urlBarHiding)
+                .setColorScheme(when (prefs.colorScheme) {
+                    PreferencesRepository.ColorScheme.LIGHT -> CustomTabsIntent.COLOR_SCHEME_LIGHT
+                    PreferencesRepository.ColorScheme.DARK -> CustomTabsIntent.COLOR_SCHEME_DARK
+                    PreferencesRepository.ColorScheme.SYSTEM -> CustomTabsIntent.COLOR_SCHEME_SYSTEM
+                })
+                .setShareState(if (prefs.shareState) CustomTabsIntent.SHARE_STATE_ON else CustomTabsIntent.SHARE_STATE_OFF)
+            val metrics = activity.windowManager.currentWindowMetrics
+            val bounds = metrics.bounds
+            val insets = metrics.windowInsets.getInsetsIgnoringVisibility(android.view.WindowInsets.Type.systemBars())
+            val height = (bounds.height() - insets.top - insets.bottom).coerceAtLeast(1)
+            val width = (bounds.width() - insets.left - insets.right).coerceAtLeast(1)
+            when (mode) {
+                TabPresentation.BOTTOM -> builder.setInitialActivityHeightPx((height * 0.7f).toInt().coerceAtLeast(1))
+                TabPresentation.SIDE -> {
+                    builder.setInitialActivityWidthPx((width * 0.65f).toInt().coerceAtLeast(1))
+                    builder.setInitialActivityHeightPx((height * 0.7f).toInt().coerceAtLeast(1))
+                }
+                else -> Unit
+            }
+            if (prefs.animations && ValueAnimator.areAnimatorsEnabled()) {
+                builder.setStartAnimations(activity, R.anim.orbit_enter, R.anim.orbit_exit)
+                    .setExitAnimations(activity, R.anim.orbit_enter, R.anim.orbit_exit)
+            }
+            if (prefs.actions) {
+                val actions = listOf(OrbitActionActivity.COPY to R.string.action_copy,
+                    OrbitActionActivity.SHARE to R.string.action_share,
+                    OrbitActionActivity.OPEN_WITH to R.string.action_open_with,
+                    OrbitActionActivity.RULE to R.string.action_rule)
+                actions.forEach { (action, label) -> builder.addMenuItem(activity.getString(label), pending(activity, action)) }
+                if (prefs.secondaryToolbar) {
+                    val remote = RemoteViews(activity.packageName, R.layout.orbit_secondary_toolbar)
+                    builder.setSecondaryToolbarViews(remote, intArrayOf(R.id.orbit_toolbar_copy), pending(activity, OrbitActionActivity.COPY))
+                }
+            }
+            val tab = builder.build()
+            tab.intent.setPackage(target)
+            tab.intent.addCategory(Intent.CATEGORY_BROWSABLE)
+            check(canLaunch())
+            tab.launchUrl(activity, uri)
+        }.isSuccess
+    }
+
+    // Browser supplies current URL as fill-in data. Explicit private component and fixed action;
+    // no URL or credentials in the token. Unique identifier avoids collisions between tabs.
+    private fun pending(activity: Activity, action: String): PendingIntent {
+        val intent = Intent(activity, OrbitActionActivity::class.java)
+            .setAction(action).setIdentifier(UUID.randomUUID().toString())
+        return PendingIntent.getActivity(activity, 0, intent, PendingIntent.FLAG_MUTABLE)
+    }
+}

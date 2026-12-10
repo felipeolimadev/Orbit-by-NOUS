@@ -1,20 +1,19 @@
 package com.nous.customtabs
 
-import android.content.ActivityNotFoundException
 import android.content.Intent
 import android.net.Uri
 import android.os.Bundle
 import android.os.Build
 import android.widget.Toast
 import androidx.activity.ComponentActivity
-import androidx.browser.customtabs.CustomTabsIntent
 import androidx.lifecycle.lifecycleScope
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
 
 internal sealed interface DispatchResult {
-    data class Open(val targetPackage: String, val uri: Uri, val preferences: OrbitPreferences) : DispatchResult
+    data class Open(val targetPackage: String, val uri: Uri, val preferences: OrbitPreferences, val mode: TabPresentation) : DispatchResult
+    data class Ask(val uri: Uri, val preferences: OrbitPreferences, val mode: TabPresentation = TabPresentation.FULL) : DispatchResult
     data object Invalid : DispatchResult
     data object NoProvider : DispatchResult
 }
@@ -38,11 +37,18 @@ class RedirectActivity : ComponentActivity() {
         if (incoming.action != Intent.ACTION_VIEW || !uri.isHierarchical || !WebUrlPolicy.isValid(uri.toString())) return DispatchResult.Invalid
         val preferences = container.preferences.snapshot()
         val finalUri = if (preferences.stripTrackingParams) UrlCleaner.clean(uri) else uri
-        val target = container.browsers.targetFor(preferences.selectedBrowserPackage, finalUri) ?: return DispatchResult.NoProvider
-        return DispatchResult.Open(target, finalUri, preferences)
+        val rule = RoutingPolicy.match(finalUri.toString(), preferences.rules)
+        val candidates = container.browsers.candidatesFor(finalUri)
+        if (candidates.isEmpty()) return DispatchResult.NoProvider
+        val mode = RoutingPolicy.presentation(preferences.presentation, rule)
+        if (mode == TabPresentation.ASK) return DispatchResult.Ask(finalUri, preferences)
+        val target = RoutingPolicy.chooseProvider(packageName, preferences.selectedBrowserPackage, rule, candidates, preferences.allowRuleFallback)
+            ?: return DispatchResult.Ask(finalUri, preferences, mode)
+        return DispatchResult.Open(target, finalUri, preferences, mode)
     }
 
     private fun handleIntent(incoming: Intent?) {
+        container.pendingChoice.clear()
         request?.cancel() // Newest link wins; no durable pending queue or URL logging.
         request = lifecycleScope.launch {
             try {
@@ -53,6 +59,10 @@ class RedirectActivity : ComponentActivity() {
                         startActivity(Intent(this@RedirectActivity, MainActivity::class.java))
                     }
                     is DispatchResult.Open -> launchTab(result)
+                    is DispatchResult.Ask -> {
+                        val token = container.pendingChoice.offer(LinkChoice(result.uri, result.preferences, result.mode))
+                        startActivity(Intent(this@RedirectActivity, LinkChooserActivity::class.java).putExtra(LinkChooserActivity.TOKEN, token))
+                    }
                 }
             } catch (cancelled: CancellationException) { throw cancelled }
             catch (_: Exception) { notifyFailure(R.string.redirect_failed) }
@@ -60,28 +70,9 @@ class RedirectActivity : ComponentActivity() {
         }
     }
 
-    private fun launchTab(result: DispatchResult.Open) {
-        if (result.targetPackage == packageName || result.targetPackage.isBlank()) {
+    private suspend fun launchTab(result: DispatchResult.Open) {
+        if (!TabLauncher.open(this, container, result.targetPackage, result.uri, result.preferences, result.mode))
             notifyFailure(R.string.redirect_failed)
-            return
-        }
-        val prefs = result.preferences
-        val tab = CustomTabsIntent.Builder()
-            .setShowTitle(prefs.showTitle)
-            .setUrlBarHidingEnabled(prefs.urlBarHiding)
-            .setColorScheme(when (prefs.colorScheme) {
-                PreferencesRepository.ColorScheme.LIGHT -> CustomTabsIntent.COLOR_SCHEME_LIGHT
-                PreferencesRepository.ColorScheme.DARK -> CustomTabsIntent.COLOR_SCHEME_DARK
-                PreferencesRepository.ColorScheme.SYSTEM -> CustomTabsIntent.COLOR_SCHEME_SYSTEM
-            })
-            .setShareState(if (prefs.shareState) CustomTabsIntent.SHARE_STATE_ON else CustomTabsIntent.SHARE_STATE_OFF)
-            .build()
-        // Fresh intent: never copy untrusted extras, selectors, ClipData or grants.
-        tab.intent.setPackage(result.targetPackage)
-        tab.intent.addCategory(Intent.CATEGORY_BROWSABLE)
-        try { tab.launchUrl(this, result.uri) }
-        catch (_: ActivityNotFoundException) { notifyFailure(R.string.redirect_failed) }
-        catch (_: SecurityException) { notifyFailure(R.string.redirect_failed) }
     }
     private fun notifyFailure(message: Int) = Toast.makeText(this, message, Toast.LENGTH_LONG).show()
     private fun finishWithAnimation() {

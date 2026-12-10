@@ -11,6 +11,12 @@ import androidx.compose.material3.*
 import com.felipeserver.nous.designsystem.components.*
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.layout.onSizeChanged
+import com.felipeserver.nous.designsystem.iconography.NousIcons
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
@@ -40,19 +46,40 @@ class MainActivity : ComponentActivity() {
 fun MainScreen(viewModel: MainViewModel) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
     UpdateSystemBarIcons()
+    var destination by rememberSaveable { mutableStateOf("home") }
+    val destinations = listOf(NousDestination("home", stringResource(R.string.nav_home), NousIcons.Home),
+        NousDestination("rules", stringResource(R.string.nav_rules), NousIcons.Link),
+        NousDestination("settings", stringResource(R.string.nav_settings), NousIcons.Settings))
+    val density = LocalDensity.current
+    val compact = density.fontScale >= 1.5f
+    var navHeight by rememberSaveable { mutableStateOf(0) }
+    val reserved = if (compact) NousSpacing.xs else
+        (if (navHeight > 0) with(density) { navHeight.toDp() } else NousSpacing.touchTarget + NousSpacing.xl) + NousSpacing.sm
     NousScaffold(modifier = Modifier.fillMaxSize(), content = {
-        Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = NousSpacing.lg)
-            .windowInsetsPadding(WindowInsets.safeDrawing), verticalArrangement = Arrangement.spacedBy(NousSpacing.lg)) {
-            com.felipeserver.nous.designsystem.patterns.NousScreenHeader(stringResource(R.string.screen_title))
-            if (state.hasError) {
-                Text(stringResource(R.string.settings_error), color = MaterialTheme.colorScheme.error)
-                NousButton(onClick = viewModel::retry, style = NousButtonStyle.Text) { Text(stringResource(R.string.retry)) }
-            } else if (!state.preferencesReady) NousProgress(Modifier.align(Alignment.CenterHorizontally))
-            StatusCard(viewModel)
-            BrowserSelector(viewModel)
-            PreferencesCard(viewModel)
-            TestButton(viewModel)
-            Spacer(Modifier.height(NousSpacing.xl))
+        Column(Modifier.fillMaxSize().windowInsetsPadding(WindowInsets.safeDrawing).padding(horizontal = NousSpacing.lg),
+            verticalArrangement = Arrangement.spacedBy(NousSpacing.sm)) {
+            Column(Modifier.weight(1f).fillMaxWidth().verticalScroll(rememberScrollState()),
+                verticalArrangement = Arrangement.spacedBy(NousSpacing.lg)) {
+                com.felipeserver.nous.designsystem.patterns.NousScreenHeader(
+                    if (destination == "home") stringResource(R.string.app_name) else destinations.first { it.id == destination }.label)
+                if (state.hasError) {
+                    Text(stringResource(R.string.settings_error), color = MaterialTheme.colorScheme.error)
+                    NousButton(onClick = viewModel::retry, style = NousButtonStyle.Text) { Text(stringResource(R.string.retry)) }
+                } else if (!state.preferencesReady) NousProgress(Modifier.align(Alignment.CenterHorizontally))
+                when (destination) {
+                    "home" -> { StatusCard(viewModel); BrowserSelector(viewModel); CapabilityCard(viewModel); TestButton(viewModel) }
+                    "rules" -> RulesScreen(viewModel)
+                    "settings" -> { PreferencesCard(viewModel); IntelligentSettings(viewModel) }
+                }
+                Spacer(Modifier.height(reserved))
+            }
+            if (compact) NousTabBar(destinations.map { it.label }, destinations.indexOfFirst { it.id == destination }, { destination = destinations[it].id })
+        }
+    }, floatingControls = {
+        if (!compact) Box(Modifier.align(Alignment.BottomCenter).windowInsetsPadding(WindowInsets.safeDrawing)
+            .padding(horizontal = NousSpacing.lg, vertical = NousSpacing.xs)) {
+            NousNavigationBar(destinations, destination, { destination = it },
+                Modifier.fillMaxWidth().onSizeChanged { navHeight = it.height })
         }
     })
 }

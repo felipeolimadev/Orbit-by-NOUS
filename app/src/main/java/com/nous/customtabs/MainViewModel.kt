@@ -34,6 +34,7 @@ class MainViewModel(private val container: AppContainer) : ViewModel() {
     val uiState: StateFlow<OrbitUiState> = mutableState.asStateFlow()
     private var preferenceJob: Job? = null
     private var browserJob: Job? = null
+    val sessionStatus = container.sessions.status
     init { observePreferences() }
 
     private fun observePreferences() {
@@ -41,7 +42,11 @@ class MainViewModel(private val container: AppContainer) : ViewModel() {
         preferenceJob = viewModelScope.launch {
             mutableState.update { it.copy(preferencesError = false, preferencesReady = false) }
             try {
-                container.preferences.preferences.collect { p -> mutableState.update { it.copy(preferences = p, preferencesReady = true) } }
+                container.preferences.preferences.collect { p ->
+                    mutableState.update { it.copy(preferences = p, preferencesReady = true) }
+                    if (p.warmup) p.selectedBrowserPackage?.takeIf { pkg -> uiState.value.browsers.any { it.packageName == pkg } }?.let { container.sessions.warm(it) }
+                    if (!p.warmup && p.presentation == TabPresentation.FULL && p.rules.none { it.presentation == TabPresentation.BOTTOM || it.presentation == TabPresentation.SIDE }) container.sessions.clear()
+                }
             } catch (e: CancellationException) { throw e }
             catch (_: Exception) { mutableState.update { it.copy(preferencesReady = false, preferencesError = true) } }
         }
@@ -53,6 +58,8 @@ class MainViewModel(private val container: AppContainer) : ViewModel() {
             try {
                 val list = container.browsers.getBrowsers()
                 mutableState.update { it.copy(browsers = list) }
+                val prefs = uiState.value.preferences
+                if (prefs.warmup) prefs.selectedBrowserPackage?.takeIf { pkg -> list.any { it.packageName == pkg } }?.let { container.sessions.warm(it) }
             } catch (e: CancellationException) { throw e }
             catch (_: Exception) { mutableState.update { it.copy(browsers = emptyList(), browserError = true) } }
             finally { mutableState.update { it.copy(isLoadingBrowsers = false) } }
@@ -68,16 +75,20 @@ class MainViewModel(private val container: AppContainer) : ViewModel() {
         finally { mutableState.update { it.copy(isCheckingDefaultBrowser = false) } }
     }
     fun retry() { observePreferences(); loadBrowsers(); recheckDefaultBrowser(); mutableState.update { it.copy(writeError = false) } }
-    private fun write(action: suspend PreferencesRepository.() -> Unit) {
-        if (!uiState.value.preferencesReady) return
+    private fun write(onComplete: (Boolean) -> Unit = {}, action: suspend PreferencesRepository.() -> Unit) {
+        if (!uiState.value.preferencesReady) { onComplete(false); return }
         viewModelScope.launch {
-            try { container.preferences.action(); mutableState.update { it.copy(writeError = false) } }
+            val saved = try { container.preferences.action(); mutableState.update { it.copy(writeError = false) }; true }
             catch (e: CancellationException) { throw e }
-            catch (_: Exception) { mutableState.update { it.copy(writeError = true) } }
+            catch (_: Exception) { mutableState.update { it.copy(writeError = true) }; false }
+            onComplete(saved)
         }
     }
     fun selectBrowser(pkg: String) = write {
-        if (container.browsers.isBrowserAvailable(pkg)) setSelectedBrowserPackage(pkg)
+        if (container.browsers.isBrowserAvailable(pkg)) {
+            setSelectedBrowserPackage(pkg)
+            if (snapshot().warmup) container.sessions.warm(pkg)
+        }
         else { loadBrowsers(); error("Provider unavailable") }
     }
     fun setColorScheme(value: PreferencesRepository.ColorScheme) = write { this.setColorScheme(value) }
@@ -85,6 +96,27 @@ class MainViewModel(private val container: AppContainer) : ViewModel() {
     fun setUrlBarHiding(value: Boolean) = write { this.setUrlBarHiding(value) }
     fun setShareState(value: Boolean) = write { this.setShareState(value) }
     fun setStripTrackingParams(value: Boolean) = write { this.setStripTrackingParams(value) }
+
+    fun setWarmup(value: Boolean) = write { this.setWarmup(value); if (value) snapshot().selectedBrowserPackage?.let { if (container.browsers.isBrowserAvailable(it)) container.sessions.warm(it) } }
+    fun setPresentation(value: TabPresentation) = write { this.setPresentation(value) }
+    fun setAnimations(value: Boolean) = write { this.setAnimations(value) }
+    fun setActions(value: Boolean) = write { this.setActions(value) }
+    fun setToolbar(value: Boolean) = write { setSecondaryToolbar(value) }
+    fun setRuleFallback(value: Boolean) = write { this.setRuleFallback(value) }
+    fun saveRule(rule: DomainRule, onComplete: (Boolean) -> Unit = {}) = write(onComplete) {
+        val normalized = requireNotNull(RoutingPolicy.normalize(rule))
+        require(normalized.provider != container.context.packageName)
+        editRules { existing -> if (existing.any { it.id == normalized.id }) existing.map { if (it.id == normalized.id) normalized else it } else existing + normalized }
+    }
+    fun removeRule(id: String) = write { editRules { rules -> rules.filterNot { it.id == id } } }
+    fun toggleRule(id: String, enabled: Boolean) = write { editRules { rules -> rules.map { if (it.id == id) it.copy(enabled = enabled) else it } } }
+    fun moveRule(id: String, offset: Int) = write {
+        editRules { rules ->
+            val index = rules.indexOfFirst { it.id == id }
+            val target = index + offset
+            if (index < 0 || target !in rules.indices) rules else rules.toMutableList().apply { add(target, removeAt(index)) }
+        }
+    }
 
     class Factory(private val container: AppContainer) : ViewModelProvider.Factory {
         override fun <T : ViewModel> create(modelClass: Class<T>): T {

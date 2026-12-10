@@ -46,6 +46,8 @@ class BrowserRepository(context: Context) {
         packageName in providers()
     }
 
+    suspend fun candidatesFor(uri: Uri): List<String> = withContext(Dispatchers.IO) { providers().filter { handlesWeb(it, uri) } }
+
     suspend fun targetFor(selected: String?, uri: Uri): String? = withContext(Dispatchers.IO) {
         val candidates = providers().filter { handlesWeb(it, uri) }
         DispatchPolicy.choose(app.packageName, selected, candidates)
