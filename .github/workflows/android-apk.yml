@@ -92,7 +92,7 @@ jobs:
             exit 1
           fi
           cp -- "${apks[0]}" "$RUNNER_TEMP/Orbit-debug-$GITHUB_RUN_NUMBER-$GITHUB_RUN_ATTEMPT.apk"
-      - name: Sign final APK with persistent certificate
+      - name: Record final APK signing certificate
         shell: bash
         run: |
           set -euo pipefail
@@ -101,9 +101,6 @@ jobs:
           apksigner="$(find "$ANDROID_HOME/build-tools" -name apksigner -type f | sort -V | tail -1)"
           test -x "$apksigner"
           apk="$RUNNER_TEMP/Orbit-debug-$GITHUB_RUN_NUMBER-$GITHUB_RUN_ATTEMPT.apk"
-          "$apksigner" verify --verbose --print-certs "$apk" > "$RUNNER_TEMP/orbit-original-signing.txt"
-          "$apksigner" sign --ks "$dir/key" --ks-type "$(cat "$dir/type")" --ks-key-alias "$(cat "$dir/alias")" --ks-pass "file:$dir/password" --key-pass "file:$dir/password" --v4-signing-enabled false --out "$apk.signed" "$apk"
-          mv -- "$apk.signed" "$apk"
           "$apksigner" verify --verbose --print-certs "$apk" > "$RUNNER_TEMP/orbit-final-signing.txt"
       - name: Verify exact APK identity and feature classes
         shell: bash
@@ -125,7 +122,6 @@ jobs:
             app/build/reports/
             app/build/test-results/
             ${{ runner.temp }}/orbit-apk-verification.json
-            ${{ runner.temp }}/orbit-original-signing.txt
             ${{ runner.temp }}/orbit-final-signing.txt
           if-no-files-found: ignore
           retention-days: 14

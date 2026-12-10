@@ -40,18 +40,27 @@ def dex_symbols(data):
 
 def signer_fingerprints(report):
     result = {}
-    # Build-tools output varies by version. Allow digest separators/case,
-    # but never accept a source-stamp or public-key fingerprint as a signer.
+    # Older tools identify signers by number; newer tools may label each
+    # verified signature scheme separately (for example "V2 Signer:").
+    counts = re.findall(r"(?im)^\s*Number of signers:\s*(\d+)\s*$", report)
+    if counts and (len(counts) != 1 or int(counts[0]) != 1):
+        raise ValueError("Expected exactly one APK signer")
     for line in report.splitlines():
         match = re.fullmatch(r"\s*Signer\s+#(\d+)\s+certificate\s+SHA-?256\s+digest:\s*([0-9a-fA-F: ]+)\s*", line, re.IGNORECASE)
-        if not match:
-            continue
-        index = int(match[1])
+        if match:
+            index = int(match[1])
+        else:
+            match = re.fullmatch(r"\s*V[1234](?:\.\d+)?\s+Signer(?:\s+#(\d+))?:\s*certificate\s+SHA-?256\s+digest:\s*([0-9a-fA-F: ]+)\s*", line, re.IGNORECASE)
+            if not match:
+                continue
+            if counts != ["1"]:
+                raise ValueError("Scheme-specific certificate requires explicit single-signer count")
+            index = int(match[1] or "1")
         digest = re.sub(r"[: ]", "", match[2]).lower()
         if not re.fullmatch(r"[0-9a-f]{64}", digest):
             raise ValueError("Invalid signer certificate digest")
         if index in result and result[index] != digest:
-            raise ValueError("Conflicting certificate digests")
+            raise ValueError("Conflicting certificate digests across verified schemes")
         result[index] = digest
     return result
 
