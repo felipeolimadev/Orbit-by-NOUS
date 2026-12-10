@@ -2,13 +2,16 @@ name: Android APK
 on:
   push:
     branches: [main]
+    paths-ignore:
+      - '**/*.md'
+      - 'docs/**'
   workflow_dispatch:
 permissions:
   contents: write
   packages: read
 concurrency:
   group: orbit-android-${{ github.ref }}
-  cancel-in-progress: false
+  cancel-in-progress: true
 jobs:
   build:
     if: github.ref == 'refs/heads/main'
@@ -78,7 +81,7 @@ jobs:
         run: |
           set -euo pipefail
           export ORBIT_BUILD_SHA="$(git rev-parse HEAD)"
-          bash gradlew :app:assembleDebug :app:testDebugUnitTest :app:lintDebug :app:assembleDebugAndroidTest --no-daemon --no-build-cache --no-configuration-cache --refresh-dependencies --stacktrace --console=plain
+          bash gradlew --profile :app:assembleDebug :app:testDebugUnitTest :app:lintDebug :app:assembleDebugAndroidTest --build-cache --no-configuration-cache --stacktrace --console=plain
       - name: Prepare single APK
         shell: bash
         run: |

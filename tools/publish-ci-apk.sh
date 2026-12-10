@@ -7,7 +7,8 @@ apk="${2:?APK required}"
 test -s "$apk"
 test -s "$RUNNER_TEMP/orbit-apk-verification.json"
 test "$(git ls-remote origin refs/heads/main | cut -f1)" = "$(git rev-parse HEAD)" || { echo "::error::main advanced; refusing stale publication"; exit 1; }
-fingerprint="$(cat "$RUNNER_TEMP/orbit-signing/fingerprint")"
+fingerprint="$(python3 -c 'import json,sys; print(json.load(open(sys.argv[1]))["signing_sha256"])' "$RUNNER_TEMP/orbit-apk-verification.json")"
+[[ "$fingerprint" =~ ^[0-9a-f]{64}$ ]] || { echo "::error::Invalid verified fingerprint"; exit 1; }
 prior="$(gh api --paginate "repos/$GITHUB_REPOSITORY/releases?per_page=100" --jq '.[].body')"
 while IFS= read -r previous; do
   [[ -z "$previous" || "$previous" == "$fingerprint" ]] || { echo "::error::Persistent signing certificate differs from previous release; refusing publication"; exit 1; }
@@ -20,6 +21,8 @@ cp -- "$apk" "$out/$app.apk"
 apksigner="$(find "$ANDROID_HOME/build-tools" -name apksigner -type f | sort -V | tail -1)"
 test -n "$apksigner"
 "$apksigner" verify --verbose --print-certs "$out/$app.apk" > "$out/signing.txt"
+actual="$(sed -n 's/^Signer #1 certificate SHA-256 digest: //p' "$out/signing.txt")"
+[[ "$actual" == "$fingerprint" ]] || { echo "::error::APK certificate differs from verified fingerprint"; exit 1; }
 (cd "$out" && sha256sum "$app.apk" > SHA256SUMS.txt)
 export RELEASE_SHA="$sha" RELEASE_APP="$app" RELEASE_OUT="$out"
 python3 - <<'PY'
