@@ -183,4 +183,11 @@
     <string name="download_use_tab">Usar Custom Tab</string>
     <string name="open_in_browser">Abrir no navegador</string>
     <string name="dock_browser">Abrir</string>
+    <string name="mode_host">Orbit Host (experimental)</string>
+    <string name="host_help">Os controles do Orbit ficam atrás de uma Custom Tab parcial. O navegador pode cobri-los; a aba não está incorporada.</string>
+    <string name="host_initial_notice">As ações se aplicam ao link inicial, não à página atual do navegador.</string>
+    <string name="host_reopen">Reabrir link inicial</string>
+    <string name="host_direct_fallback">Abrir aba direta em tela cheia</string>
+    <string name="lab_title">Comparar modos</string>
+    <string name="lab_help">Teste o mesmo link em cada modo sem alterar suas configurações. As regras de sites não se aplicam ao teste; a preferência de downloads continua ativa.</string>
 </resources>

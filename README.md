@@ -1,3 +1,5 @@
+> **Orbit Host — experimental mode in Orbit.** The main application keeps its existing package and settings. Use Compare modes to test full, adaptive, hosted and chooser flows. Host requests a partial Custom Tab over its own Activity, not true embedding. Device validation remains pending.
+
 # Orbit by NOUS
 
 [![License](https://img.shields.io/badge/license-Apache--2.0-blue.svg)](LICENSE)

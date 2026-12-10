@@ -17,7 +17,7 @@ class BrowserRepository(context: Context) {
     private val pm = app.packageManager
     private fun view(uri: Uri) = Intent(Intent.ACTION_VIEW, uri).addCategory(Intent.CATEGORY_BROWSABLE)
     // LinkSheet is a link router, not a browsing engine. Avoid delegation loops.
-    private fun excluded(pkg: String) = pkg == app.packageName || pkg == "fe.linksheet" || pkg.startsWith("fe.linksheet.")
+    private fun excluded(pkg: String) = pkg == app.packageName || pkg == "com.nous.customtabs" || pkg.startsWith("com.nous.customtabs.") || pkg == "fe.linksheet" || pkg.startsWith("fe.linksheet.")
     private val probe = "https://example.com".toUri()
 
     // Unscoped web queries can be filtered by Android's default-browser/domain
