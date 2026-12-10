@@ -29,6 +29,7 @@ jobs:
           java-version: '21'
       - uses: gradle/actions/setup-gradle@v4
         with:
+        cache-encryption-key: ${{ secrets.GRADLE_ENCRYPTION_KEY }}
           cache-disabled: false
           cache-read-only: ${{ github.ref != 'refs/heads/main' }}
       - uses: android-actions/setup-android@v3
