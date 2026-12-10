@@ -13,3 +13,7 @@ The previous pipeline used an ephemeral runner debug key. A new persistent key c
 ## Dependency and evidence
 
 Use NOUS_PACKAGES_USER and NOUS_PACKAGES_TOKEN with upstream repository, Actions and package read access; synchronization fails closed. Never use a local dependency fallback. The new APK identity and signing configuration requires successful CI evidence before claiming operational status.
+
+## Final artifact signing
+
+The initial persistent-signing run compiled successfully but failed certificate comparison. CI now explicitly signs the final staged APK with the same stored key using apksigner, disables Gradle build-output caching for this pipeline, records public before/after certificate reports, and checks the final APK with a single-signer certificate parser. Passwords are passed via protected temporary files, never command-line plaintext. The final verifier still requires the expected exact fingerprint and feature identity. No key rotation or weaker verification is permitted. Root cause of the original mismatch remains unconfirmed until diagnostic reports are available.

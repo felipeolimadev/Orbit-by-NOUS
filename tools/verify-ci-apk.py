@@ -38,6 +38,23 @@ def dex_symbols(data):
     classes = {types[u32(u32(100) + 32*i)] for i in range(u32(96))}
     return classes, set(strings)
 
+def signer_fingerprints(report):
+    result = {}
+    # Build-tools output varies by version. Allow digest separators/case,
+    # but never accept a source-stamp or public-key fingerprint as a signer.
+    for line in report.splitlines():
+        match = re.fullmatch(r"\s*Signer\s+#(\d+)\s+certificate\s+SHA-?256\s+digest:\s*([0-9a-fA-F: ]+)\s*", line, re.IGNORECASE)
+        if not match:
+            continue
+        index = int(match[1])
+        digest = re.sub(r"[: ]", "", match[2]).lower()
+        if not re.fullmatch(r"[0-9a-f]{64}", digest):
+            raise ValueError("Invalid signer certificate digest")
+        if index in result and result[index] != digest:
+            raise ValueError("Conflicting certificate digests")
+        result[index] = digest
+    return result
+
 def main():
     p = argparse.ArgumentParser()
     p.add_argument("apk", type=pathlib.Path)
@@ -75,10 +92,10 @@ def main():
         if not re.search(r"\bstring/"+resource+r"\b",resources):
             raise SystemExit("Missing feature resource: "+resource)
     report = subprocess.check_output([str(tool/"apksigner"),"verify","--verbose","--print-certs",str(args.apk)],text=True)
-    fingerprints = re.findall(r"Signer #\d+ certificate SHA-256 digest:\s*([0-9a-fA-F]{64})",report)
     expected_fingerprint = args.fingerprint.read_text().strip().lower()
-    if len(fingerprints)!=1 or fingerprints[0].lower()!=expected_fingerprint:
-        raise SystemExit("APK signed by unexpected certificate")
+    fingerprints = signer_fingerprints(report)
+    if fingerprints != {1: expected_fingerprint} or not re.fullmatch(r"[0-9a-f]{64}", expected_fingerprint):
+        raise SystemExit(f"APK certificate mismatch: expected SHA-256 {expected_fingerprint}; detected {fingerprints}; recognized signer count {len(fingerprints)}")
     with args.apk.open("rb") as f:
         digest=hashlib.file_digest(f,"sha256").hexdigest()
     info={"package":"com.nous.customtabs","version_code":version_code,"version_name":version_name,"commit":args.commit,"design_system":lock,"signing_sha256":expected_fingerprint,"apk_sha256":digest,"features":sorted(REQUIRED_CLASSES),"verified":True}
