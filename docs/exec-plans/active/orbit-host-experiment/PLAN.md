@@ -1,3 +1,5 @@
+> **Retired by owner.** Host activity, UI, dispatch, and Lab workflow removed from main. Orbit Link Engine retained. Stored HOST values migrate to direct ADAPTIVE. Below is the historical experiment record, not an active implementation plan.
+
 # Orbit Link Engine / Host experiment
 
 Branch: experiment/orbit-link-engine-host. Separate app ID com.nous.customtabs.lab and launcher label Orbit Lab; no production release/update. Existing NOUS signer and exact published Design System verification retained. Lab artifacts delivered through Actions only to prevent the NOUS updater from mixing lab and production releases.

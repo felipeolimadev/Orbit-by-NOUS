@@ -39,7 +39,7 @@ fun TestButton(viewModel: MainViewModel, modifier: Modifier = Modifier) {
         Text(stringResource(R.string.lab_help), style = MaterialTheme.typography.bodySmall)
         NousTextField(input, { if (it.length <= 8192) input = it }, stringResource(R.string.tools_url),
             Modifier.fillMaxWidth(), isError = !WebUrlPolicy.isValid(input.trim()))
-        for (mode in listOf(TabPresentation.FULL, TabPresentation.ADAPTIVE, TabPresentation.HOST, TabPresentation.ASK)) {
+        for (mode in listOf(TabPresentation.FULL, TabPresentation.ADAPTIVE, TabPresentation.ASK)) {
             NousButton(onClick = {
                 val owner = activity ?: return@NousButton
                 val container = (owner.application as NousApplication).container

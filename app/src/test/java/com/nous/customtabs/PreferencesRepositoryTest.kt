@@ -38,7 +38,7 @@ class PreferencesRepositoryTest {
         try {
             val store = PreferenceDataStoreFactory.create(scope = scope) { directory.root.resolve("legacy.preferences_pb") }
             val repo = PreferencesRepository(store)
-            for (legacy in listOf("BOTTOM", "SIDE")) {
+            for (legacy in listOf("BOTTOM", "SIDE", "HOST")) {
                 store.edit { it[stringPreferencesKey("tab_presentation")] = legacy }
                 assertEquals(TabPresentation.ADAPTIVE, repo.snapshot().presentation)
             }

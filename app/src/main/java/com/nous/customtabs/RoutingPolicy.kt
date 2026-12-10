@@ -5,11 +5,11 @@ import java.net.URI
 import java.util.Locale
 
 enum class TabPresentation {
-    DEFAULT, FULL, ADAPTIVE, HOST, ASK, NATIVE;
+    DEFAULT, FULL, ADAPTIVE, ASK, NATIVE;
     val external get() = this == NATIVE
     companion object {
         fun fromStored(value: String?): TabPresentation? = when (value) {
-            "BOTTOM", "SIDE" -> ADAPTIVE
+            "BOTTOM", "SIDE", "HOST" -> ADAPTIVE
             "BROWSER" -> FULL
             else -> entries.firstOrNull { it.name == value }
         }

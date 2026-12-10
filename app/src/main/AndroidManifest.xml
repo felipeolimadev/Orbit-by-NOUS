@@ -60,7 +60,6 @@
                 <data android:mimeType="text/plain" />
             </intent-filter>
         </activity>
-        <activity android:name=".OrbitHostActivity" android:exported="false" android:excludeFromRecents="true" />
         <activity android:name=".LinkChooserActivity" android:exported="false" />
         <activity android:name=".OrbitActionActivity" android:exported="false" android:noHistory="true" />
 

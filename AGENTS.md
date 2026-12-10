@@ -133,5 +133,6 @@ CI APKs must use the run-based versionCode/versionName, the exact post-sync sour
 
 FAST publishes the signature-verified APK before tests and lint; validation records apply only to the exact APK digest and pinned source. Validated/full retain their gates.
 
-## Orbit Host integration
-Owner authorized integration into main. Preserve production application ID com.nous.customtabs and existing settings. Host remains an experimental mode; exclude both production and lab IDs from browser selection. Physical validation remains pending. Never create a branch without explicit owner authorization.
+## Orbit Link Engine and presentation policy
+
+Owner retired the Orbit Host experiment. Keep the shared link engine and direct full/adaptive Custom Tabs, chooser, explicit native routing and download handoff. Migrate stored HOST values to ADAPTIVE, including rule storage and backups. Preserve production package and signing, no INTERNET or overlays. Never create branches without explicit owner authorization.

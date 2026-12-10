@@ -13,7 +13,6 @@ class AppContainer(context: Context) {
     val browsers = BrowserRepository(this.context)
     val sessions = TabSessions(this.context)
     val pendingChoice = PendingChoice()
-    val pendingHost = PendingChoice()
     internal val linkEngine = OrbitLinkEngine(this.context.packageName, object : LinkTargets {
         override suspend fun browsers(raw: String) = this@AppContainer.browsers.candidatesFor(raw.toUri())
         override suspend fun nativeAvailable(raw: String, pkg: String) = this@AppContainer.browsers.canOpenExternal(pkg, raw.toUri(), TabPresentation.NATIVE)

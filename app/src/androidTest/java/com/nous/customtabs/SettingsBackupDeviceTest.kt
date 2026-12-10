@@ -19,8 +19,10 @@ class SettingsBackupDeviceTest {
         assertTrue(runCatching { SettingsBackup.readBounded(ByteArrayInputStream(oversized)) }.isFailure)
     }
     @Test fun acceptsLegacyModeAndBoundsStream() {
-        val raw = SettingsBackup.encode(OrbitPreferences()).replace("\"FULL\"", "\"SIDE\"")
-        assertEquals(TabPresentation.ADAPTIVE, SettingsBackup.decode(raw, "com.nous.customtabs").presentation)
+        for (legacy in listOf("SIDE", "HOST")) {
+            val raw = SettingsBackup.encode(OrbitPreferences()).replace("\"FULL\"", "\"$legacy\"")
+            assertEquals(TabPresentation.ADAPTIVE, SettingsBackup.decode(raw, "com.nous.customtabs").presentation)
+        }
         assertEquals("hello", SettingsBackup.readBounded(ByteArrayInputStream("hello".toByteArray())))
     }
 }

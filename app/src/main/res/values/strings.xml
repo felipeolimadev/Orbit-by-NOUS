@@ -183,11 +183,6 @@
     <string name="download_use_tab">Use Custom Tab</string>
     <string name="open_in_browser">Open in browser</string>
     <string name="dock_browser">Browser</string>
-    <string name="mode_host">Orbit Host (experimental)</string>
-    <string name="host_help">Orbit controls are displayed behind a partial Custom Tab. The browser can cover them; the tab is not embedded.</string>
-    <string name="host_initial_notice">Actions apply to the initial link, not the current browser page.</string>
-    <string name="host_reopen">Reopen initial link</string>
-    <string name="host_direct_fallback">Open direct full-screen tab</string>
     <string name="lab_title">Compare modes</string>
     <string name="lab_help">Try the same link in each mode without changing your settings. Site rules are skipped for this test; download preferences still apply.</string>
 </resources>

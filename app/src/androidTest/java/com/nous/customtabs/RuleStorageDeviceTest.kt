@@ -25,12 +25,12 @@ class RuleStorageDeviceTest {
     }
 
     @Test fun legacyModesMigrateWithoutLosingRuleMetadata() {
-        val encoded = """{"version":1,"rules":[{"id":"a","host":"example.com","subdomains":true,"path":"/docs","provider":"org.browser.one","mode":"BOTTOM","enabled":false},{"id":"b","host":"other.example","subdomains":false,"path":"","provider":null,"mode":"SIDE","enabled":true}]}"""
+        val encoded = """{"version":1,"rules":[{"id":"a","host":"example.com","subdomains":true,"path":"/docs","provider":"org.browser.one","mode":"HOST","enabled":false},{"id":"b","host":"other.example","subdomains":false,"path":"","provider":null,"mode":"SIDE","enabled":true}]}"""
         val rules = RuleStorage.decode(encoded)
         assertEquals(DomainRule("a", "example.com", true, "/docs", "org.browser.one", TabPresentation.ADAPTIVE, false), rules[0])
         assertEquals(DomainRule("b", "other.example", false, "", null, TabPresentation.ADAPTIVE, true), rules[1])
         val rewritten = RuleStorage.encode(rules)
-        assertFalse(rewritten.contains("BOTTOM"))
+        assertFalse(rewritten.contains("HOST"))
         assertFalse(rewritten.contains("SIDE"))
         assertEquals(rules, RuleStorage.decode(rewritten))
     }

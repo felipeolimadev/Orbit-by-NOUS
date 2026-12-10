@@ -27,7 +27,6 @@ class RedirectActivity : ComponentActivity() {
 
     private fun handleIntent(incoming: Intent?) {
         container.pendingChoice.clear()
-        container.pendingHost.clear()
         request?.cancel() // Newest link wins; no durable pending queue or URL logging.
         request = lifecycleScope.launch {
             try {

@@ -1,5 +1,3 @@
-> **Orbit Host — experimental mode in Orbit.** The main application keeps its existing package and settings. Use Compare modes to test full, adaptive, hosted and chooser flows. Host requests a partial Custom Tab over its own Activity, not true embedding. Device validation remains pending.
-
 # Orbit by NOUS
 
 [![License](https://img.shields.io/badge/license-Apache--2.0-blue.svg)](LICENSE)
@@ -16,7 +14,7 @@ Get a signed development APK from [GitHub Releases](https://github.com/felipeoli
 
 ## Features
 
-- Default-browser proxy with explicit package routing and browser selection.
+- Default-browser proxy with explicit package routing and browser selection through a shared Orbit Link Engine.
 - Full-screen Custom Tabs or Adaptive window (bottom on narrow screens, side on supported wide screens). Browser support varies; the browser may ignore optional requests.
 - My sites: paste a link, choose a browser/presentation, or opt into a specific native app; advanced scope, priority and conflict controls.
 - Ask every time: choose a compatible destination and presentation before opening.
@@ -29,14 +27,14 @@ Get a signed development APK from [GitHub Releases](https://github.com/felipeoli
 - Versioned JSON backup and restore through Android's system file picker, with validation and explicit replacement confirmation.
 - NOUS Design System, English and Brazilian Portuguese interface, build identity and dependency provenance.
 
-Native apps appear only when Android exposes a site-specific HTTP(S) handler. Availability may vary by domain, path, app link verification and package visibility. Orbit never automatically chooses an unrelated native app. Legacy full-browser preferences migrate to full-screen Custom Tabs. Smart Download Handoff detects likely direct downloads locally (auto/ask/off), preserving the original URL and opening the selected full browser only for this exception. Manual Open in browser is available in Link options. No download monitoring inside Custom Tabs. LinkSheet is excluded to avoid known link-router loops.
+Native apps appear only when Android exposes a site-specific HTTP(S) handler. Availability may vary by domain, path, app link verification and package visibility. Orbit never automatically chooses an unrelated native app. Legacy full-browser preferences migrate to full-screen Custom Tabs. Retired HOST preferences and site rules migrate to direct Adaptive Custom Tabs. Smart Download Handoff detects likely direct downloads locally (auto/ask/off), preserving the original URL and opening the selected full browser only for this exception. Manual Open in browser is available in Link options. No download monitoring inside Custom Tabs. LinkSheet is excluded to avoid known link-router loops.
 
 ## Getting started
 
 1. Install the APK.
 2. Set Orbit as your default browser using its system role prompt.
 3. Select a compatible browser and your preferred presentation.
-4. Test a sample link.
+4. Compare full-screen, adaptive and ask modes with a sample link.
 5. Optionally personalize sites or enable Orbit Actions.
 
 Other apps that handle links internally or through verified Android App Links may bypass Orbit. Custom Tabs and minimized tabs belong to the browser; Orbit cannot force a particular layout or browser-specific feature.

@@ -36,6 +36,8 @@ class RoutingPolicyTest {
     @Test fun legacyModesAndPastedSite() {
         assertEquals(TabPresentation.ADAPTIVE, TabPresentation.fromStored("BOTTOM"))
         assertEquals(TabPresentation.ADAPTIVE, TabPresentation.fromStored("SIDE"))
+        assertEquals(TabPresentation.ADAPTIVE, TabPresentation.fromStored("HOST"))
+        assertFalse(TabPresentation.entries.any { it.name == "HOST" })
         assertEquals(TabPresentation.ADAPTIVE, TabPresentation.fromStored("ADAPTIVE"))
         assertNull(TabPresentation.fromStored("UNKNOWN"))
         assertEquals("example.com", RoutingPolicy.siteFromInput(" https://EXAMPLE.COM/docs?token=secret#fragment "))
