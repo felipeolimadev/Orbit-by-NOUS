@@ -12,8 +12,8 @@ concurrency:
 jobs:
   instrumented:
     if: github.ref == 'refs/heads/main' && (github.event_name == 'workflow_dispatch' || contains(github.event.head_commit.message, '[device]'))
-    runs-on: ubuntu-latest
-    timeout-minutes: 45
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
     strategy:
       fail-fast: false
       matrix:
@@ -70,13 +70,33 @@ jobs:
         run: |
           rm -rf -- "$RUNNER_TEMP/nous-signing"
           for name in NOUS_SIGNING_KEYSTORE_BASE64 NOUS_SIGNING_STORE_PASSWORD NOUS_SIGNING_KEY_PASSWORD NOUS_SIGNING_KEY_ALIAS NOUS_SIGNING_KEYSTORE_PATH NOUS_SIGNING_SHA256 NOUS_SIGNING_SHA1 NOUS_PACKAGES_TOKEN NOUS_PACKAGES_USER; do echo "$name=" >> "$GITHUB_ENV"; done
-      - name: Enable hardware acceleration
+      - name: Prepare and check emulator acceleration
+        id: accel
         shell: bash
         run: |
-          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
-          sudo udevadm control --reload-rules
-          sudo udevadm trigger --name-match=kvm
-          test -r /dev/kvm && test -w /dev/kvm
+          set -euo pipefail
+          # udev permissions can be applied asynchronously; wait for the device.
+          if [[ ! -c /dev/kvm ]]; then
+            sudo modprobe kvm || true
+            if grep -qw vmx /proc/cpuinfo; then sudo modprobe kvm_intel || true
+            elif grep -qw svm /proc/cpuinfo; then sudo modprobe kvm_amd || true
+            fi
+          fi
+          if [[ -c /dev/kvm ]]; then
+            echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+            sudo udevadm control --reload-rules
+            sudo udevadm trigger --name-match=kvm
+            sudo udevadm settle --timeout=30
+            sudo chmod a+rw /dev/kvm
+          fi
+          options="-no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim"
+          if [[ -c /dev/kvm && -r /dev/kvm && -w /dev/kvm ]]; then
+            echo "KVM device accessible; emulator will use hardware acceleration."
+            echo "options=$options" >> "$GITHUB_OUTPUT"
+          else
+            echo "::warning::KVM unavailable on this runner; trying software emulation. Instrumentation must still execute and pass."
+            echo "options=$options -accel off" >> "$GITHUB_OUTPUT"
+          fi
       - name: Run actual instrumentation on Android
         uses: ReactiveCircus/android-emulator-runner@a421e43855164a8197daf9d8d40fe71c6996bb0d # v2.38.0
         with:
@@ -84,8 +104,8 @@ jobs:
           target: google_apis
           arch: x86_64
           disable-animations: true
-          emulator-boot-timeout: 600
-          emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim
+          emulator-boot-timeout: 1200
+          emulator-options: ${{ steps.accel.outputs.options }}
           script: bash tools/run-device-tests.sh
       - name: Upload instrumentation evidence
         if: always()

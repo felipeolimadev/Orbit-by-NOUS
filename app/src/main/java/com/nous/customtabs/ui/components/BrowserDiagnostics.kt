@@ -9,6 +9,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.core.net.toUri
@@ -60,7 +61,7 @@ private fun DiagnosticsBody(viewModel: MainViewModel) {
                 Text(it.appName, style = MaterialTheme.typography.titleMedium)
                 Text(version.orEmpty())
                 Text(stringResource(R.string.capability_available))
-                Text(stringResource(R.string.diagnostics_width, context.resources.configuration.screenWidthDp))
+                Text(stringResource(R.string.diagnostics_width, LocalConfiguration.current.screenWidthDp))
                 Text(stringResource(R.string.diagnostics_optional))
             }
             com.felipeserver.nous.designsystem.patterns.NousSettingsSwitch(stringResource(R.string.warmup_title), null, warm, { warm = it }, enabled = !busy)

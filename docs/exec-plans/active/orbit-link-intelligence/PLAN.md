@@ -21,3 +21,7 @@
 Do not claim any device, independent security, performance or visual tests passed without results. Do not change shared signing or public release policy. No stable release in this candidate.
 
 The separate Orbit device validation workflow executes instrumentation on API 31 and 35 using hosted runners; manual dispatch or `[device]` marker on a main push only. It does not publish a release, and its results are independent from the FULL build. Third-party emulator action is pinned by commit; signing/package credentials are cleared before emulator execution. The AndroidX Browser official release notes list 1.10.0 as a newer stable version; retain 1.8.0 in this candidate to isolate the routing changes and evaluate the upgrade separately against the device matrix. https://developer.android.com/jetpack/androidx/releases/browser
+
+## Build 30 follow-up
+
+Build 30 compiled but lint rejected `LocalContext.current.resources.configuration` in BrowserDiagnostics. Use observable `LocalConfiguration.current` rather than suppressing the Compose lint. Both device jobs compiled test APKs but stopped at the KVM accessibility check on ubuntu-26.04 (ubuntu-latest). Pin device-only jobs to ubuntu-24.04, load KVM modules if necessary, wait for udev and check access; if unavailable try software emulation with a bounded boot timeout. Neither previous job reached instrumentation. Do not mark device validation successful without actual test execution and passing results. Normal APK build and signing infrastructure unchanged.
