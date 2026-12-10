@@ -9,6 +9,7 @@ import re
 import sys
 import tempfile
 import time
+import urllib.error
 import urllib.request
 import xml.etree.ElementTree as ET
 
@@ -29,6 +30,13 @@ def credentials():
                 props[key.strip()] = value.strip()
     user = os.environ.get("NOUS_PACKAGES_USER") or props.get("gpr.user") or os.environ.get("GITHUB_ACTOR")
     token = os.environ.get("NOUS_PACKAGES_TOKEN") or props.get("gpr.key") or os.environ.get("GITHUB_TOKEN")
+    if os.environ.get("GITHUB_ACTIONS") == "true":
+        user = os.environ.get("NOUS_PACKAGES_USER")
+        token = os.environ.get("NOUS_PACKAGES_TOKEN")
+        if not user or not token:
+            raise ValueError("Missing NOUS_PACKAGES_USER or NOUS_PACKAGES_TOKEN: configure an authorized classic PAT with private upstream repo access and read:packages")
+        if token.startswith("ghs_"):
+            raise ValueError("NOUS_PACKAGES_TOKEN is an installation token; use an authorized classic PAT for private upstream and Maven access")
     if not user or not token:
         raise ValueError("Missing authorized NOUS package credentials")
     return user, token
@@ -39,15 +47,38 @@ class PendingPublication(ValueError):
 def resolve():
     user, token = credentials()
     basic = base64.b64encode((user + ":" + token).encode()).decode()
-    def request(url, maven=False):
+    def request(url, stage, maven=False):
         headers = {"Authorization": ("Basic " + basic) if maven else ("Bearer " + token),
                    "User-Agent": "nous-build-sync", "Accept": "application/vnd.github+json" if not maven else "*/*"}
-        with urllib.request.urlopen(urllib.request.Request(url, headers=headers), timeout=25) as response:
-            return response.read()
-    def api(path):
-        return json.loads(request(API + path))
-    sha = api("/branches/main")["commit"]["sha"]
-    runs = api("/actions/workflows/publish-dev.yml/runs?branch=main&head_sha=" + sha + "&per_page=100")["workflow_runs"]
+        for attempt in range(3):
+            try:
+                with urllib.request.urlopen(urllib.request.Request(url, headers=headers), timeout=25) as response:
+                    return response.read()
+            except urllib.error.HTTPError as error:
+                code = error.code
+                limited = code == 403 and (
+                    error.headers.get("X-RateLimit-Remaining") == "0" or
+                    bool(error.headers.get("Retry-After"))
+                )
+                transient = limited or code in (408, 429, 500, 502, 503, 504)
+                error.close()
+                if transient and attempt < 2:
+                    time.sleep(2 ** (attempt + 1))
+                    continue
+                hint = ("check classic PAT, private upstream repo access and read:packages"
+                        if code in (401, 403, 404) and not limited
+                        else "check service availability or rate limits" if transient
+                        else "check upstream endpoint")
+                raise ValueError(f"{stage}: HTTP {code}; {hint}") from None
+            except (urllib.error.URLError, TimeoutError):
+                if attempt < 2:
+                    time.sleep(2 ** (attempt + 1))
+                    continue
+                raise ValueError(f"{stage}: network request failed after 3 attempts") from None
+    def api(path, stage):
+        return json.loads(request(API + path, stage))
+    sha = api("/branches/main", "GitHub API: upstream main")["commit"]["sha"]
+    runs = api("/actions/workflows/publish-dev.yml/runs?branch=main&head_sha=" + sha + "&per_page=100", "GitHub API: publication workflow")["workflow_runs"]
     matching = [r for r in runs if r["head_sha"] == sha and r["head_branch"] == "main"]
     if not matching:
         raise PendingPublication("No development publication for current upstream main")
@@ -56,19 +87,19 @@ def resolve():
         raise PendingPublication("Upstream publication is pending: run " + str(run["id"]))
     if run["conclusion"] != "success":
         raise ValueError("Latest upstream publication failed: run " + str(run["id"]))
-    properties = base64.b64decode(api("/contents/gradle.properties?ref=" + sha)["content"]).decode()
+    properties = base64.b64decode(api("/contents/gradle.properties?ref=" + sha, "GitHub API: upstream version")["content"]).decode()
     base = re.search(r"^nousVersion=(\d+\.\d+\.\d+)\s*$", properties, re.M)
     if not base:
         raise ValueError("Invalid upstream base version")
     version = f"{base.group(1)}-dev.{run['run_number']}.{run['run_attempt']}"
-    metadata = ET.fromstring(request(MAVEN + "maven-metadata.xml", True))
+    metadata = ET.fromstring(request(MAVEN + "maven-metadata.xml", "Maven: version metadata", True))
     if version not in [e.text for e in metadata.findall("./versioning/versions/version")]:
         raise ValueError("Exact development version absent from Maven metadata")
-    pom = ET.fromstring(request(MAVEN + version + "/designsystem-" + version + ".pom", True))
+    pom = ET.fromstring(request(MAVEN + version + "/designsystem-" + version + ".pom", "Maven: artifact POM", True))
     source = pom.find("./{*}properties/{*}nous.source.sha")
     if source is None or source.text != sha:
         raise ValueError("Published POM source SHA does not match main")
-    if api("/branches/main")["commit"]["sha"] != sha:
+    if api("/branches/main", "GitHub API: upstream main")["commit"]["sha"] != sha:
         raise PendingPublication("Upstream main moved during synchronization; retry")
     return {"version": version, "source_sha": sha, "publication_run_id": run["id"],
             "publication_run_attempt": run["run_attempt"]}

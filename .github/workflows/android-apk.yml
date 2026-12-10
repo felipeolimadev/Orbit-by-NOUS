@@ -44,10 +44,11 @@ jobs:
           test -f "$ANDROID_HOME/platforms/android-37/android.jar" || test -f "$ANDROID_HOME/platforms/android-37.0/android.jar"
       - name: Sync published Design System and commit lock
         env:
-          NOUS_PACKAGES_USER: ${{ secrets.NOUS_PACKAGES_USER || github.actor }}
-          NOUS_PACKAGES_TOKEN: ${{ secrets.NOUS_PACKAGES_TOKEN || github.token }}
+          NOUS_PACKAGES_USER: ${{ secrets.NOUS_PACKAGES_USER || github.repository_owner }}
+          NOUS_PACKAGES_TOKEN: ${{ secrets.NOUS_PACKAGES_TOKEN }}
         run: |
           test "$(git ls-remote origin refs/heads/main | cut -f1)" = "$GITHUB_SHA" || { echo '::error::main advanced'; exit 1; }
+          python3 tools/test_sync_design_system_auth.py
           python3 tools/sync_design_system.py --write --wait-seconds 600
           if ! git diff --quiet -- gradle/nous-design-system.lock.json; then
             git add gradle/nous-design-system.lock.json
@@ -68,8 +69,8 @@ jobs:
         run: bash tools/prepare-ci-signing.sh "$RUNNER_TEMP/orbit-signing"
       - name: Build debug APK, unit tests and lint
         env:
-          GITHUB_ACTOR: ${{ secrets.NOUS_PACKAGES_USER || github.actor }}
-          GITHUB_TOKEN: ${{ secrets.NOUS_PACKAGES_TOKEN || github.token }}
+          NOUS_PACKAGES_USER: ${{ secrets.NOUS_PACKAGES_USER || github.repository_owner }}
+          NOUS_PACKAGES_TOKEN: ${{ secrets.NOUS_PACKAGES_TOKEN }}
         shell: bash
         run: |
           set -euo pipefail
