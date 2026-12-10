@@ -55,6 +55,25 @@ with (out / (info["app"]+".apk")).open("rb") as f:
 info.update({"version_name":verification["version_name"],"version_code":verification["version_code"],"signing_sha256":verification["signing_sha256"],"apk_verification":verification})
 (out / "build-info.json").write_text(json.dumps(info, indent=2) + "\n")
 PY
+aapt="$(dirname "$apksigner")/aapt"
+"$aapt" dump badging "$out/$app.apk" > "$out/badging.txt"
+python3 - "$out" "$app" <<'PY'
+import hashlib, json, os, pathlib, re, sys
+out, app = pathlib.Path(sys.argv[1]), sys.argv[2]
+badging = (out / "badging.txt").read_text()
+m = re.search(r"^package: name='([^']+)' versionCode='(\d+)' versionName='([^']+)'", badging, re.M)
+sdk = re.search(r"^sdkVersion:'(\d+)'", badging, re.M)
+assert m and sdk, "Missing APK manifest metadata"
+pkg, code, name = m.groups()
+assert pkg == "com.nous.customtabs"
+assert int(code) == int(os.environ["GITHUB_RUN_NUMBER"])*1000 + int(os.environ["GITHUB_RUN_ATTEMPT"])
+cert = [json.loads((out / "build-info.json").read_text())["signing_sha256"]]
+assert cert == ["ef38920d1edc0ac610bc25a12f5acda280dcf36fcc94f7255268f8ab1283f587"]
+apk = out / (app+".apk")
+with apk.open("rb") as f: digest = hashlib.file_digest(f, "sha256").hexdigest()
+data = dict(schemaVersion=1, appName=app, packageName=pkg, versionCode=int(code), versionName=name, minSdk=int(sdk[1]), apkName=apk.name, sha256=digest, signingSha256=cert[0], channel="ci")
+(out / "update.json").write_text(json.dumps(data, indent=2)+"\n")
+PY
 printf "Automated debug prerelease; %s.\n\nSource: %s\n\nWorkflow: %s/%s/actions/runs/%s\n\nSee build-info.json, signing.txt and SHA256SUMS.txt. Not a stable or device-approved release.\n" "$validation" "$sha" "$GITHUB_SERVER_URL" "$GITHUB_REPOSITORY" "$GITHUB_RUN_ID" > "$out/notes.md"
 printf "\nNOUS unified signing certificate SHA-256: %s\n" "$fingerprint" >> "$out/notes.md"
 # An interrupted publication leaves a draft, never a partially uploaded public release.
@@ -70,5 +89,5 @@ if gh release view "$tag" --repo "$GITHUB_REPOSITORY" --json isDraft,targetCommi
 else
   gh release create "$tag" --repo "$GITHUB_REPOSITORY" --target "$sha" --draft --prerelease --latest=false --title "$app — Build $GITHUB_RUN_NUMBER.$GITHUB_RUN_ATTEMPT [$profile]" --notes-file "$out/notes.md"
 fi
-gh release upload "$tag" "$out/$app.apk" "$out/SHA256SUMS.txt" "$out/build-info.json" "$out/signing.txt" --repo "$GITHUB_REPOSITORY" --clobber
+gh release upload "$tag" "$out/$app.apk" "$out/SHA256SUMS.txt" "$out/build-info.json" "$out/signing.txt" "$out/update.json" --repo "$GITHUB_REPOSITORY" --clobber
 gh release edit "$tag" --repo "$GITHUB_REPOSITORY" --draft=false --prerelease --latest=false
