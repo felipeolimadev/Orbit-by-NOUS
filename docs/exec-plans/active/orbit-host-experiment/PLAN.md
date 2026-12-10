@@ -22,3 +22,7 @@ On Brave and Chrome, use the same normal URL with downloads off or a normal web 
 - Test large font, landscape, split screen and screen reader. Compare latency, memory, visual rendering on real device. Test app installed alongside production; default-browser role must be explicitly switched to Lab for external links and restored to Orbit after testing. Do not merge until physical evidence/owner approval.
 
 Reference: https://developer.android.com/jetpack/androidx/releases/browser ; https://developer.chrome.com/docs/android/custom-tabs/guide-partial-custom-tabs
+
+## CI follow-up
+
+Run 48646217061 failed at compileDebugKotlin on both API matrix jobs because TestButton.kt imported resource classes ambiguously via wildcard imports from the app and Design System. Replace both imports with explicit symbols, including com.nous.customtabs.R. Dependency pin and signing preparation succeeded; emulator tests did not start. Retry the full branch workflow without disabling checks.

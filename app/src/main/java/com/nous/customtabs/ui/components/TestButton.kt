@@ -11,8 +11,19 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.core.net.toUri
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import com.felipeserver.nous.designsystem.components.*
-import com.nous.customtabs.*
+import com.felipeserver.nous.designsystem.components.NousButton
+import com.felipeserver.nous.designsystem.components.NousButtonStyle
+import com.felipeserver.nous.designsystem.components.NousCard
+import com.felipeserver.nous.designsystem.components.NousTextField
+import com.nous.customtabs.LinkChoice
+import com.nous.customtabs.LinkChooserActivity
+import com.nous.customtabs.LinkDecision
+import com.nous.customtabs.MainViewModel
+import com.nous.customtabs.NousApplication
+import com.nous.customtabs.R
+import com.nous.customtabs.TabLauncher
+import com.nous.customtabs.TabPresentation
+import com.nous.customtabs.WebUrlPolicy
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.launch
 
