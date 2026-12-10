@@ -6,6 +6,8 @@ on:
       - '**/*.md'
       - 'docs/**'
   workflow_dispatch:
+  repository_dispatch:
+    types: [nous-design-system-published]
 permissions:
   contents: write
   packages: read
@@ -51,11 +53,15 @@ jobs:
         run: |
           test "$(git ls-remote origin refs/heads/main | cut -f1)" = "$GITHUB_SHA" || { echo '::error::main advanced'; exit 1; }
           python3 tools/test_sync_design_system_auth.py
-          python3 tools/sync_design_system.py --write --wait-seconds 600
-          if ! git diff --quiet -- gradle/nous-design-system.lock.json; then
-            git add gradle/nous-design-system.lock.json
-            git -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' commit -m 'Sync published NOUS Design System'
-            git push origin HEAD:main
+          if [[ "$GITHUB_EVENT_NAME" == push ]]; then
+            python3 tools/sync_design_system.py --verify-pinned
+          else
+            python3 tools/sync_design_system.py --write --wait-seconds 0
+            if ! git diff --quiet -- gradle/nous-design-system.lock.json; then
+              git add gradle/nous-design-system.lock.json
+              git -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' commit -m 'Sync published NOUS Design System'
+              git push origin HEAD:main
+            fi
           fi
           python3 tools/nous_check.py . --consumer
       - name: Retrieve NOUS signing secrets from Bitwarden
@@ -142,3 +148,12 @@ jobs:
         shell: bash
         run: |
           bash tools/publish-ci-apk.sh Orbit "$RUNNER_TEMP/Orbit-debug-$GITHUB_RUN_NUMBER-$GITHUB_RUN_ATTEMPT.apk"
+
+      - name: Upload Gradle performance profile
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: gradle-profile-${{ github.run_attempt }}
+          path: build/reports/profile/
+          if-no-files-found: ignore
+          retention-days: 7
