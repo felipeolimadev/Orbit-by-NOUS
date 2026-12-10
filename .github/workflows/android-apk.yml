@@ -3,11 +3,6 @@ on:
   push:
     branches: [main]
   workflow_dispatch:
-    inputs:
-      initialize_signing:
-        description: 'Initialize missing signing key once (never rotate)'
-        type: boolean
-        default: false
 permissions:
   contents: write
   packages: read
@@ -42,10 +37,14 @@ jobs:
             sdkmanager 'platforms;android-37' || sdkmanager 'platforms;android-37.0'
           fi
           test -f "$ANDROID_HOME/platforms/android-37/android.jar" || test -f "$ANDROID_HOME/platforms/android-37.0/android.jar"
+      - name: Retrieve private package credentials from Bitwarden
+        uses: bitwarden/sm-action@f1de238fc00c738c56140796018be9084c2b5d21 # v2
+        with:
+          access_token: ${{ secrets.BWS_ACCESS_TOKEN }}
+          secrets: |
+            9300ad15-148f-474f-8c30-b51c00d62616 > NOUS_PACKAGES_USER
+            4807a9ae-8fec-4657-a718-b51c00d67c13 > NOUS_PACKAGES_TOKEN
       - name: Sync published Design System and commit lock
-        env:
-          NOUS_PACKAGES_USER: ${{ secrets.NOUS_PACKAGES_USER || github.repository_owner }}
-          NOUS_PACKAGES_TOKEN: ${{ secrets.NOUS_PACKAGES_TOKEN }}
         run: |
           test "$(git ls-remote origin refs/heads/main | cut -f1)" = "$GITHUB_SHA" || { echo '::error::main advanced'; exit 1; }
           python3 tools/test_sync_design_system_auth.py
@@ -56,30 +55,28 @@ jobs:
             git push origin HEAD:main
           fi
           python3 tools/nous_check.py . --consumer
-      - name: Prepare persistent Orbit signing
-        env:
-          ORBIT_CI_SIGNING_BUNDLE: ${{ secrets.ORBIT_CI_SIGNING_BUNDLE }}
-          ANDROID_CI_SIGNING_BUNDLE: ${{ secrets.ANDROID_CI_SIGNING_BUNDLE }}
-          ANDROID_CI_KEYSTORE_BASE64: ${{ secrets.ANDROID_CI_KEYSTORE_BASE64 }}
-          ANDROID_CI_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_CI_KEYSTORE_PASSWORD }}
-          GH_TOKEN: ${{ secrets.NOUS_PACKAGES_TOKEN }}
-          ORBIT_RELEASE_READ_TOKEN: ${{ github.token }}
-          ORBIT_INITIALIZE_SIGNING: ${{ (github.event_name == 'push' && github.event.head_commit.message == 'Initialize persistent Orbit CI signing and identify APK builds') || (github.event_name == 'workflow_dispatch' && inputs.initialize_signing) }}
-        shell: bash
-        run: bash tools/prepare-ci-signing.sh "$RUNNER_TEMP/orbit-signing"
-      - name: Build debug APK, unit tests and lint
-        env:
-          NOUS_PACKAGES_USER: ${{ secrets.NOUS_PACKAGES_USER || github.repository_owner }}
-          NOUS_PACKAGES_TOKEN: ${{ secrets.NOUS_PACKAGES_TOKEN }}
+      - name: Retrieve NOUS signing secrets from Bitwarden
+        uses: bitwarden/sm-action@f1de238fc00c738c56140796018be9084c2b5d21 # v2
+        with:
+          access_token: ${{ secrets.BWS_ACCESS_TOKEN }}
+          secrets: |
+            7cf9150f-a199-46b0-a602-b51c00d50740 > NOUS_SIGNING_KEYSTORE_BASE64
+            264d5538-e35a-4f86-83db-b51c00d530e9 > NOUS_SIGNING_STORE_PASSWORD
+            6166bf5c-3e93-4597-8e9e-b51c00d553db > NOUS_SIGNING_KEY_ALIAS
+            f6a91f67-e8d2-42a2-a4db-b51c00d581cc > NOUS_SIGNING_KEY_PASSWORD
+            6fe0977c-29d7-4b51-a3db-b51c00d5b7fa > NOUS_SIGNING_SHA256
+            98af6278-4b21-4368-8cf3-b51c00d5caf4 > NOUS_SIGNING_SHA1
+      - name: Prepare and verify unified signing key
         shell: bash
         run: |
           set -euo pipefail
-          dir="$RUNNER_TEMP/orbit-signing"
-          export ORBIT_SIGNING_PATH="$dir/key"
-          export ORBIT_SIGNING_PASSWORD="$(cat "$dir/password")"
-          echo "::add-mask::${ORBIT_SIGNING_PASSWORD//%/%25}"
-          export ORBIT_SIGNING_ALIAS="$(cat "$dir/alias")"
-          export ORBIT_SIGNING_TYPE="$(cat "$dir/type")"
+          python3 tools/nous_signing.py prepare "$RUNNER_TEMP/nous-signing"
+          echo "NOUS_SIGNING_KEYSTORE_PATH=$RUNNER_TEMP/nous-signing/key.p12" >> "$GITHUB_ENV"
+          echo "NOUS_SIGNING_KEYSTORE_BASE64=" >> "$GITHUB_ENV"
+      - name: Build debug APK, unit tests and lint
+        shell: bash
+        run: |
+          set -euo pipefail
           export ORBIT_BUILD_SHA="$(git rev-parse HEAD)"
           bash gradlew :app:assembleDebug :app:testDebugUnitTest :app:lintDebug :app:assembleDebugAndroidTest --no-daemon --no-build-cache --no-configuration-cache --refresh-dependencies --stacktrace --console=plain
       - name: Prepare single APK
@@ -97,8 +94,6 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          dir="$RUNNER_TEMP/orbit-signing"
-          trap 'rm -f -- "$dir/key" "$dir/password" "$dir/alias" "$dir/type"' EXIT
           apksigner="$(find "$ANDROID_HOME/build-tools" -name apksigner -type f | sort -V | tail -1)"
           test -x "$apksigner"
           apk="$RUNNER_TEMP/Orbit-debug-$GITHUB_RUN_NUMBER-$GITHUB_RUN_ATTEMPT.apk"
@@ -107,7 +102,19 @@ jobs:
         shell: bash
         run: |
           python3 tools/test_verify_ci_apk.py
-          python3 tools/verify-ci-apk.py "$RUNNER_TEMP/Orbit-debug-$GITHUB_RUN_NUMBER-$GITHUB_RUN_ATTEMPT.apk" --commit "$(git rev-parse HEAD)" --run-number "$GITHUB_RUN_NUMBER" --attempt "$GITHUB_RUN_ATTEMPT" --fingerprint "$RUNNER_TEMP/orbit-signing/fingerprint" --output "$RUNNER_TEMP/orbit-apk-verification.json"
+          python3 tools/verify-ci-apk.py "$RUNNER_TEMP/Orbit-debug-$GITHUB_RUN_NUMBER-$GITHUB_RUN_ATTEMPT.apk" --commit "$(git rev-parse HEAD)" --run-number "$GITHUB_RUN_NUMBER" --attempt "$GITHUB_RUN_ATTEMPT" --fingerprint "$RUNNER_TEMP/nous-signing/fingerprint" --output "$RUNNER_TEMP/orbit-apk-verification.json"
+      - name: Verify final APK certificate
+        shell: bash
+        run: |
+          set -euo pipefail
+          apksigner="$(find "$ANDROID_HOME/build-tools" -name apksigner -type f | sort -V | tail -1)"
+          python3 tools/nous_signing.py verify "$RUNNER_TEMP/Orbit-debug-$GITHUB_RUN_NUMBER-$GITHUB_RUN_ATTEMPT.apk" "$apksigner"
+      - name: Remove temporary signing material
+        if: always()
+        shell: bash
+        run: |
+          rm -rf -- "$RUNNER_TEMP/nous-signing"
+          for name in NOUS_SIGNING_KEYSTORE_BASE64 NOUS_SIGNING_STORE_PASSWORD NOUS_SIGNING_KEY_PASSWORD NOUS_SIGNING_KEYSTORE_PATH NOUS_PACKAGES_TOKEN; do echo "$name=" >> "$GITHUB_ENV"; done
       - name: Upload APK directly
         uses: actions/upload-artifact@v7
         with:
@@ -132,7 +139,3 @@ jobs:
         shell: bash
         run: |
           bash tools/publish-ci-apk.sh Orbit "$RUNNER_TEMP/Orbit-debug-$GITHUB_RUN_NUMBER-$GITHUB_RUN_ATTEMPT.apk"
-      - name: Remove temporary signing files
-        if: always()
-        shell: bash
-        run: rm -rf -- "$RUNNER_TEMP/orbit-signing"

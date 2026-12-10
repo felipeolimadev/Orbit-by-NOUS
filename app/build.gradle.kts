@@ -10,16 +10,20 @@ val isCi = providers.environmentVariable("GITHUB_ACTIONS").orNull == "true"
 val runNumber = providers.environmentVariable("GITHUB_RUN_NUMBER").orNull?.toLongOrNull()
 val runAttempt = providers.environmentVariable("GITHUB_RUN_ATTEMPT").orNull?.toLongOrNull()
 val buildSha = providers.environmentVariable("ORBIT_BUILD_SHA").orNull ?: "local"
-val signingPath = providers.environmentVariable("ORBIT_SIGNING_PATH").orNull
-val signingPassword = providers.environmentVariable("ORBIT_SIGNING_PASSWORD").orNull
-val signingAlias = providers.environmentVariable("ORBIT_SIGNING_ALIAS").orNull
-val signingType = providers.environmentVariable("ORBIT_SIGNING_TYPE").orNull
+val signingPath = providers.environmentVariable("NOUS_SIGNING_KEYSTORE_PATH").orNull
+val signingPassword = providers.environmentVariable("NOUS_SIGNING_STORE_PASSWORD").orNull
+val signingAlias = providers.environmentVariable("NOUS_SIGNING_KEY_ALIAS").orNull
+val signingKeyPassword = providers.environmentVariable("NOUS_SIGNING_KEY_PASSWORD").orNull
+val signingType = "PKCS12"
+val signingEnabled = listOf(signingPath, signingPassword, signingAlias, signingKeyPassword).all { !it.isNullOrBlank() }
+val signingRequired = isCi || gradle.startParameter.taskNames.any { it.substringAfterLast(':').let { name -> name.startsWith("assemble") || name.startsWith("bundle") || name.startsWith("install") || name.startsWith("package") || name == "build" } }
+require(!signingRequired || signingEnabled) { "NOUS unified signing credentials required for APK builds" }
+require(!signingEnabled || file(requireNotNull(signingPath)).isFile) { "NOUS signing keystore missing" }
 val ciVersionCode = if (isCi) {
     require(runNumber != null && runNumber in 1L..2_099_999L && runAttempt != null && runAttempt in 1L..999L)
     require(buildSha.matches(Regex("[0-9a-f]{40}")))
-    require(!signingPath.isNullOrBlank() && !signingPassword.isNullOrBlank() && !signingAlias.isNullOrBlank() && signingType in setOf("PKCS12", "JKS")) { "Persistent Orbit CI signing is required" }
     (requireNotNull(runNumber) * 1000 + requireNotNull(runAttempt)).toInt()
-} else 1
+} else providers.gradleProperty("nousLocalVersionCode").orNull?.toInt() ?: 1
 val buildLabel = if (isCi) "$runNumber.$runAttempt" else "local"
 val ciVersionName = if (isCi) "1.0.0-ci.$buildLabel" else "1.0.0-local"
 fun quoted(value: String): String {
@@ -48,11 +52,11 @@ android {
         }
     }
 
-    if (isCi) {
+    if (signingEnabled) {
         signingConfigs.create("orbitCi") {
             storeFile = file(requireNotNull(signingPath))
             storePassword = signingPassword
-            keyPassword = signingPassword
+            keyPassword = signingKeyPassword
             keyAlias = signingAlias
             storeType = signingType
         }
@@ -62,10 +66,10 @@ android {
         release {
             isMinifyEnabled = false
             proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
-            signingConfig = null
+            if (signingEnabled) signingConfig = signingConfigs.getByName("orbitCi")
         }
         debug {
-            if (isCi) signingConfig = signingConfigs.getByName("orbitCi")
+            if (signingEnabled) signingConfig = signingConfigs.getByName("orbitCi")
             isDebuggable = true
             isMinifyEnabled = false
         }
