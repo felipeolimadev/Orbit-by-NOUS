@@ -106,9 +106,11 @@ internal object TabLauncher {
 
     // Browser supplies current URL as fill-in data. Explicit private component and fixed action;
     // no URL or credentials in the token. Unique identifier avoids collisions between tabs.
-    private fun pending(activity: Activity, action: String): PendingIntent {
+    internal fun pending(activity: Activity, action: String): PendingIntent {
         val intent = Intent(activity, OrbitActionActivity::class.java)
             .setAction(action).setIdentifier(UUID.randomUUID().toString())
+            // PendingIntent is delivered outside our Activity context. Never reuse the main Orbit task.
+            .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_EXCLUDE_FROM_RECENTS)
         return PendingIntent.getActivity(activity, 0, intent, PendingIntent.FLAG_MUTABLE)
     }
 }

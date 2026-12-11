@@ -53,15 +53,15 @@
             </intent-filter>
         </activity>
 
-        <activity android:name=".LinkToolsActivity" android:exported="true" android:excludeFromRecents="true" android:theme="@style/Theme.NOUSOrbit.LinkSheet" android:windowSoftInputMode="adjustResize">
+        <activity android:name=".LinkToolsActivity" android:exported="true" android:taskAffinity="" android:allowTaskReparenting="false" android:excludeFromRecents="true" android:theme="@style/Theme.NOUSOrbit.LinkSheet" android:windowSoftInputMode="adjustResize">
             <intent-filter>
                 <action android:name="android.intent.action.SEND" />
                 <category android:name="android.intent.category.DEFAULT" />
                 <data android:mimeType="text/plain" />
             </intent-filter>
         </activity>
-        <activity android:name=".LinkChooserActivity" android:exported="false" />
-        <activity android:name=".OrbitActionActivity" android:exported="false" android:noHistory="true" android:excludeFromRecents="true" android:theme="@style/Theme.NOUSOrbit.LinkSheet" />
+        <activity android:name=".LinkChooserActivity" android:exported="false" android:taskAffinity="" android:allowTaskReparenting="false" android:excludeFromRecents="true" />
+        <activity android:name=".OrbitActionActivity" android:exported="false" android:taskAffinity="" android:allowTaskReparenting="false" android:noHistory="true" android:excludeFromRecents="true" android:theme="@style/Theme.NOUSOrbit.LinkSheet" />
 
         <!-- RedirectActivity: invisible trampoline for browser proxy -->
         <activity
