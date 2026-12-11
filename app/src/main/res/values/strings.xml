@@ -199,4 +199,5 @@
     <string name="link_sheet_reveal">Reveal selected URL</string>
     <string name="link_sheet_hide">Hide URL</string>
     <string name="link_sheet_edit">Edit link</string>
+    <string name="preset_native_not_installed">None of the apps associated with this site is installed and available in this Android profile.</string>
 </resources>

@@ -19,6 +19,16 @@ class SitePresetsTest {
         assertTrue(runCatching { SitePresets.append(emptyList(), youtube, TabPresentation.NATIVE, "wrong.app", listOf("a", "b")) }.isFailure)
         assertTrue(runCatching { SitePresets.append(emptyList(), youtube, TabPresentation.FULL, null, listOf("a", "a")) }.isFailure)
     }
+    @Test fun knownNativePackagesAreHostBound() {
+        assertTrue("com.instagram.android" in SitePresets.packagesForHost("instagram.com"))
+        assertTrue("com.instagram.android" in SitePresets.packagesForHost("WWW.INSTAGRAM.COM"))
+        assertTrue("com.twitter.android" in SitePresets.packagesForHost("x.com"))
+        assertTrue("com.twitter.android" in SitePresets.packagesForHost("mobile.twitter.com"))
+        assertTrue("com.zhiliaoapp.musically" in SitePresets.packagesForHost("vm.tiktok.com"))
+        assertTrue(SitePresets.packagesForHost("instagram.com.evil.test").isEmpty())
+        assertTrue(SitePresets.packagesForHost("notinstagram.com").isEmpty())
+        assertTrue(SitePresets.packagesForHost("example.com").isEmpty())
+    }
     @Test fun oldBrowserModeMigrates() {
         assertEquals(TabPresentation.FULL, TabPresentation.fromStored("BROWSER"))
         assertFalse(TabPresentation.entries.any { it.name == "BROWSER" })

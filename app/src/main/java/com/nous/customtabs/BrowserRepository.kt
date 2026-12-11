@@ -44,36 +44,53 @@ class BrowserRepository(context: Context) {
         }.sortedWith(compareBy<BrowserInfo> { it.appName.lowercase(Locale.ROOT) }.thenBy { it.packageName })
     }
 
-    // Android package visibility/verified links may limit results; never enumerate all apps.
+    private fun nativeInfo(pkg: String, browsers: Set<String>): BrowserInfo? {
+        if (excluded(pkg) || pkg in browsers || handlesWeb(pkg, probe)) return null
+        return runCatching {
+            val info = pm.getApplicationInfo(pkg, 0)
+            if (!info.enabled) null else BrowserInfo(pkg, pm.getApplicationLabel(info).toString(), pm.getApplicationIcon(info), false)
+        }.getOrNull()
+    }
+
+    private fun nativeHandlers(uri: Uri, browsers: Set<String>): List<BrowserInfo> {
+        // Android 12+ domain approval can filter an unscoped query. Recheck known
+        // site packages with package-scoped intents, matching the actual URL.
+        val discovered = pm.queryIntentActivities(view(uri), PackageManager.MATCH_DEFAULT_ONLY)
+            .mapNotNull { it.activityInfo?.packageName }
+        val known = SitePresets.packagesForHost(uri.host.orEmpty())
+        return (discovered + known).distinct()
+            .filter { !excluded(it) && it !in browsers && handlesWeb(it, uri) }
+            .mapNotNull { nativeInfo(it, browsers) }
+    }
+
     suspend fun nativeAppsFor(uri: Uri): List<BrowserInfo> = withContext(Dispatchers.IO) {
         if (!WebUrlPolicy.isValid(uri.toString())) return@withContext emptyList()
-        val browsers = providers().toSet()
-        pm.queryIntentActivities(view(uri), PackageManager.MATCH_ALL).mapNotNull { r ->
-            val a = r.activityInfo ?: return@mapNotNull null
-            if (excluded(a.packageName) || a.packageName in browsers || !a.exported || !a.enabled ||
-                !a.applicationInfo.enabled || handlesWeb(a.packageName, probe)) return@mapNotNull null
-            runCatching { BrowserInfo(a.packageName, pm.getApplicationLabel(a.applicationInfo).toString(), pm.getApplicationIcon(a.applicationInfo), false) }.getOrNull()
-        }.distinctBy { it.packageName }.sortedBy { it.appName.lowercase(Locale.ROOT) }
+        nativeHandlers(uri, providers().toSet()).sortedBy { it.appName.lowercase(Locale.ROOT) }
     }
 
     suspend fun canOpenExternal(pkg: String, uri: Uri, mode: TabPresentation): Boolean = withContext(Dispatchers.IO) {
-        if (pkg.isBlank() || excluded(pkg) || !WebUrlPolicy.isValid(uri.toString()) || !handlesWeb(pkg, uri)) return@withContext false
-        when (mode) {
-            TabPresentation.NATIVE -> pkg !in providers() && !handlesWeb(pkg, probe)
-            else -> false
-        }
+        if (mode != TabPresentation.NATIVE || pkg.isBlank() || excluded(pkg) ||
+            !WebUrlPolicy.isValid(uri.toString()) || !handlesWeb(pkg, uri)) return@withContext false
+        nativeInfo(pkg, providers().toSet()) != null
     }
 
     internal suspend fun appsForPreset(preset: SitePreset): List<BrowserInfo> = withContext(Dispatchers.IO) {
-        // Only known package names are queried, then an actual URI is revalidated at dispatch.
-        preset.packages.filterNot(::excluded).mapNotNull { pkg ->
-            if (pkg in providers() || handlesWeb(pkg, probe)) return@mapNotNull null
-            if (preset.hosts.none { handlesWeb(pkg, ("https://" + it).toUri()) }) return@mapNotNull null
-            runCatching {
-                val info = pm.getApplicationInfo(pkg, 0)
-                if (!info.enabled) null else BrowserInfo(pkg, pm.getApplicationLabel(info).toString(), pm.getApplicationIcon(info), false)
-            }.getOrNull()
-        }
+        // Installation is not proof of support for every link. A preset covers many
+        // paths and subdomains; do not require a handler for the domain root.
+        val browsers = providers().toSet()
+        preset.packages.distinct().mapNotNull { nativeInfo(it, browsers) }
+    }
+
+    internal suspend fun nativeAppsForRule(host: String, path: String): List<BrowserInfo> = withContext(Dispatchers.IO) {
+        val normalized = RoutingPolicy.normalizeHost(host) ?: return@withContext emptyList()
+        if (!RoutingPolicy.validPath(path)) return@withContext emptyList()
+        val uri = ("https://" + normalized + path).toUri()
+        if (!WebUrlPolicy.isValid(uri.toString())) return@withContext emptyList()
+        val browsers = providers().toSet()
+        // A rule is a preference, not a guarantee that a particular URL resolves.
+        // Include installed catalog matches even when the root/prefix itself has no handler.
+        (nativeHandlers(uri, browsers) + SitePresets.packagesForHost(normalized).mapNotNull { nativeInfo(it, browsers) })
+            .distinctBy { it.packageName }.sortedBy { it.appName.lowercase(Locale.ROOT) }
     }
 
     suspend fun isBrowserAvailable(packageName: String): Boolean = withContext(Dispatchers.IO) {

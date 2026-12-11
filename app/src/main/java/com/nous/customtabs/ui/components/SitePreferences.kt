@@ -127,7 +127,7 @@ internal fun SiteEditor(rule: DomainRule?, initialHost: String, state: OrbitUiSt
     LaunchedEffect(host, path, mode) {
         nativeApps = emptyList()
         if (host != null && mode == TabPresentation.NATIVE && RoutingPolicy.validPath(path)) {
-            try { nativeApps = repository.nativeAppsFor(("https://" + host + path).toUri()) }
+            try { nativeApps = repository.nativeAppsForRule(host, path) }
             catch (e: kotlinx.coroutines.CancellationException) { throw e }
             catch (_: Exception) { nativeApps = emptyList() }
         }
@@ -156,7 +156,7 @@ internal fun SiteEditor(rule: DomainRule?, initialHost: String, state: OrbitUiSt
         Text(stringResource(if (mode == TabPresentation.NATIVE) R.string.target_app else R.string.which_browser), style = MaterialTheme.typography.titleMedium)
         NousSelectField(stringResource(R.string.target_app), browserOptions, provider.orEmpty(),
             { provider = it.ifEmpty { null } }, Modifier.fillMaxWidth(), enabled && browserOptions.isNotEmpty())
-        if (mode == TabPresentation.NATIVE && nativeApps.isEmpty()) Text(stringResource(R.string.native_unavailable))
+        if (mode == TabPresentation.NATIVE) Text(stringResource(if (nativeApps.isEmpty()) R.string.native_unavailable else R.string.preset_native_fallback))
         if (mode == TabPresentation.ADAPTIVE) Text(stringResource(R.string.adaptive_help))
         NousButton(onClick = { advanced = !advanced }, enabled = enabled, style = NousButtonStyle.Text) {
             Text(stringResource(if (advanced) R.string.hide_advanced else R.string.advanced_options))

@@ -7,21 +7,9 @@ import androidx.core.net.toUri
 import android.os.Bundle
 import android.os.PersistableBundle
 import android.content.ClipDescription
-import androidx.compose.runtime.*
 import android.widget.Toast
 import androidx.activity.ComponentActivity
-import androidx.activity.compose.setContent
-import androidx.activity.viewModels
-import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import com.nous.customtabs.ui.components.SiteEditor
-import androidx.compose.foundation.layout.*
-import androidx.compose.material3.Text
-import androidx.compose.ui.Modifier
-import androidx.compose.ui.res.stringResource
 import androidx.lifecycle.lifecycleScope
-import com.felipeserver.nous.designsystem.components.*
-import com.felipeserver.nous.designsystem.foundation.NousSpacing
-import com.felipeserver.nous.designsystem.foundation.NousTheme
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.launch
 
@@ -37,7 +25,6 @@ class OrbitActionActivity : ComponentActivity() {
         const val DOCK_NO_FOLIO = "com.nous.customtabs.DOCK_NO_FOLIO"
         const val RULE = "com.nous.customtabs.RULE"
     }
-    private val viewModel: MainViewModel by viewModels { MainViewModel.Factory(container) }
     private val container get() = (application as NousApplication).container
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -98,30 +85,10 @@ class OrbitActionActivity : ComponentActivity() {
                     }
                     FOLIO -> { if (!FolioBridge.open(this@OrbitActionActivity, clean)) { fail(); return@launch }; finish() }
                     RULE -> {
-                        val host = RoutingPolicy.normalizeHost(uri.host.orEmpty()) ?: run { fail(); return@launch }
-                        val existing = prefs.rules.firstOrNull { it.host == host && it.pathPrefix.isEmpty() }
-                        viewModel.loadBrowsers()
-                        setContent {
-                            NousTheme {
-                                val state by viewModel.uiState.collectAsStateWithLifecycle()
-                                Column(Modifier.fillMaxSize().windowInsetsPadding(WindowInsets.safeDrawing)) {
-                                    if (state.preferencesError) {
-                                        Text(stringResource(R.string.settings_error))
-                                        NousButton(onClick = viewModel::retry) { Text(stringResource(R.string.retry)) }
-                                    }
-                                    SiteEditor(existing, host, state,
-                                        onSave = { draft, accept, first, complete ->
-                                            viewModel.saveRule(draft, accept, first) { success ->
-                                                complete(success)
-                                                if (success) {
-                                                    Toast.makeText(this@OrbitActionActivity, R.string.rule_saved, Toast.LENGTH_SHORT).show()
-                                                    finish()
-                                                }
-                                            }
-                                        }, onCancel = { finish() })
-                                }
-                            }
-                        }
+                        // Reuse the same contextual sheet rather than rendering an empty Activity.
+                        startActivity(Intent(this@OrbitActionActivity, LinkToolsActivity::class.java)
+                            .setAction(LinkToolsActivity.EDIT_RULE).setType("text/plain").putExtra(Intent.EXTRA_TEXT, uri.toString()))
+                        finish()
                     }
                 }
             } catch (e: CancellationException) { throw e }

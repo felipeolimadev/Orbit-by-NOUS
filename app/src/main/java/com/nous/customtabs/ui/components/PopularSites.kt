@@ -74,7 +74,7 @@ private fun PresetEditor(preset: SitePreset, viewModel: MainViewModel, close: ()
         Text(stringResource(R.string.preset_alias_help))
         PresentationOptions(mode, { next -> mode = next; provider = if (next == TabPresentation.NATIVE) apps.singleOrNull()?.packageName else null }, enabled = !saving, inherit = true, native = apps.isNotEmpty())
         if (loading) NousProgress(Modifier.fillMaxWidth())
-        else if (apps.isEmpty()) Text(stringResource(R.string.native_unavailable))
+        else if (apps.isEmpty()) Text(stringResource(R.string.preset_native_not_installed), style = MaterialTheme.typography.bodySmall)
         if (mode == TabPresentation.NATIVE) {
             NousSelectField(stringResource(R.string.target_app), apps.map { it.packageName to it.appName }, provider, { provider = it }, Modifier.fillMaxWidth(), !saving)
             Text(stringResource(R.string.preset_native_fallback))

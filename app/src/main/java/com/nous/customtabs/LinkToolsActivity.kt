@@ -28,6 +28,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.stringResource
@@ -56,12 +57,13 @@ import kotlinx.coroutines.withContext
 
 /** Explicit user-invoked contextual sheet. Never launches just because it receives a shared link. */
 class LinkToolsActivity : ComponentActivity() {
+    companion object { internal const val EDIT_RULE = "com.nous.customtabs.EDIT_RULE" }
     private val container get() = (application as NousApplication).container
     private val viewModel: MainViewModel by viewModels { MainViewModel.Factory(container) }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        val initial = if (intent.action == Intent.ACTION_SEND && intent.type == "text/plain")
+        val initial = if ((intent.action == Intent.ACTION_SEND || intent.action == EDIT_RULE) && intent.type == "text/plain")
             runCatching { intent.getStringExtra(Intent.EXTRA_TEXT) }.getOrNull().orEmpty().trim().takeIf { it.length <= 8192 }.orEmpty()
         else ""
         viewModel.loadBrowsers()
@@ -75,7 +77,7 @@ class LinkToolsActivity : ComponentActivity() {
             NousTheme(darkTheme = dark) {
                 var input by remember { mutableStateOf(initial) }
                 var editLink by remember { mutableStateOf(LinkAnalysis.inspect(initial) == null) }
-                var editingRule by remember { mutableStateOf(false) }
+                var editingRule by remember { mutableStateOf(intent.action == EDIT_RULE && LinkAnalysis.inspect(initial) != null) }
                 var details by remember { mutableStateOf(false) }
                 var reveal by remember { mutableStateOf(false) }
                 var cleanOverride by remember(input) { mutableStateOf<Boolean?>(null) }
@@ -157,7 +159,7 @@ class LinkToolsActivity : ComponentActivity() {
                             Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                                 Column(Modifier.weight(1f)) {
                                     Text(stringResource(R.string.link_sheet_eyebrow), style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.primary)
-                                    Text(host ?: stringResource(R.string.tools_title), style = MaterialTheme.typography.headlineMedium, maxLines = 2, overflow = TextOverflow.Ellipsis)
+                                    Text(host ?: stringResource(R.string.tools_title), modifier = Modifier.testTag("orbit_link_sheet_header"), style = MaterialTheme.typography.headlineMedium, maxLines = 2, overflow = TextOverflow.Ellipsis)
                                 }
                                 NousIconButton(NousIcons.Close, stringResource(R.string.cancel_action), { finish() })
                             }
@@ -202,7 +204,7 @@ class LinkToolsActivity : ComponentActivity() {
                                     }
                                     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(NousSpacing.sm)) {
                                         if (FolioBridge.available(this@LinkToolsActivity)) SheetAction(NousIcons.Bookmark, stringResource(R.string.dock_folio), {
-                                            if (!FolioBridge.open(this@LinkToolsActivity, selected)) notify(R.string.folio_unavailable)
+                                            if (!FolioBridge.open(this@LinkToolsActivity, selected.toUri())) notify(R.string.folio_unavailable)
                                         }, Modifier.weight(1f), !opening)
                                         SheetAction(Icons.Outlined.QrCode, stringResource(R.string.link_sheet_qr), {
                                             if (generating) return@SheetAction

@@ -17,6 +17,13 @@ internal object SitePresets {
         SitePreset("WhatsApp", listOf("wa.me"), listOf("com.whatsapp", "com.whatsapp.w4b"))
     )
 
+    // Host-bound catalog; do not match deceptive suffixes or unrelated packages.
+    fun packagesForHost(host: String): List<String> {
+        val normalized = RoutingPolicy.normalizeHost(host) ?: return emptyList()
+        return all.filter { preset -> preset.hosts.any { normalized == it || normalized.endsWith("." + it) } }
+            .flatMap { it.packages }.distinct()
+    }
+
     // A preset never changes or shadows an existing rule silently. All aliases
     // are added together or none are written. Existing matching rules remain editable.
     fun append(existing: List<DomainRule>, preset: SitePreset, mode: TabPresentation, provider: String?,

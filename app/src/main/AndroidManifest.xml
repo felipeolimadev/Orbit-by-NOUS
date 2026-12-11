@@ -61,7 +61,7 @@
             </intent-filter>
         </activity>
         <activity android:name=".LinkChooserActivity" android:exported="false" />
-        <activity android:name=".OrbitActionActivity" android:exported="false" android:noHistory="true" />
+        <activity android:name=".OrbitActionActivity" android:exported="false" android:noHistory="true" android:excludeFromRecents="true" android:theme="@style/Theme.NOUSOrbit.LinkSheet" />
 
         <!-- RedirectActivity: invisible trampoline for browser proxy -->
         <activity
