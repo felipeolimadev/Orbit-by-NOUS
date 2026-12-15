@@ -1,3 +1,21 @@
+# Orbit — Spatial Contextual: product identity over Artefact Foundation
+
+The Artefact-default appearance shipped in 57.1 was rejected by the owner. The source of interaction and optics remains the official immutable NOUS Maven library, not Organic Spatial. The Orbit-specific art direction is Spatial Contextual: a contextual OS extension. Folio is a reference for composition-local integration only. No imported Folio UI or domain.
+
+## Recovered identity
+
+Reference: Orbit 662d11be, DS 7e2c3b9 / 0.1.0-dev.48.1 (NousGeneratedTokens, NousColors, NousTheme). Historical theme used system sans serif body and system serif headlines; the separate opt-in editorial font pack was not used. Historical radii: compact 10, control 12, menu 16, card 18, panel 28 dp. Spacing 4/8/12/16/24/32/48 dp. Light canvas #F4F1E9, surface #FBF9F4, ink #252922, accent #58664C; dark canvas #20231E, surface #292D26, ink #F0EBDD, accent #B8C99F. The shared palette was already used by Orbit before migration; it is not copied from Folio. Identity values are data, no old engine/source dependency.
+
+## Implementation
+
+OrbitColorTokens defines semantic roles, OrbitTypography defines type roles, OrbitTheme owns shapes, materials and overrides LocalClearColors, LocalPdfColors, LocalOverlayMaterial and MaterialTheme. OrbitComponents composes real shared GlassPill, GlassTabs, GlassSheet, GlassDialog, GlassTextField, GlassToggle and press behavior. Ordinary panels are opaque themed surfaces, not a stack of optical cards. Text actions are unboxed; selected navigation uses the original olive-soft role. The native Dock uses the same tokens in RemoteViews. Link Sheet retains transparent Activity and opaque legible surface over a browser (no cross-window pixel capture).
+
+## Acceptance and remaining shared gaps
+
+Full Android compilation, lint, JVM contrast tests, device tests and actual light/dark previews are mandatory; visual approval remains pending. In .13, shared GlassTextField has internal body type and 16dp corner, GlassDialog/GlassRow internal typography, GlassTabs capsule geometry and shared glass motion/material internals. Orbit explicitly supplies all available theme/material parameters; additional generic overrides (with catalog, tests, versioned Maven publication and validation) remain a follow-up if required. Do not fork optics or copy the library. No arbitrary new palette, no screenshots presented as final before actual capture.
+
+## Historical documentation
+
 # Orbit — Spatial contextual (Artefact Foundation)
 
 Official shared source: NOUS Design System main, Artefact Foundation. This supersedes the historical Material/Haze specification. Use the remote published components, ClearType and ClearColors. The three existing destinations and all routing/settings behavior remain intact. GlassStage supplies app-owned backdrop, GlassTabs floats above scroll content, panels keep content legible. Product-specific field, action, and selection composition delegates to shared controls; gaps use themed Compose primitives without duplicating optical rendering.

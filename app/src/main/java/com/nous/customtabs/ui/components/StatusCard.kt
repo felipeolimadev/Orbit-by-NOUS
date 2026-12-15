@@ -1,7 +1,6 @@
 package com.nous.customtabs.ui.components
 
 import com.nous.customtabs.ui.artefact.*
-import com.nous.designsystem.ui.theme.ClearType
 import com.nous.designsystem.ui.LucideIcons
 
 import android.app.role.RoleManager
@@ -28,7 +27,7 @@ fun StatusCard(viewModel: MainViewModel, modifier: Modifier = Modifier) {
     val launcher = rememberLauncherForActivityResult(ActivityResultContracts.StartActivityForResult()) { viewModel.recheckDefaultBrowser() }
     OrbitPanel(modifier.fillMaxWidth()) {
         Column(Modifier, verticalArrangement = Arrangement.spacedBy(OrbitSpacing.md)) {
-            Text(stringResource(R.string.default_browser_status), style = ClearType.Title)
+            Text(stringResource(R.string.default_browser_status), style = OrbitType.Title)
             val label = when {
                 state.isCheckingDefaultBrowser -> R.string.status_checking
                 state.roleError -> R.string.role_check_failed

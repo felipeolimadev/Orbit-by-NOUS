@@ -1,7 +1,6 @@
 package com.nous.customtabs.ui.components
 
 import com.nous.customtabs.ui.artefact.*
-import com.nous.designsystem.ui.theme.ClearType
 import com.nous.designsystem.ui.LucideIcons
 
 import androidx.compose.foundation.Image
@@ -32,8 +31,8 @@ internal fun PopularSites(viewModel: MainViewModel) {
     var selected by remember { mutableStateOf<SitePreset?>(null) }
     var expanded by remember { mutableStateOf(false) }
     OrbitPanel {
-        Text(stringResource(R.string.popular_sites), style = ClearType.Title)
-        Text(stringResource(R.string.preset_help), style = ClearType.Caption)
+        Text(stringResource(R.string.popular_sites), style = OrbitType.Title)
+        Text(stringResource(R.string.preset_help), style = OrbitType.Caption)
         for (preset in if (expanded) SitePresets.all else SitePresets.all.take(6)) {
             val configured = SitePresets.hasExisting(state.preferences.rules, preset)
             val image = remember(preset) {
@@ -71,12 +70,12 @@ private fun PresetEditor(preset: SitePreset, viewModel: MainViewModel, close: ()
     }
     val existing = SitePresets.hasExisting(state.preferences.rules, preset)
     Column(Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).padding(OrbitSpacing.lg), verticalArrangement = Arrangement.spacedBy(OrbitSpacing.md)) {
-        Text(preset.name, style = ClearType.Headline)
+        Text(preset.name, style = OrbitType.Headline)
         Text(preset.hosts.joinToString(" · "))
         Text(stringResource(R.string.preset_alias_help))
         PresentationOptions(mode, { next -> mode = next; provider = if (next == TabPresentation.NATIVE) apps.singleOrNull()?.packageName else null }, enabled = !saving, inherit = true, native = apps.isNotEmpty())
         if (loading) OrbitProgress(Modifier.fillMaxWidth())
-        else if (apps.isEmpty()) Text(stringResource(R.string.preset_native_not_installed), style = ClearType.Caption)
+        else if (apps.isEmpty()) Text(stringResource(R.string.preset_native_not_installed), style = OrbitType.Caption)
         if (mode == TabPresentation.NATIVE) {
             OrbitDestinationPicker(stringResource(R.string.target_app), apps.map { it.packageName to it.appName }, provider, { provider = it }, Modifier.fillMaxWidth(), !saving)
             Text(stringResource(R.string.preset_native_fallback))

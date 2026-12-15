@@ -1,7 +1,6 @@
 package com.nous.customtabs.ui.components
 
 import com.nous.customtabs.ui.artefact.*
-import com.nous.designsystem.ui.theme.ClearType
 import com.nous.designsystem.ui.LucideIcons
 
 import android.content.Intent
@@ -35,8 +34,8 @@ fun TestButton(viewModel: MainViewModel, modifier: Modifier = Modifier) {
     var input by remember { mutableStateOf("https://example.com") }
     var opening by remember { mutableStateOf(false) }
     OrbitPanel(modifier.fillMaxWidth()) {
-        Text(stringResource(R.string.lab_title), style = ClearType.Title)
-        Text(stringResource(R.string.lab_help), style = ClearType.Caption)
+        Text(stringResource(R.string.lab_title), style = OrbitType.Title)
+        Text(stringResource(R.string.lab_help), style = OrbitType.Caption)
         OrbitField(input, { if (it.length <= 8192) input = it }, stringResource(R.string.tools_url),
             Modifier.fillMaxWidth(), isError = !WebUrlPolicy.isValid(input.trim()))
         for (mode in listOf(TabPresentation.FULL, TabPresentation.ADAPTIVE, TabPresentation.ASK)) {

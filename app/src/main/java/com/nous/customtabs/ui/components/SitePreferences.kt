@@ -1,7 +1,6 @@
 package com.nous.customtabs.ui.components
 
 import com.nous.customtabs.ui.artefact.*
-import com.nous.designsystem.ui.theme.ClearType
 import com.nous.designsystem.ui.LucideIcons
 
 import androidx.compose.foundation.layout.*
@@ -44,7 +43,7 @@ fun RulesScreen(viewModel: MainViewModel, onDefaults: () -> Unit) {
     var editing by rememberSaveable { mutableStateOf<String?>(null) }
     var deleting by rememberSaveable { mutableStateOf<String?>(null) }
     var priority by rememberSaveable { mutableStateOf(false) }
-    Text(stringResource(R.string.sites_description), style = ClearType.Body)
+    Text(stringResource(R.string.sites_description), style = OrbitType.Body)
     OrbitPanel {
         OrbitActionRow(stringResource(R.string.default_behavior),
             subtitle = browserLabel(state, state.preferences.selectedBrowserPackage) + " · " + modeLabel(state.preferences.presentation),
@@ -52,7 +51,7 @@ fun RulesScreen(viewModel: MainViewModel, onDefaults: () -> Unit) {
     }
     OrbitButton(onClick = { editing = "new" }, enabled = state.preferencesReady && rules.size < RoutingPolicy.MAX_RULES,
         modifier = Modifier.fillMaxWidth()) { Text(stringResource(R.string.add_rule)) }
-    Text(stringResource(R.string.site_count, rules.size), style = ClearType.BodyStrong)
+    Text(stringResource(R.string.site_count, rules.size), style = OrbitType.BodyStrong)
     if (rules.isEmpty()) Text(stringResource(R.string.rules_empty))
     rules.forEachIndexed { index, rule ->
         key(rule.id) {
@@ -139,15 +138,15 @@ internal fun SiteEditor(rule: DomainRule?, initialHost: String, state: OrbitUiSt
         listOfNotNull(provider?.takeIf { pkg -> candidates.none { it.packageName == pkg } }?.let { it to browserLabel(state, it) })
     Column(Modifier.fillMaxWidth().imePadding().verticalScroll(rememberScrollState()).padding(OrbitSpacing.lg),
         verticalArrangement = Arrangement.spacedBy(OrbitSpacing.md)) {
-        Text(stringResource(R.string.personalize_site), style = ClearType.Headline)
+        Text(stringResource(R.string.personalize_site), style = OrbitType.Headline)
         OrbitField(input, { input = it.take(8192); failed = false }, stringResource(R.string.site_input),
             Modifier.fillMaxWidth(), enabled = enabled, isError = input.isNotBlank() && host == null,
             supportingText = host?.let { stringResource(R.string.site_identified, it) } ?: stringResource(R.string.site_input_help))
-        Text(stringResource(R.string.presentation_title), style = ClearType.Title)
+        Text(stringResource(R.string.presentation_title), style = OrbitType.Title)
         OrbitDestinationPicker(stringResource(R.string.presentation_title),
             TabPresentation.entries.map { it.name to modeLabel(it) }, mode.name,
             { val next = TabPresentation.valueOf(it); if ((next == TabPresentation.NATIVE) != (mode == TabPresentation.NATIVE)) provider = null; mode = next }, Modifier.fillMaxWidth(), enabled)
-        Text(stringResource(if (mode == TabPresentation.NATIVE) R.string.target_app else R.string.which_browser), style = ClearType.Title)
+        Text(stringResource(if (mode == TabPresentation.NATIVE) R.string.target_app else R.string.which_browser), style = OrbitType.Title)
         OrbitDestinationPicker(stringResource(R.string.target_app), browserOptions, provider.orEmpty(),
             { provider = it.ifEmpty { null } }, Modifier.fillMaxWidth(), enabled && browserOptions.isNotEmpty())
         if (mode == TabPresentation.NATIVE) Text(stringResource(if (nativeApps.isEmpty()) R.string.native_unavailable else R.string.preset_native_fallback))
@@ -164,7 +163,7 @@ internal fun SiteEditor(rule: DomainRule?, initialHost: String, state: OrbitUiSt
         if (duplicate) Text(stringResource(R.string.duplicate_rule), color = MaterialTheme.colorScheme.error)
         if (conflicts.isNotEmpty()) {
             OrbitPanel {
-                Text(stringResource(R.string.conflict_title), style = ClearType.Title)
+                Text(stringResource(R.string.conflict_title), style = OrbitType.Title)
                 Text(stringResource(R.string.conflict_help, conflicts.joinToString(", ") { it.host + it.pathPrefix }))
                 OrbitDestinationPicker(stringResource(R.string.conflict_choose),
                     listOf("keep" to stringResource(R.string.conflict_keep), "first" to stringResource(R.string.conflict_first)),
@@ -173,9 +172,9 @@ internal fun SiteEditor(rule: DomainRule?, initialHost: String, state: OrbitUiSt
         }
         host?.let {
             OrbitPanel {
-                Text(stringResource(R.string.rule_summary), style = ClearType.BodyStrong)
+                Text(stringResource(R.string.rule_summary), style = OrbitType.BodyStrong)
                 Text(stringResource(R.string.summary_site, it + path, (candidates.firstOrNull { app -> app.packageName == provider }?.appName ?: browserLabel(state, provider)), modeLabel(mode)))
-                Text(stringResource(if (subdomains) R.string.scope_subdomains else R.string.scope_exact), style = ClearType.Caption)
+                Text(stringResource(if (subdomains) R.string.scope_subdomains else R.string.scope_exact), style = OrbitType.Caption)
             }
         }
         if (failed) Text(stringResource(R.string.settings_error), color = MaterialTheme.colorScheme.error)

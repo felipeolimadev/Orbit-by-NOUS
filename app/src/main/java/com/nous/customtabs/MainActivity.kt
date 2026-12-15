@@ -1,7 +1,6 @@
 package com.nous.customtabs
 
 import com.nous.customtabs.ui.artefact.*
-import com.nous.designsystem.ui.theme.ClearType
 import com.nous.designsystem.ui.LucideIcons
 
 import android.os.Bundle
@@ -15,8 +14,6 @@ import androidx.compose.material3.*
 import androidx.compose.foundation.background
 import com.nous.designsystem.ui.glass.GlassStage
 import com.nous.designsystem.ui.glass.GlassTab
-import com.nous.designsystem.ui.glass.GlassTabs
-import com.nous.designsystem.ui.theme.Candy
 import com.nous.designsystem.ui.theme.clear
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -50,13 +47,13 @@ class MainActivity : ComponentActivity() {
 @Composable
 fun MainScreen(viewModel: MainViewModel) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
-    UpdateSystemBarIcons()
+    UpdateSystemBarIcons(darkTheme = clear.dark)
     var destination by rememberSaveable { mutableStateOf("home") }
     val destinations = listOf("home", "rules", "settings")
     val tabs = listOf(
-        GlassTab(stringResource(R.string.nav_home), LucideIcons.Globe, Candy.Sky),
-        GlassTab(stringResource(R.string.nav_rules), LucideIcons.Link, Candy.Sky),
-        GlassTab(stringResource(R.string.nav_settings), LucideIcons.Settings, Candy.Sky)
+        GlassTab(stringResource(R.string.nav_home), LucideIcons.Globe, OrbitPalette.accent),
+        GlassTab(stringResource(R.string.nav_rules), LucideIcons.Link, OrbitPalette.accent),
+        GlassTab(stringResource(R.string.nav_settings), LucideIcons.Settings, OrbitPalette.accent)
     )
     val density = LocalDensity.current
     var navHeight by rememberSaveable { mutableStateOf(0) }
@@ -68,7 +65,7 @@ fun MainScreen(viewModel: MainViewModel) {
             Column(Modifier.weight(1f).fillMaxWidth().verticalScroll(rememberScrollState()),
                 verticalArrangement = Arrangement.spacedBy(OrbitSpacing.lg)) {
                 OrbitHeader(if (destination == "home") stringResource(R.string.app_name) else tabs[selected].label)
-                if (destination == "home") Text(stringResource(R.string.build_badge, com.nous.customtabs.BuildConfig.VERSION_NAME), style = ClearType.Label)
+                if (destination == "home") Text(stringResource(R.string.build_badge, com.nous.customtabs.BuildConfig.VERSION_NAME), style = OrbitType.Label)
                 if (state.hasError) {
                     Text(stringResource(R.string.settings_error), color = MaterialTheme.colorScheme.error)
                     OrbitButton(onClick = viewModel::retry, style = OrbitButtonStyle.Text) { Text(stringResource(R.string.retry)) }
@@ -84,7 +81,7 @@ fun MainScreen(viewModel: MainViewModel) {
     }, chrome = {
         Box(Modifier.align(Alignment.BottomCenter).windowInsetsPadding(WindowInsets.safeDrawing)
             .padding(horizontal = OrbitSpacing.lg, vertical = OrbitSpacing.xs)) {
-            GlassTabs(tabs, selected, { destination = destinations[it] },
+            OrbitTabs(tabs, selected, { destination = destinations[it] },
                 Modifier.fillMaxWidth().onSizeChanged { navHeight = it.height })
         }
     })

@@ -1,7 +1,6 @@
 package com.nous.customtabs
 
 import com.nous.customtabs.ui.artefact.*
-import com.nous.designsystem.ui.theme.ClearType
 import com.nous.designsystem.ui.LucideIcons
 
 import android.os.Bundle

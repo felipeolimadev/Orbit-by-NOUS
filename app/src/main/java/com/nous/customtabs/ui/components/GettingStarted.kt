@@ -1,7 +1,6 @@
 package com.nous.customtabs.ui.components
 
 import com.nous.customtabs.ui.artefact.*
-import com.nous.designsystem.ui.theme.ClearType
 import com.nous.designsystem.ui.LucideIcons
 
 import androidx.compose.foundation.layout.*
@@ -22,7 +21,7 @@ fun GettingStarted(viewModel: MainViewModel) {
     if (!state.isDefaultBrowser || !state.hasBrowserSelection) LaunchedEffect(Unit) { started = true }
     if (!started && state.isDefaultBrowser && state.hasBrowserSelection) return
     OrbitPanel {
-        Text(stringResource(R.string.onboarding_title), style = ClearType.Headline)
+        Text(stringResource(R.string.onboarding_title), style = OrbitType.Headline)
         Text(stringResource(R.string.onboarding_intro))
         Text(stringResource(R.string.onboarding_role, stringResource(if (state.isDefaultBrowser) R.string.step_done else R.string.step_pending)))
         Text(stringResource(R.string.onboarding_browser, stringResource(if (state.hasBrowserSelection) R.string.step_done else R.string.step_pending)))

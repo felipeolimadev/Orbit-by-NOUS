@@ -1,7 +1,6 @@
 package com.nous.customtabs
 
 import com.nous.customtabs.ui.artefact.*
-import com.nous.designsystem.ui.theme.ClearType
 import com.nous.designsystem.ui.LucideIcons
 
 import android.content.ClipData
@@ -155,13 +154,13 @@ class LinkToolsActivity : ComponentActivity() {
                             verticalArrangement = Arrangement.spacedBy(OrbitSpacing.sm)) {
                             Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                                 Column(Modifier.weight(1f)) {
-                                    Text(stringResource(R.string.link_sheet_eyebrow), style = ClearType.Label, color = MaterialTheme.colorScheme.primary)
-                                    Text(host ?: stringResource(R.string.tools_title), modifier = Modifier.testTag("orbit_link_sheet_header"), style = ClearType.Headline, maxLines = 2, overflow = TextOverflow.Ellipsis)
+                                    Text(stringResource(R.string.link_sheet_eyebrow), style = OrbitType.Label, color = MaterialTheme.colorScheme.primary)
+                                    Text(host ?: stringResource(R.string.tools_title), modifier = Modifier.testTag("orbit_link_sheet_header"), style = OrbitType.Headline, maxLines = 2, overflow = TextOverflow.Ellipsis)
                                 }
                                 OrbitIconButton(LucideIcons.CircleX, stringResource(R.string.cancel_action), { finish() })
                             }
                             if (analysis != null) {
-                                Text(stringResource(if (analysis.likelyDownload) R.string.link_sheet_download else R.string.link_sheet_web), style = ClearType.Caption, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                                Text(stringResource(if (analysis.likelyDownload) R.string.link_sheet_download else R.string.link_sheet_web), style = OrbitType.Caption, color = MaterialTheme.colorScheme.onSurfaceVariant)
                                 if (analysis.original != analysis.cleaned) {
                                     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(OrbitSpacing.sm)) {
                                         OrbitButton(onClick = { cleanOverride = false; qr = null }, modifier = Modifier.weight(1f), enabled = !opening, style = if (!clean) OrbitButtonStyle.Primary else OrbitButtonStyle.Secondary) { Text(stringResource(R.string.link_sheet_original)) }
@@ -175,12 +174,12 @@ class LinkToolsActivity : ComponentActivity() {
                                     else -> stringResource(R.string.open_link)
                                 }
                                 OrbitPanel(Modifier.fillMaxWidth()) {
-                                    Text(stringResource(R.string.link_sheet_destination), style = ClearType.Label, color = MaterialTheme.colorScheme.primary)
+                                    Text(stringResource(R.string.link_sheet_destination), style = OrbitType.Label, color = MaterialTheme.colorScheme.primary)
                                     when (resolved) {
                                         is LinkDecision.Open -> {
                                             val appName = state.browsers.firstOrNull { it.packageName == resolved.target }?.appName ?: resolved.target
-                                            Text(appName, style = ClearType.Title)
-                                            Text(if (resolved.browser) stringResource(R.string.open_in_browser) else modeLabel(resolved.mode), style = ClearType.Caption)
+                                            Text(appName, style = OrbitType.Title)
+                                            Text(if (resolved.browser) stringResource(R.string.open_in_browser) else modeLabel(resolved.mode), style = OrbitType.Caption)
                                         }
                                         is LinkDecision.Ask -> Text(stringResource(R.string.link_sheet_choose))
                                         LinkDecision.NoProvider -> Text(stringResource(R.string.empty_browsers))

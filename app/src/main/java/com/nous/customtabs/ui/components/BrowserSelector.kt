@@ -1,7 +1,6 @@
 package com.nous.customtabs.ui.components
 
 import com.nous.customtabs.ui.artefact.*
-import com.nous.designsystem.ui.theme.ClearType
 import com.nous.designsystem.ui.LucideIcons
 
 import androidx.compose.foundation.Image
@@ -29,10 +28,10 @@ fun BrowserSelector(viewModel: MainViewModel, modifier: Modifier = Modifier) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
     OrbitPanel(modifier.fillMaxWidth()) {
         Column(Modifier.selectableGroup(), verticalArrangement = Arrangement.spacedBy(OrbitSpacing.sm)) {
-            Text(stringResource(R.string.section_browser), style = ClearType.Title)
+            Text(stringResource(R.string.section_browser), style = OrbitType.Title)
             when {
                 state.isLoadingBrowsers -> OrbitProgress(Modifier.align(Alignment.CenterHorizontally))
-                state.browsers.isEmpty() -> Text(stringResource(R.string.empty_browsers), style = ClearType.Body)
+                state.browsers.isEmpty() -> Text(stringResource(R.string.empty_browsers), style = OrbitType.Body)
                 else -> state.browsers.forEach { browser -> key(browser.packageName) {
                     val selected = state.preferences.selectedBrowserPackage == browser.packageName
                     val image = remember(browser.icon) { browser.icon?.let { runCatching { it.toBitmap(96, 96).asImageBitmap() }.getOrNull() } }
@@ -41,8 +40,8 @@ fun BrowserSelector(viewModel: MainViewModel, modifier: Modifier = Modifier) {
                         verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(OrbitSpacing.md)) {
                         if (image != null) Image(image, null, Modifier.size(OrbitSpacing.xxl)) else Spacer(Modifier.size(40.dp))
                         Column(Modifier.weight(1f)) {
-                            Text(browser.appName, style = ClearType.Tile)
-                            Text(stringResource(R.string.badge_custom_tabs), style = ClearType.Label, color = MaterialTheme.colorScheme.primary)
+                            Text(browser.appName, style = OrbitType.Tile)
+                            Text(stringResource(R.string.badge_custom_tabs), style = OrbitType.Label, color = MaterialTheme.colorScheme.primary)
                         }
                         RadioButton(selected, onClick = null, enabled = state.preferencesReady)
                     }

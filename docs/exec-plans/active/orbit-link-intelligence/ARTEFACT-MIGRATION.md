@@ -7,3 +7,7 @@ Source baseline: Orbit 662d11b, tested on Poco in Brave fullscreen and adaptive.
 - [ ] Full Android build, unit/lint and APK signature verification for current candidate.
 - [ ] Instrumentation and physical visual regression (light/dark, Chrome/Brave, QR, Back, task isolation, rule editor/chooser, accessibility).
 - [ ] Follow-up: assess component gaps/disabled states and performance before visual approval. No unsupported cross-window refraction.
+
+## Identity recovery candidate
+
+Owner rejected default Artefact appearance on 57.1. Recovered actual palette/type/shape roles from historical pinned source; product-local overrides of all three theme color layers, explicit control/overlay colors, solid content panels, Dock tokens. Shared optical engine and immutable .13 retained. New JVM contrast assertions for text/selection. Pending CI, real light/dark screenshots, device regression and owner review. Shared .13 parameter gaps (internal type and some shapes) recorded in docs/DESIGN.md.

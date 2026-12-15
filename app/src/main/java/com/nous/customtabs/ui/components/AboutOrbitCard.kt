@@ -1,7 +1,6 @@
 package com.nous.customtabs.ui.components
 
 import com.nous.customtabs.ui.artefact.*
-import com.nous.designsystem.ui.theme.ClearType
 import com.nous.designsystem.ui.LucideIcons
 
 import androidx.compose.foundation.layout.Arrangement
@@ -20,7 +19,7 @@ import com.nous.customtabs.R
 fun AboutOrbitCard() {
     OrbitPanel(Modifier.fillMaxWidth()) {
         Column(verticalArrangement = Arrangement.spacedBy(OrbitSpacing.sm)) {
-            Text(stringResource(R.string.about_orbit), style = ClearType.Title)
+            Text(stringResource(R.string.about_orbit), style = OrbitType.Title)
             SelectionContainer {
                 Column(verticalArrangement = Arrangement.spacedBy(OrbitSpacing.xs)) {
                     Text(stringResource(R.string.about_version, BuildConfig.VERSION_NAME, BuildConfig.VERSION_CODE))
