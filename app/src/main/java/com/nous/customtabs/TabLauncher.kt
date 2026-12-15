@@ -4,6 +4,10 @@ import android.animation.ValueAnimator
 import android.app.Activity
 import android.app.PendingIntent
 import android.content.Intent
+import android.graphics.Bitmap
+import android.graphics.Canvas
+import android.graphics.Paint
+import android.graphics.Color
 import android.net.Uri
 import android.widget.RemoteViews
 import androidx.compose.ui.graphics.toArgb
@@ -51,7 +55,11 @@ internal object TabLauncher {
                     PreferencesRepository.ColorScheme.DARK -> CustomTabsIntent.COLOR_SCHEME_DARK
                     PreferencesRepository.ColorScheme.SYSTEM -> CustomTabsIntent.COLOR_SCHEME_SYSTEM
                 })
-                .setShareState(if (prefs.shareState) CustomTabsIntent.SHARE_STATE_ON else CustomTabsIntent.SHARE_STATE_OFF)
+                .setShareState(shareState(prefs.actions, prefs.shareState))
+                .setOpenInBrowserButtonState(openInBrowserState(prefs.actions))
+                .setCloseButtonPosition(CustomTabsIntent.CLOSE_BUTTON_POSITION_START)
+                .setToolbarCornerRadiusDp(TOOLBAR_RADIUS_DP)
+                .setCloseButtonIcon(closeIcon(activity))
             val dark = prefs.colorScheme == PreferencesRepository.ColorScheme.DARK ||
                 prefs.colorScheme == PreferencesRepository.ColorScheme.SYSTEM &&
                 (activity.resources.configuration.uiMode and android.content.res.Configuration.UI_MODE_NIGHT_MASK) == android.content.res.Configuration.UI_MODE_NIGHT_YES
@@ -59,7 +67,7 @@ internal object TabLauncher {
             // Browser owns the system navigation region. Request the same opaque surface as
             // RemoteViews, including the divider. Partial tabs may ignore these parameters.
             // Do not alter the caller's task, window flags or gesture navigation.
-            builder.setDefaultColorSchemeParams(bottomBarColors(palette))
+            builder.setDefaultColorSchemeParams(chromeColors(palette))
                 .setColorSchemeParams(CustomTabsIntent.COLOR_SCHEME_LIGHT, bottomBarColors(OrbitLightTokens))
                 .setColorSchemeParams(CustomTabsIntent.COLOR_SCHEME_DARK, bottomBarColors(OrbitDarkTokens))
             val metrics = activity.windowManager.currentWindowMetrics
@@ -82,7 +90,6 @@ internal object TabLauncher {
             if (prefs.actions) {
                 val folio = FolioBridge.available(activity)
                 // Keep the browser menu useful even when the secondary toolbar is ignored.
-                builder.addMenuItem(activity.getString(R.string.orbit_actions_title), pending(activity, OrbitActionActivity.MORE))
                 builder.addMenuItem(activity.getString(R.string.action_copy), pending(activity, OrbitActionActivity.COPY))
                 builder.addMenuItem(activity.getString(R.string.action_rule), pending(activity, OrbitActionActivity.RULE))
                 builder.addMenuItem(activity.getString(R.string.action_open_with), pending(activity, OrbitActionActivity.OPEN_WITH))
@@ -115,6 +122,7 @@ internal object TabLauncher {
     internal fun bottomBarColors(palette: OrbitColorTokens): CustomTabColorSchemeParams {
         val surface = palette.surface.toArgb()
         return CustomTabColorSchemeParams.Builder()
+            .setToolbarColor(surface)
             .setSecondaryToolbarColor(surface)
             .setNavigationBarColor(surface)
             .setNavigationBarDividerColor(surface)

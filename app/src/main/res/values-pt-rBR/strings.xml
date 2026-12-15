@@ -10,7 +10,7 @@
     <string name="pref_color_scheme">Tema</string>
     <string name="pref_show_title">Mostrar título da página</string>
     <string name="pref_auto_hide">Ocultar barra de endereço ao rolar</string>
-    <string name="pref_share">Mostrar botão de compartilhamento</string>
+    <string name="pref_share">Mostrar compartilhamento superior sem Dock</string>
     <string name="pref_strip_tracking">Remover parâmetros de rastreamento</string>
     <string name="test_tab">Testar Custom Tab</string>
     <string name="empty_browsers">Nenhum navegador compatível encontrado.</string>

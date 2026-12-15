@@ -10,7 +10,7 @@
     <string name="pref_color_scheme">Color Scheme</string>
     <string name="pref_show_title">Show Page Title</string>
     <string name="pref_auto_hide">Auto-hide URL Bar on Scroll</string>
-    <string name="pref_share">Show Share Button</string>
+    <string name="pref_share">Show top share button when Dock is off</string>
     <string name="pref_strip_tracking">Strip Tracking Parameters</string>
     <string name="test_tab">Test Custom Tab</string>
     <string name="empty_browsers">No compatible browsers found.</string>

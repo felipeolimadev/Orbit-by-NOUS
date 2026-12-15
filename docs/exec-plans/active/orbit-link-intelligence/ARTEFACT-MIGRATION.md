@@ -16,3 +16,5 @@ Owner rejected default Artefact appearance on 57.1. Recovered actual palette/typ
 - DS .14 published and catalogue built successfully; manual pin and consumer appearance provider added. Final Orbit full CI, light/dark and contextual validation pending.
 
 - System bars: candidate requests secondary toolbar/navigation/divider matching the Dock in both schemes; full and partial Brave/Chrome physical validation pending. Official partial-tab limitations mean a remaining transparent strip is provider-owned, not an established fix. No new permissions or presentation changes.
+
+- Native chrome refinement: approved toolbar palette, 16dp corner request, close icon, conditional share suppression, four custom menu entries, Browser 1.9.0 native toolbar handoff suppression request. No change to default role, routing, storage or signing. Provider overflow visibility, system navigation gap and physical preview remain to validate. Existing full-browser handoff targets the selected package explicitly.

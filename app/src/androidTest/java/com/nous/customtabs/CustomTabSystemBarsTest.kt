@@ -14,9 +14,9 @@ import org.junit.runner.RunWith
 class CustomTabSystemBarsTest {
     @Test fun bothSchemesRequestAnOpaqueContinuousBottomSurface() {
         val intent = CustomTabsIntent.Builder()
-            .setDefaultColorSchemeParams(TabLauncher.bottomBarColors(OrbitLightTokens))
-            .setColorSchemeParams(CustomTabsIntent.COLOR_SCHEME_LIGHT, TabLauncher.bottomBarColors(OrbitLightTokens))
-            .setColorSchemeParams(CustomTabsIntent.COLOR_SCHEME_DARK, TabLauncher.bottomBarColors(OrbitDarkTokens))
+            .setDefaultColorSchemeParams(TabLauncher.chromeColors(OrbitLightTokens))
+            .setColorSchemeParams(CustomTabsIntent.COLOR_SCHEME_LIGHT, TabLauncher.chromeColors(OrbitLightTokens))
+            .setColorSchemeParams(CustomTabsIntent.COLOR_SCHEME_DARK, TabLauncher.chromeColors(OrbitDarkTokens))
             .build().intent
         for ((scheme, palette) in listOf(
             CustomTabsIntent.COLOR_SCHEME_LIGHT to OrbitLightTokens,
@@ -25,9 +25,28 @@ class CustomTabSystemBarsTest {
             val expected = palette.surface.toArgb()
             val params = CustomTabsIntent.getColorSchemeParams(intent, scheme)
             assertEquals(255, expected ushr 24)
+            assertEquals(expected, params.toolbarColor)
             assertEquals(expected, params.secondaryToolbarColor)
             assertEquals(expected, params.navigationBarColor)
             assertEquals(expected, params.navigationBarDividerColor)
+        }
+    }
+    @Test fun chromeRequestsSupportedRadiusAndHidesDuplicateButtonsOnlyWithDock() {
+        for (actions in listOf(false, true)) {
+            for (share in listOf(false, true)) {
+                val intent = CustomTabsIntent.Builder()
+                    .setToolbarCornerRadiusDp(TabLauncher.TOOLBAR_RADIUS_DP)
+                    .setCloseButtonPosition(CustomTabsIntent.CLOSE_BUTTON_POSITION_START)
+                    .setShareState(TabLauncher.shareState(actions, share))
+                    .setOpenInBrowserButtonState(TabLauncher.openInBrowserState(actions))
+                    .build().intent
+                assertEquals(16, CustomTabsIntent.getToolbarCornerRadiusDp(intent))
+                assertEquals(CustomTabsIntent.CLOSE_BUTTON_POSITION_START, CustomTabsIntent.getCloseButtonPosition(intent))
+                assertEquals(if (actions) CustomTabsIntent.OPEN_IN_BROWSER_STATE_OFF else CustomTabsIntent.OPEN_IN_BROWSER_STATE_DEFAULT,
+                    CustomTabsIntent.getOpenInBrowserButtonState(intent))
+                assertEquals(if (!actions && share) CustomTabsIntent.SHARE_STATE_ON else CustomTabsIntent.SHARE_STATE_OFF,
+                    intent.getIntExtra(CustomTabsIntent.EXTRA_SHARE_STATE, -1))
+            }
         }
     }
 }

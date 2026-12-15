@@ -26,7 +26,7 @@ uiToolingPreview = "1.10.0"
 datastorePreferences = "1.1.4"
 
 # Browser / Custom Tabs
-browser = "1.8.0"
+browser = "1.9.0"
 
 # Testing
 junit = "4.13.2"
