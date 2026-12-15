@@ -18,7 +18,6 @@ import androidx.activity.compose.setContent
 import androidx.activity.viewModels
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.isSystemInDarkTheme
-import com.nous.designsystem.ui.NousTheme
 import com.nous.designsystem.ui.ThemeChoice
 import com.nous.designsystem.ui.glass.GlassStage
 import androidx.compose.foundation.layout.*
@@ -71,7 +70,7 @@ class LinkToolsActivity : ComponentActivity() {
                 PreferencesRepository.ColorScheme.DARK -> true
                 PreferencesRepository.ColorScheme.LIGHT -> false
             }
-            NousTheme(choice = if (dark) ThemeChoice.Dark else ThemeChoice.Light, cleanAppearance = true) {
+            OrbitTheme(choice = if (dark) ThemeChoice.Dark else ThemeChoice.Light, cleanAppearance = true) {
                 var input by remember { mutableStateOf(initial) }
                 var editLink by remember { mutableStateOf(LinkAnalysis.inspect(initial) == null) }
                 var editingRule by remember { mutableStateOf(intent.action == EDIT_RULE && LinkAnalysis.inspect(initial) != null) }

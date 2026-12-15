@@ -10,7 +10,6 @@ import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.background
-import com.nous.designsystem.ui.NousTheme
 import com.nous.designsystem.ui.glass.GlassStage
 import com.nous.designsystem.ui.theme.clear
 import androidx.compose.foundation.rememberScrollState
@@ -41,7 +40,7 @@ class LinkChooserActivity : ComponentActivity() {
             val providers = safely(emptyList()) { container.browsers.getBrowsers() }.filter { it.packageName in allowed }
             val nativeApps = if (choice.browserOnly) emptyList() else safely(emptyList()) { container.browsers.nativeAppsFor(choice.uri) }
             setContent {
-                NousTheme {
+                OrbitTheme {
                     var opening by remember { mutableStateOf(false) }
                     var browser by rememberSaveable { mutableStateOf(choice.download || choice.browserOnly) }
                     GlassStage(wallpaper = { Box(Modifier.fillMaxSize().background(clear.canvas)) }, chrome = {}, screens = {

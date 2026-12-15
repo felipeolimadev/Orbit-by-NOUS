@@ -8,6 +8,11 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalDensity
+import com.nous.designsystem.ui.NousTheme
+import com.nous.designsystem.ui.ThemeChoice
+import com.nous.designsystem.ui.theme.savedCleanAppearance
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.disabled
@@ -33,17 +38,29 @@ internal object OrbitSpacing {
     val xxxl = 64.dp
     val touchTarget = MinTouch
 }
+@Composable
+internal fun OrbitTheme(choice: ThemeChoice = ThemeChoice.System,
+                        cleanAppearance: Boolean = savedCleanAppearance(LocalContext.current),
+                        content: @Composable () -> Unit) {
+    NousTheme(choice = choice, cleanAppearance = cleanAppearance) {
+        CompositionLocalProvider(LocalContentColor provides clear.ink) {
+            ProvideTextStyle(ClearType.Body, content)
+        }
+    }
+}
+
 internal enum class OrbitButtonStyle { Primary, Secondary, Text }
 @Composable
 internal fun OrbitButton(onClick: () -> Unit, modifier: Modifier = Modifier, enabled: Boolean = true,
                         style: OrbitButtonStyle = OrbitButtonStyle.Primary, content: @Composable RowScope.() -> Unit) {
+    val buttonHeight = (48f * LocalDensity.current.fontScale.coerceAtLeast(1f)).dp
     if (!enabled) {
         // GlassPill does not expose enabled; use an inert, accessible themed primitive.
-        Button(onClick = {}, modifier = modifier.heightIn(min = MinTouch), enabled = false, content = content)
+        Button(onClick = {}, modifier = modifier.heightIn(min = buttonHeight), enabled = false, content = content)
         return
     }
     val tint = if (style == OrbitButtonStyle.Primary) Candy.Sky else androidx.compose.ui.graphics.Color.Unspecified
-    GlassPill(onClick = onClick, modifier = modifier, tint = tint, height = 48.dp) {
+    GlassPill(onClick = onClick, modifier = modifier, tint = tint, height = buttonHeight) {
         CompositionLocalProvider(LocalContentColor provides LocalGlassInk.current) {
             ProvideTextStyle(ClearType.BodyStrong) { content() }
         }
@@ -63,7 +80,7 @@ internal fun OrbitProgress(modifier: Modifier = Modifier) {
 }
 @Composable
 internal fun OrbitIconButton(icon: ImageVector, label: String, onClick: () -> Unit) {
-    GlassCircle(onClick = onClick, size = MinTouch, label = label) { Icon(icon, label, tint = LocalGlassInk.current) }
+    GlassCircle(onClick = onClick, size = MinTouch, label = label) { Icon(icon, null, tint = LocalGlassInk.current) }
 }
 @Composable
 internal fun OrbitSheet(onDismissRequest: () -> Unit, content: @Composable ColumnScope.() -> Unit) {

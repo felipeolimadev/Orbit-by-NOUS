@@ -13,7 +13,6 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.*
 import androidx.compose.foundation.background
-import com.nous.designsystem.ui.NousTheme
 import com.nous.designsystem.ui.glass.GlassStage
 import com.nous.designsystem.ui.glass.GlassTab
 import com.nous.designsystem.ui.glass.GlassTabs
@@ -39,7 +38,7 @@ class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
-        setContent { NousTheme { MainScreen(viewModel) } }
+        setContent { OrbitTheme { MainScreen(viewModel) } }
     }
     override fun onResume() {
         super.onResume()
