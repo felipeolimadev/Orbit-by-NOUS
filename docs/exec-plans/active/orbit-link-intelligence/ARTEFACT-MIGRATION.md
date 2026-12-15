@@ -12,5 +12,7 @@ Source baseline: Orbit 662d11b, tested on Poco in Brave fullscreen and adaptive.
 
 Owner rejected default Artefact appearance on 57.1. Recovered actual palette/type/shape roles from historical pinned source; product-local overrides of all three theme color layers, explicit control/overlay colors, solid content panels, Dock tokens. Shared optical engine and immutable .13 retained. New JVM contrast assertions for text/selection. Pending CI, real light/dark screenshots, device regression and owner review. Shared .13 parameter gaps (internal type and some shapes) recorded in docs/DESIGN.md.
 
-- 58.1 (8f6eff8): full build, JVM tests/lint, signature and publication passed (49615087578); installed on Poco and dark home captured, original browser preference retained. Instrumentation API31/35 each 7/9 passed; 2 LinkSheetDeviceTest cases could not observe the Compose sheet semantics (49615085910). Do not claim device suite success. 
+- 58.1 (8f6eff8): full build, JVM tests/lint, signature and publication passed (49615087578); installed on Poco and dark home captured, original browser preference retained. Instrumentation API31/35 each 7/9 passed; 2 LinkSheetDeviceTest cases could not observe the Compose sheet semantics (49615085910). Do not claim device suite success.
 - DS .14 published and catalogue built successfully; manual pin and consumer appearance provider added. Final Orbit full CI, light/dark and contextual validation pending.
+
+- System bars: candidate requests secondary toolbar/navigation/divider matching the Dock in both schemes; full and partial Brave/Chrome physical validation pending. Official partial-tab limitations mean a remaining transparent strip is provider-owned, not an established fix. No new permissions or presentation changes.

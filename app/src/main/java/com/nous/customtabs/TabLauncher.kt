@@ -10,6 +10,8 @@ import androidx.compose.ui.graphics.toArgb
 import com.nous.customtabs.ui.artefact.OrbitDarkTokens
 import com.nous.customtabs.ui.artefact.OrbitLightTokens
 import androidx.browser.customtabs.CustomTabsIntent
+import androidx.browser.customtabs.CustomTabColorSchemeParams
+import com.nous.customtabs.ui.artefact.OrbitColorTokens
 import java.util.UUID
 import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.ensureActive
@@ -50,6 +52,16 @@ internal object TabLauncher {
                     PreferencesRepository.ColorScheme.SYSTEM -> CustomTabsIntent.COLOR_SCHEME_SYSTEM
                 })
                 .setShareState(if (prefs.shareState) CustomTabsIntent.SHARE_STATE_ON else CustomTabsIntent.SHARE_STATE_OFF)
+            val dark = prefs.colorScheme == PreferencesRepository.ColorScheme.DARK ||
+                prefs.colorScheme == PreferencesRepository.ColorScheme.SYSTEM &&
+                (activity.resources.configuration.uiMode and android.content.res.Configuration.UI_MODE_NIGHT_MASK) == android.content.res.Configuration.UI_MODE_NIGHT_YES
+            val palette = if (dark) OrbitDarkTokens else OrbitLightTokens
+            // Browser owns the system navigation region. Request the same opaque surface as
+            // RemoteViews, including the divider. Partial tabs may ignore these parameters.
+            // Do not alter the caller's task, window flags or gesture navigation.
+            builder.setDefaultColorSchemeParams(bottomBarColors(palette))
+                .setColorSchemeParams(CustomTabsIntent.COLOR_SCHEME_LIGHT, bottomBarColors(OrbitLightTokens))
+                .setColorSchemeParams(CustomTabsIntent.COLOR_SCHEME_DARK, bottomBarColors(OrbitDarkTokens))
             val metrics = activity.windowManager.currentWindowMetrics
             val bounds = metrics.bounds
             val insets = metrics.windowInsets.getInsetsIgnoringVisibility(android.view.WindowInsets.Type.systemBars())
@@ -76,10 +88,6 @@ internal object TabLauncher {
                 builder.addMenuItem(activity.getString(R.string.action_open_with), pending(activity, OrbitActionActivity.OPEN_WITH))
                 builder.addMenuItem(activity.getString(R.string.open_in_browser), pending(activity, OrbitActionActivity.BROWSER_HANDOFF))
                 val remote = RemoteViews(activity.packageName, R.layout.orbit_secondary_toolbar)
-                val dark = prefs.colorScheme == PreferencesRepository.ColorScheme.DARK ||
-                    prefs.colorScheme == PreferencesRepository.ColorScheme.SYSTEM &&
-                    (activity.resources.configuration.uiMode and android.content.res.Configuration.UI_MODE_NIGHT_MASK) == android.content.res.Configuration.UI_MODE_NIGHT_YES
-                val palette = if (dark) OrbitDarkTokens else OrbitLightTokens
                 val bg = palette.surface.toArgb()
                 val fg = palette.ink.toArgb()
                 remote.setInt(R.id.orbit_dock, "setBackgroundColor", bg)
@@ -102,6 +110,15 @@ internal object TabLauncher {
             check(canLaunch())
             tab.launchUrl(activity, uri)
         }.isSuccess
+    }
+
+    internal fun bottomBarColors(palette: OrbitColorTokens): CustomTabColorSchemeParams {
+        val surface = palette.surface.toArgb()
+        return CustomTabColorSchemeParams.Builder()
+            .setSecondaryToolbarColor(surface)
+            .setNavigationBarColor(surface)
+            .setNavigationBarDividerColor(surface)
+            .build()
     }
 
     // Browser supplies current URL as fill-in data. Explicit private component and fixed action;

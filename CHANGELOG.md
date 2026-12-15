@@ -3,6 +3,7 @@
 Registro contínuo de alterações. Entradas novas devem indicar a branch exata e possuir ID único.
 
 <!-- NOUS-CHANGELOG-ENTRIES -->
+- [orbit-system-bars-001] [main] **Correções:** Solicita superfície opaca NOUS para a barra secundária, navegação do sistema e divisor das Custom Tabs em ambos os temas. Preserva janelas parciais e gestos; provedores podem ignorar as cores em modo parcial, sujeito à validação física.
 - [orbit-identity-002] [main] **Design:** Usa a versão publicada .14 do NOUS Design System para estender a identidade do Orbit à tipografia, formas e scrim internos dos componentes contextuais. Mantém a engenharia óptica compartilhada.
 - [orbit-identity-001] [main] **Design:** Recupera a paleta marfim/oliva e grafite, tipografia serifada e geometria histórica do Orbit. Centraliza identidade do produto, parametriza navegação, controles e overlays Artefact e harmoniza o Dock nativo. Candidato à avaliação visual, sem alteração do roteamento ou assinatura.
 - [orbit-artefact-ink-002] [main] **Correções:** Vincula a cor de conteúdo do tema aos textos do Orbit e adapta a altura dos botões ao tamanho de fonte do sistema.

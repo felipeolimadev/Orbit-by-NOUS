@@ -14,6 +14,10 @@ OrbitColorTokens defines semantic roles, OrbitTypography defines type roles, Orb
 
 The official main published paired .14 coordinates at 0c1c64a (run 49615477744); catalogue validation run 49615477864 passed. Orbit supplies `LocalGlassComponentAppearance` above the stage: historical body/title/label typography, 12dp field and dialog-action geometry, theme scrim and two-line contextual rows. Existing consumers retain their own pins. No renderer was copied.
 
+## Native browser system bars
+
+The Dock and Custom Tabs bottom color request share the same opaque Orbit surface for light/dark, including the navigation divider. No transparent color or hardcoded extra inset is requested. The browser owns the navigation region: Chrome's partial Custom Tabs documentation explicitly states that navigationBarColor/navigationBarDividerColor are ignored in partial mode and inherit the host. Android edge-to-edge/ROM behavior may also override the request. Do not claim the partial gap fixed without physical evidence; do not paint over the gesture area, retain the trampoline, request overlay permissions or silently switch presentation modes. The upper toolbar stays browser-owned; the public API can set toolbar color, close icon/position, title visibility, share state, menu items and a supported custom action, not arbitrary layout, security/provider indicators or live refraction.
+
 ## Acceptance and remaining shared gaps
 
 Full Android compilation, lint, JVM contrast tests, device tests and actual light/dark previews are mandatory; visual approval remains pending. The .14 API resolves contextual typography and geometry gaps identified in .13; the floating tab geometry and shared motion/material internals intentionally remain the library's implementation. Do not fork optics or copy the library. No arbitrary new palette, no screenshots presented as final before actual capture.
