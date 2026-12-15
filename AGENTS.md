@@ -81,7 +81,7 @@ See `docs/PLAN.md` for the live task table (IDs, owners, status).
 <!-- NOUS-HARNESS:BEGIN -->
 ## NOUS engineering harness
 
-For NOUS tasks, follow the canonical [NOUS Design System](https://github.com/felipeolimadev/Design-System-NOUS) docs (DESIGN, COMPONENTS, INTEGRATION, COMPONENT-CONTRIBUTION, CONSUMER-AGENTS, VALIDATION) and actual versioned APIs. Do not duplicate shared UI or configure Haze in consumers. Product-specific composites use shared foundations. For reusable gaps use `nous-component`; for UI use `nous-screen`; for cross-repo tasks use `nous-plan` and the `nous-orchestrator` role. Invoke appropriate installed skills and agents; avoid needless delegation. Preserve other work; coordinate branches/worktrees; no unauthorized publish or push.
+For NOUS tasks, follow the canonical [consumer integration contract](https://github.com/felipeolimadev/Design-System-NOUS/blob/main/docs/CONSUMER-INTEGRATION.md), the current [Artefact port scope](https://github.com/felipeolimadev/Design-System-NOUS/blob/main/docs/ARTEFACT-PORT.md), [roadmap](https://github.com/felipeolimadev/Design-System-NOUS/blob/main/docs/ROADMAP.md), and actual versioned APIs on main. Do not duplicate shared UI or configure Haze in consumers. Product-specific composites use shared foundations. For reusable gaps use `nous-component`; for UI use `nous-screen`; for cross-repo tasks use `nous-plan` and the `nous-orchestrator` role. Invoke appropriate installed skills and agents; avoid needless delegation. Preserve other work; coordinate branches/worktrees; no unauthorized publish or push.
 
 Run the local harness from the project root: `python .nous-harness/nous_check.py --build` (Windows: `py -3 .nous-harness/nous_check.py --build`). Check WARN and SKIP, and record visual/device evidence separately. For workspace-only tasks run without `--build` or target an Android repository. Never claim unexecuted checks passed. Approval remains with the owner.
 <!-- NOUS-HARNESS:END -->
@@ -100,11 +100,24 @@ Run the local harness from the project root: `python .nous-harness/nous_check.py
 
 The active execution plan is `docs/exec-plans/active/orbit-stabilization/`. Read its contracts and validation report before further changes. The candidate includes 39 passing isolated pure Kotlin assertions; Android build, lint, harness, independent review and physical/visual validation remain pending. Do not claim release readiness. Direct commit to main was authorized for this stabilization candidate only; no release/publication authorized.
 
-## Official NOUS Design System — Artefact Foundation (2026-12-15)
+## NOUS Design System oficial — branch main (2026-12-15)
 
-The official main is Artefact Foundation; Organic Spatial is archived. Read AGENTS.md, docs/ARTEFACT-PORT.md and docs/ROADMAP.md in the canonical Design System repository. Legacy design-system references elsewhere are historical. Consume only immutable com.nous:designsystem (and its paired transitive com.nous:backdrop) from the private GitHub Packages registry. No copied source, local builds, Haze or old shared library. Keep application-specific layouts, route state, signing and identifiers local. Use GlassStage, GlassTabs, GlassSheet and shared controls; native browser RemoteViews remain native. Contextual cross-Activity sheets use readable opaque material, not fake browser capture.
+A única fonte oficial de código compartilhado é https://github.com/felipeolimadev/Design-System-NOUS na branch `main`. A main contém a fundação Artefact Foundation. Organic Spatial foi descontinuado; não usar nem recriar essa arquitetura. A antiga `experiment/artefact-foundation` é apenas origem/histórico da promoção, não destino para novas contribuições.
 
-The committed lock records the official main source and successful publication SHA/run/attempt. Verify equality of the library and Gradle trees, ancestry on main and authenticated Maven metadata/POM for both artifacts. Reuse the verified immutable publication if a documentation/Pages-only change advances main. Use tools/sync_design_system.py --verify-pinned for normal builds, --write only for manual synchronization; never trigger consumers from DS publication. Run tools/nous_check.py . --consumer and validate APK signature, tests and real previews. Preserve all existing settings and Dock task isolation.
+Antes de qualquer trabalho de UI compartilhada, ler o [contrato central de integração](https://github.com/felipeolimadev/Design-System-NOUS/blob/main/docs/CONSUMER-INTEGRATION.md), o AGENTS.md, README.md, docs/ARTEFACT-PORT.md e docs/ROADMAP.md da main e conferir as APIs reais de `:designsystem`/`:backdrop`. Não referenciar os antigos docs DESIGN/COMPONENTS/INTEGRATION/COMPONENT-CONTRIBUTION/CONSUMER-AGENTS/VALIDATION: eles não existem na estrutura atual.
+
+Novas integrações/migrações aprovadas devem consumir somente versões Maven exatas e imutáveis do GitHub Packages privado:
+- `com.nous:designsystem:<versão>`
+- `com.nous:backdrop:<mesma-versão>` (transitiva; não declarar diretamente sem necessidade real).
+- Repositório: `https://maven.pkg.github.com/felipeolimadev/Design-System-NOUS`.
+- Baseline publicada na promoção: `0.1.0-artefact.13`, run `49580875975`, commit publicado `097158f0967d7538a4457887cf110f4d040b15c9`. Essa publicação ocorreu antes da promoção, na antiga branch experimental; o código dos módulos foi incorporado à main sem alteração. A proveniência do run deve permanecer histórica e não significa que novas alterações devam ocorrer naquela branch. Verificar SHA ancestral, sucesso do run e POMs/versões pareadas antes de consumir.
+- O grupo `com.felipeserver.nous` é legado. Não usar para novas integrações. A biblioteca atual declara minSdk 29; não alterar o minSdk do aplicativo sem análise específica.
+
+Pins devem ser exatos e registrados em `gradle/nous-design-system.lock.json`. Atualizar somente numa tarefa explícita, após publicação imutável bem-sucedida e validação do consumidor. Nunca usar versão dinâmica, dependência de branch, checkout local, `includeBuild`, `mavenLocal`, AAR/JAR manual ou cópia de fontes. Commits apenas documentais na main não exigem nova publicação se os módulos de código não mudaram.
+
+Publicações do Design System **não podem disparar builds, migrações ou atualização automática de pins** nos aplicativos. Cada consumidor sincroniza manualmente quando uma tarefa autorizar. Builds continuam seguindo alterações relevantes do próprio app e/ou `workflow_dispatch`, conforme a política local. Preservar IDs de pacote, assinatura, dados locais, armazenamento e integrações de cada aplicativo. Não criar branches sem autorização e não misturar esta atualização documental com migração de código.
+
+**Estado deste consumidor:** Orbit já usa `com.nous:designsystem:0.1.0-artefact.13` e possui verificador/lock. Manter a proveniência do run .13 como histórica (publicação anterior à promoção, feita na antiga branch); seu código foi incorporado à main. Não alterar o pin só porque a documentação da main avançou. Executar `tools/sync_design_system.py --verify-pinned` nos builds; `--write` somente em atualização manual autorizada.
 
 ## GitHub Actions APK artifacts
 
