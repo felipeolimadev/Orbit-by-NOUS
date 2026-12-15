@@ -10,9 +10,13 @@ Reference: Orbit 662d11be, DS 7e2c3b9 / 0.1.0-dev.48.1 (NousGeneratedTokens, Nou
 
 OrbitColorTokens defines semantic roles, OrbitTypography defines type roles, OrbitTheme owns shapes, materials and overrides LocalClearColors, LocalPdfColors, LocalOverlayMaterial and MaterialTheme. OrbitComponents composes real shared GlassPill, GlassTabs, GlassSheet, GlassDialog, GlassTextField, GlassToggle and press behavior. Ordinary panels are opaque themed surfaces, not a stack of optical cards. Text actions are unboxed; selected navigation uses the original olive-soft role. The native Dock uses the same tokens in RemoteViews. Link Sheet retains transparent Activity and opaque legible surface over a browser (no cross-window pixel capture).
 
+## Shared component appearance (.14)
+
+The official main published paired .14 coordinates at 0c1c64a (run 49615477744); catalogue validation run 49615477864 passed. Orbit supplies `LocalGlassComponentAppearance` above the stage: historical body/title/label typography, 12dp field and dialog-action geometry, theme scrim and two-line contextual rows. Existing consumers retain their own pins. No renderer was copied.
+
 ## Acceptance and remaining shared gaps
 
-Full Android compilation, lint, JVM contrast tests, device tests and actual light/dark previews are mandatory; visual approval remains pending. In .13, shared GlassTextField has internal body type and 16dp corner, GlassDialog/GlassRow internal typography, GlassTabs capsule geometry and shared glass motion/material internals. Orbit explicitly supplies all available theme/material parameters; additional generic overrides (with catalog, tests, versioned Maven publication and validation) remain a follow-up if required. Do not fork optics or copy the library. No arbitrary new palette, no screenshots presented as final before actual capture.
+Full Android compilation, lint, JVM contrast tests, device tests and actual light/dark previews are mandatory; visual approval remains pending. The .14 API resolves contextual typography and geometry gaps identified in .13; the floating tab geometry and shared motion/material internals intentionally remain the library's implementation. Do not fork optics or copy the library. No arbitrary new palette, no screenshots presented as final before actual capture.
 
 ## Historical documentation
 

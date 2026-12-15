@@ -76,6 +76,13 @@ internal fun OrbitTheme(choice: ThemeChoice = ThemeChoice.System,
         CompositionLocalProvider(
             LocalOrbitTokens provides p, LocalClearColors provides palette, LocalPdfColors provides pdf,
             LocalOverlayMaterial provides OrbitMaterials.overlay(p, cleanAppearance),
+            LocalGlassComponentAppearance provides GlassComponentAppearance(
+                body = OrbitType.Body, bodyStrong = OrbitType.BodyStrong,
+                headline = OrbitType.Headline, title = OrbitType.Title,
+                label = OrbitType.Label, eyebrow = OrbitType.Label,
+                fieldShape = OrbitShapes.control, actionShape = OrbitShapes.control,
+                scrim = p.scrim, rowLabelMaxLines = 2,
+            ),
         ) {
             MaterialTheme(colorScheme = scheme, typography = OrbitType.Material,
                 shapes = Shapes(extraSmall = OrbitShapes.compact, small = OrbitShapes.control,
