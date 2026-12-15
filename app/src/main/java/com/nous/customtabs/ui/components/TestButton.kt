@@ -1,5 +1,9 @@
 package com.nous.customtabs.ui.components
 
+import com.nous.customtabs.ui.artefact.*
+import com.nous.designsystem.ui.theme.ClearType
+import com.nous.designsystem.ui.LucideIcons
+
 import android.content.Intent
 import android.widget.Toast
 import androidx.activity.compose.LocalActivity
@@ -11,10 +15,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.core.net.toUri
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import com.felipeserver.nous.designsystem.components.NousButton
-import com.felipeserver.nous.designsystem.components.NousButtonStyle
-import com.felipeserver.nous.designsystem.components.NousCard
-import com.felipeserver.nous.designsystem.components.NousTextField
 import com.nous.customtabs.LinkChoice
 import com.nous.customtabs.LinkChooserActivity
 import com.nous.customtabs.LinkDecision
@@ -34,14 +34,14 @@ fun TestButton(viewModel: MainViewModel, modifier: Modifier = Modifier) {
     val scope = rememberCoroutineScope()
     var input by remember { mutableStateOf("https://example.com") }
     var opening by remember { mutableStateOf(false) }
-    NousCard(modifier.fillMaxWidth()) {
-        Text(stringResource(R.string.lab_title), style = MaterialTheme.typography.titleMedium)
-        Text(stringResource(R.string.lab_help), style = MaterialTheme.typography.bodySmall)
-        NousTextField(input, { if (it.length <= 8192) input = it }, stringResource(R.string.tools_url),
+    OrbitPanel(modifier.fillMaxWidth()) {
+        Text(stringResource(R.string.lab_title), style = ClearType.Title)
+        Text(stringResource(R.string.lab_help), style = ClearType.Caption)
+        OrbitField(input, { if (it.length <= 8192) input = it }, stringResource(R.string.tools_url),
             Modifier.fillMaxWidth(), isError = !WebUrlPolicy.isValid(input.trim()))
         for (mode in listOf(TabPresentation.FULL, TabPresentation.ADAPTIVE, TabPresentation.ASK)) {
-            NousButton(onClick = {
-                val owner = activity ?: return@NousButton
+            OrbitButton(onClick = {
+                val owner = activity ?: return@OrbitButton
                 val container = (owner.application as NousApplication).container
                 val raw = input.trim()
                 val prefs = state.preferences.copy(presentation = mode, rules = emptyList())
@@ -64,7 +64,7 @@ fun TestButton(viewModel: MainViewModel, modifier: Modifier = Modifier) {
                     catch (_: Exception) { Toast.makeText(owner, R.string.redirect_failed, Toast.LENGTH_SHORT).show() }
                     finally { opening = false }
                 }
-            }, enabled = activity != null && state.hasBrowserSelection && !opening && WebUrlPolicy.isValid(input.trim()), modifier = Modifier.fillMaxWidth(), style = NousButtonStyle.Secondary) { Text(modeLabel(mode)) }
+            }, enabled = activity != null && state.hasBrowserSelection && !opening && WebUrlPolicy.isValid(input.trim()), modifier = Modifier.fillMaxWidth(), style = OrbitButtonStyle.Secondary) { Text(modeLabel(mode)) }
         }
     }
 }

@@ -17,7 +17,7 @@ ROOT = Path(__file__).resolve().parents[1]
 LOCK = ROOT / "gradle/nous-design-system.lock.json"
 REPO = "felipeolimadev/Design-System-NOUS"
 API = "https://api.github.com/repos/" + REPO
-MAVEN = "https://maven.pkg.github.com/" + REPO + "/com/felipeserver/nous/designsystem/"
+MAVEN = "https://maven.pkg.github.com/" + REPO + "/com/nous/"
 
 def credentials():
     props = {}
@@ -80,56 +80,90 @@ def resolve(pin=None):
     if pin is not None:
         return verify_pin(pin, api, request)
     sha = api("/branches/main", "GitHub API: upstream main")["commit"]["sha"]
-    runs = api("/actions/workflows/publish-dev.yml/runs?branch=main&head_sha=" + sha + "&per_page=100", "GitHub API: publication workflow")["workflow_runs"]
-    matching = [r for r in runs if r["head_sha"] == sha and r["head_branch"] == "main"]
-    if not matching:
-        raise PendingPublication("No development publication for current upstream main")
-    run = max(matching, key=lambda r: (r["run_number"], r["run_attempt"]))
-    if run["status"] != "completed":
-        raise PendingPublication("Upstream publication is pending: run " + str(run["id"]))
-    if run["conclusion"] != "success":
-        raise ValueError("Latest upstream publication failed: run " + str(run["id"]))
-    properties = base64.b64decode(api("/contents/gradle.properties?ref=" + sha, "GitHub API: upstream version")["content"]).decode()
-    base = re.search(r"^nousVersion=(\d+\.\d+\.\d+)\s*$", properties, re.M)
-    if not base:
-        raise ValueError("Invalid upstream base version")
-    version = f"{base.group(1)}-dev.{run['run_number']}.{run['run_attempt']}"
-    metadata = ET.fromstring(request(MAVEN + "maven-metadata.xml", "Maven: version metadata", True))
-    if version not in [e.text for e in metadata.findall("./versioning/versions/version")]:
-        raise ValueError("Exact development version absent from Maven metadata")
-    pom = ET.fromstring(request(MAVEN + version + "/designsystem-" + version + ".pom", "Maven: artifact POM", True))
-    source = pom.find("./{*}properties/{*}nous.source.sha")
-    if source is None or source.text != sha:
-        raise ValueError("Published POM source SHA does not match main")
-    if api("/branches/main", "GitHub API: upstream main")["commit"]["sha"] != sha:
-        raise PendingPublication("Upstream main moved during synchronization; retry")
-    return {"version": version, "source_sha": sha, "publication_run_id": run["id"],
-            "publication_run_attempt": run["run_attempt"]}
+    version = source_version(sha, api)
+    current = library_tree(sha, api)
+    # The promoted .13 is immutable; a Pages/doc-only commit must not republish it.
+    if LOCK.is_file():
+        previous = json.loads(LOCK.read_text(encoding="utf-8"))
+        if previous.get("version") == version and previous.get("source_sha") and library_tree(previous["source_sha"], api) == current:
+            verified = verify_pin(previous, api, request)
+            if api("/branches/main", "GitHub API: upstream main")["commit"]["sha"] != sha:
+                raise PendingPublication("Upstream main moved during synchronization")
+            return verified
+    runs = api("/actions/workflows/artefact-package.yml/runs?branch=main&per_page=100", "GitHub API: publication workflow")["workflow_runs"]
+    for run in runs:
+        if run.get("head_branch") != "main" or run.get("status") != "completed" or run.get("conclusion") != "success":
+            continue
+        if library_tree(run["head_sha"], api) != current:
+            continue
+        candidate = {"version": version, "source_sha": sha, "publication_sha": run["head_sha"],
+                     "publication_run_id": run["id"], "publication_run_attempt": run["run_attempt"],
+                     "publication_branch": "main", "branch": "main", "group": "com.nous"}
+        verified = verify_pin(candidate, api, request)
+        if api("/branches/main", "GitHub API: upstream main")["commit"]["sha"] != sha:
+            raise PendingPublication("Upstream main moved during synchronization")
+        return verified
+    raise PendingPublication("No successful immutable package publication for current main library tree")
+
+LIBRARY_PATHS = ("designsystem", "backdrop", "build.gradle.kts", "settings.gradle.kts", "gradle.properties", "gradle")
+VERSION = r"\d+\.\d+\.\d+-artefact\.\d+"
+SHA = r"[0-9a-f]{40}"
+
+def library_tree(sha, api):
+    if not isinstance(sha, str) or not re.fullmatch(SHA, sha):
+        raise ValueError("Invalid library source SHA")
+    commit = api("/git/commits/" + sha, "GitHub API: library commit")
+    tree = api("/git/trees/" + commit["tree"]["sha"], "GitHub API: library tree")["tree"]
+    entries = {entry["path"]: entry["sha"] for entry in tree}
+    if any(path not in entries for path in LIBRARY_PATHS):
+        raise ValueError("Incomplete Artefact library tree")
+    return {path: entries[path] for path in LIBRARY_PATHS}
+
+def source_version(sha, api):
+    versions = []
+    for artifact in ("designsystem", "backdrop"):
+        data = api("/contents/" + artifact + "/build.gradle.kts?ref=" + sha, "GitHub API: upstream version")
+        content = base64.b64decode(data["content"]).decode("utf-8")
+        match = re.search(r'^version\s*=\s*"([^"]+)"\s*$', content, re.M)
+        if not match or not re.fullmatch(VERSION, match.group(1)):
+            raise ValueError("Invalid Artefact version")
+        versions.append(match.group(1))
+    if versions[0] != versions[1]:
+        raise ValueError("Design system and backdrop versions differ")
+    return versions[0]
 
 def verify_pin(pin, api, request):
-    """Verify the committed immutable release without requiring upstream main."""
-    if not isinstance(pin, dict) or set(pin) != {"version", "source_sha", "publication_run_id", "publication_run_attempt"}:
-        raise ValueError("Invalid committed NOUS lock schema")
-    version, sha = pin["version"], pin["source_sha"]
-    run_id, attempt = pin["publication_run_id"], pin["publication_run_attempt"]
-    if not isinstance(version, str) or not re.fullmatch(r"\d+\.\d+\.\d+-dev\.\d+\.\d+", version):
-        raise ValueError("Invalid pinned version")
-    if not isinstance(sha, str) or not re.fullmatch(r"[0-9a-f]{40}", sha):
+    """Verify the exact pair, promoted official source and successful immutable publication."""
+    keys = {"version", "source_sha", "publication_sha", "publication_run_id", "publication_run_attempt", "publication_branch", "branch", "group"}
+    if not isinstance(pin, dict) or set(pin) != keys:
+        raise ValueError("Invalid committed NOUS Artefact lock schema")
+    version, sha, published = pin["version"], pin["source_sha"], pin["publication_sha"]
+    if pin["group"] != "com.nous" or pin["branch"] != "main" or not isinstance(version, str) or not re.fullmatch(VERSION, version):
+        raise ValueError("Invalid pinned Artefact coordinates")
+    if any(not isinstance(x, str) or not re.fullmatch(SHA, x) for x in (sha, published)):
         raise ValueError("Invalid pinned SHA")
+    run_id, attempt = pin["publication_run_id"], pin["publication_run_attempt"]
     if type(run_id) is not int or run_id < 1 or type(attempt) is not int or attempt < 1:
         raise ValueError("Invalid publication run identity")
     run = api(f"/actions/runs/{run_id}/attempts/{attempt}", "GitHub API: pinned publication")
-    if (run["id"] != run_id or run["run_attempt"] != attempt or
-        run["head_sha"] != sha or run["head_branch"] != "main" or
-        run["path"] != ".github/workflows/publish-dev.yml" or
-        run["status"] != "completed" or run["conclusion"] != "success" or
-        not version.endswith(f"-dev.{run['run_number']}.{attempt}")):
+    if (run["id"] != run_id or run["run_attempt"] != attempt or run["head_sha"] != published or
+        run["head_branch"] != pin["publication_branch"] or run["path"] != ".github/workflows/artefact-package.yml" or
+        run["status"] != "completed" or run["conclusion"] != "success"):
         raise ValueError("Pinned publication provenance mismatch")
-    pom = ET.fromstring(request(MAVEN + version + "/designsystem-" + version + ".pom", "Maven: pinned POM", True))
-    source = pom.find("./{*}properties/{*}nous.source.sha")
-    published_version = pom.find("./{*}version")
-    if source is None or source.text != sha or published_version is None or published_version.text != version:
-        raise ValueError("Pinned POM provenance mismatch")
+    ancestry = api("/compare/" + sha + "...main", "GitHub API: main ancestry")
+    if ancestry["status"] not in ("identical", "ahead"):
+        raise ValueError("Pinned source is not on official main")
+    if library_tree(sha, api) != library_tree(published, api) or source_version(sha, api) != version:
+        raise ValueError("Promoted source differs from immutable publication")
+    for artifact in ("designsystem", "backdrop"):
+        path = MAVEN + artifact + "/"
+        metadata = ET.fromstring(request(path + "maven-metadata.xml", "Maven: " + artifact + " metadata", True))
+        if version not in [x.text for x in metadata.findall("./{*}versioning/{*}versions/{*}version")]:
+            raise ValueError("Exact Artefact version absent from " + artifact + " metadata")
+        pom = ET.fromstring(request(path + version + "/" + artifact + "-" + version + ".pom", "Maven: pinned " + artifact + " POM", True))
+        coords = tuple(pom.findtext("./{*}" + key) for key in ("groupId", "artifactId", "version"))
+        if coords != ("com.nous", artifact, version):
+            raise ValueError("Pinned POM provenance mismatch: " + artifact)
     return pin
 
 def main():

@@ -41,7 +41,7 @@ dependencyResolutionManagement {
                     }
                 }
             }
-            filter { includeGroup("com.felipeserver.nous") }
+            filter { includeGroup("com.nous") }
         }
     }
 }

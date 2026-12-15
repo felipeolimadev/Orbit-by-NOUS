@@ -1,3 +1,13 @@
+# Orbit — Spatial contextual (Artefact Foundation)
+
+Official shared source: NOUS Design System main, Artefact Foundation. This supersedes the historical Material/Haze specification. Use the remote published components, ClearType and ClearColors. The three existing destinations and all routing/settings behavior remain intact. GlassStage supplies app-owned backdrop, GlassTabs floats above scroll content, panels keep content legible. Product-specific field, action, and selection composition delegates to shared controls; gaps use themed Compose primitives without duplicating optical rendering.
+
+LinkToolsActivity remains a transparent contextual Android activity isolated from the main task. Use GlassSheet with a legible clean/solid fallback over another app's Custom Tab; Backdrop cannot capture a different activity's browser pixels. Preserve all existing actions and validation, including Back and QR. Orbit Dock remains browser-owned RemoteViews (native XML), with the published palette, not Compose or a WebView. Do not resurrect Orbit Host.
+
+Acceptance: authenticated paired Maven provenance, full CI, existing routing tests, Android instrumented task-isolation test, real light/dark screenshots, large text and keyboard, Brave/Chrome fullscreen and adaptive Dock, Back, disabled controls, selectors, rule editing and backup. Do not claim visual approval until evidence exists.
+
+## Historical specification (superseded)
+
 ﻿# NOUS-Orbit UI integration
 
 Orbit consumes the shared NOUS Design System as the source of visual identity. Theme, palette, typography, shapes, spacing, elevation, motion and glass behavior are owned by `NousTheme`, shared tokens and shared components. Product code owns browser discovery, preference persistence, Android role requests and intent dispatch.

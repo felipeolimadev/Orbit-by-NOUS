@@ -7,8 +7,9 @@ import android.content.Intent
 import android.net.Uri
 import android.widget.RemoteViews
 import androidx.compose.ui.graphics.toArgb
-import com.felipeserver.nous.designsystem.foundation.NousDarkPalette
-import com.felipeserver.nous.designsystem.foundation.NousLightPalette
+import com.nous.designsystem.ui.theme.DarkClear
+import com.nous.designsystem.ui.theme.LightClear
+import com.nous.designsystem.ui.theme.Candy
 import androidx.browser.customtabs.CustomTabsIntent
 import java.util.UUID
 import kotlinx.coroutines.currentCoroutineContext
@@ -79,16 +80,16 @@ internal object TabLauncher {
                 val dark = prefs.colorScheme == PreferencesRepository.ColorScheme.DARK ||
                     prefs.colorScheme == PreferencesRepository.ColorScheme.SYSTEM &&
                     (activity.resources.configuration.uiMode and android.content.res.Configuration.UI_MODE_NIGHT_MASK) == android.content.res.Configuration.UI_MODE_NIGHT_YES
-                val palette = if (dark) NousDarkPalette else NousLightPalette
-                val bg = palette.surface.toArgb()
+                val palette = if (dark) DarkClear else LightClear
+                val bg = palette.solidPanel.toArgb()
                 val fg = palette.ink.toArgb()
                 remote.setInt(R.id.orbit_dock, "setBackgroundColor", bg)
-                remote.setInt(R.id.orbit_dock_divider, "setBackgroundColor", palette.border.toArgb())
+                remote.setInt(R.id.orbit_dock_divider, "setBackgroundColor", palette.line.toArgb())
                 val ids = intArrayOf(R.id.orbit_toolbar_copy, R.id.orbit_toolbar_share, R.id.orbit_toolbar_folio, R.id.orbit_toolbar_more)
                 val icons = intArrayOf(R.id.orbit_icon_copy, R.id.orbit_icon_share, R.id.orbit_icon_folio, R.id.orbit_icon_more)
                 val labels = intArrayOf(R.id.orbit_label_copy, R.id.orbit_label_share, R.id.orbit_label_folio, R.id.orbit_label_more)
                 labels.forEach { remote.setTextColor(it, fg) }
-                icons.forEach { remote.setInt(it, "setColorFilter", palette.olive.toArgb()) }
+                icons.forEach { remote.setInt(it, "setColorFilter", Candy.Sky.toArgb()) }
                 if (!folio) {
                     remote.setTextViewText(R.id.orbit_label_folio, activity.getString(R.string.dock_browser))
                     remote.setImageViewResource(R.id.orbit_icon_folio, R.drawable.orbit_dock_browser)

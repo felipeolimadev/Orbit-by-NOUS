@@ -6,7 +6,7 @@ import re
 import subprocess
 import sys
 
-COORD = "com.felipeserver.nous:designsystem"
+COORD = "com.nous:designsystem"
 REGISTRY = "https://maven.pkg.github.com/felipeolimadev/Design-System-NOUS"
 
 def scan(path, text, consumer=True):
@@ -18,9 +18,11 @@ def scan(path, text, consumer=True):
         add("NousLocalDependency", r"^\s*mavenLocal\s*\(")
         add("NousLocalDependency", r'(?i)^\s*includeBuild\s*\([^\n]*(?:design.system.nous|nous.design.system)')
         add("NousLocalDependency", r'(?i)^\s*(?:implementation|api)\s*\(\s*(?:files|fileTree)\s*\([^\n]*(?:designsystem|design.system.nous)')
-        add("NousDynamicDependency", r'com\.felipeserver\.nous:designsystem:[^"\'\n]*(?:\+|latest\.|SNAPSHOT)')
+        add("NousDynamicDependency", r'com\.nous:(?:designsystem|backdrop):[^"\'\n]*(?:\+|latest\.|SNAPSHOT)')
+        add("NousLegacyCoordinate", r'com\.felipeserver\.nous:designsystem')
         add("NousWrongRegistry", r'https://maven\.pkg\.github\.com/felipeolimadev/NOUS-DesignSystem')
     if consumer and path.endswith(".kt") and "/src/main/" in "/" + path:
+        add("NousLegacyDesignSystem", r"^\s*import\s+com\.felipeserver\.nous\.designsystem\.")
         add("NousDirectHazeUsage", r"^\s*import\s+dev\.chrisbanes\.haze\.", "warning")
         if "/theme/" not in path.lower():
             add("NousHardcodedColor", r"\bColor\s*\(\s*0x[0-9a-fA-F]{6,8}\s*\)", "warning")

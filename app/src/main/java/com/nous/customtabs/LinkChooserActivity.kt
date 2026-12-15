@@ -1,27 +1,30 @@
 package com.nous.customtabs
 
+import com.nous.customtabs.ui.artefact.*
+import com.nous.designsystem.ui.theme.ClearType
+import com.nous.designsystem.ui.LucideIcons
+
 import android.os.Bundle
 import android.widget.Toast
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.background
+import com.nous.designsystem.ui.NousTheme
+import com.nous.designsystem.ui.glass.GlassStage
+import com.nous.designsystem.ui.theme.clear
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Text
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.lifecycle.lifecycleScope
-import com.felipeserver.nous.designsystem.components.*
-import com.felipeserver.nous.designsystem.foundation.NousSpacing
-import com.felipeserver.nous.designsystem.foundation.NousTheme
-import com.felipeserver.nous.designsystem.patterns.NousScreenHeader
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.CancellationException
 import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
 import com.nous.customtabs.ui.components.PresentationOptions
-import com.felipeserver.nous.designsystem.components.NousSelectField
 
 class LinkChooserActivity : ComponentActivity() {
     companion object { const val TOKEN = "choice_token" }
@@ -41,9 +44,10 @@ class LinkChooserActivity : ComponentActivity() {
                 NousTheme {
                     var opening by remember { mutableStateOf(false) }
                     var browser by rememberSaveable { mutableStateOf(choice.download || choice.browserOnly) }
-                    Column(Modifier.fillMaxSize().windowInsetsPadding(WindowInsets.safeDrawing).padding(NousSpacing.lg).verticalScroll(rememberScrollState()),
-                        verticalArrangement = Arrangement.spacedBy(NousSpacing.md)) {
-                        NousScreenHeader(stringResource(R.string.action_open_with))
+                    GlassStage(wallpaper = { Box(Modifier.fillMaxSize().background(clear.canvas)) }, chrome = {}, screens = {
+                    Column(Modifier.fillMaxSize().windowInsetsPadding(WindowInsets.safeDrawing).padding(OrbitSpacing.lg).verticalScroll(rememberScrollState()),
+                        verticalArrangement = Arrangement.spacedBy(OrbitSpacing.md)) {
+                        OrbitHeader(stringResource(R.string.action_open_with))
                         if (providers.isEmpty() && (browser || nativeApps.isEmpty())) Text(stringResource(R.string.empty_browsers))
                         var provider by rememberSaveable { mutableStateOf(choice.preferredProvider?.takeIf { pkg -> (providers + nativeApps).any { it.packageName == pkg } } ?: providers.singleOrNull()?.packageName) }
                         var mode by rememberSaveable { mutableStateOf(when { choice.presentation == TabPresentation.NATIVE && nativeApps.isNotEmpty() -> TabPresentation.NATIVE; choice.presentation == TabPresentation.ADAPTIVE -> TabPresentation.ADAPTIVE; providers.isEmpty() && nativeApps.isNotEmpty() -> TabPresentation.NATIVE; else -> TabPresentation.FULL }) }
@@ -53,17 +57,17 @@ class LinkChooserActivity : ComponentActivity() {
                         if (choice.download || choice.browserOnly) {
                             Text(stringResource(if (choice.download) R.string.download_detected else R.string.open_in_browser))
                             if (!choice.browserOnly) {
-                                NousButton(onClick = { browser = true; provider = null }, enabled = !opening, modifier = Modifier.fillMaxWidth(), style = if (browser) NousButtonStyle.Primary else NousButtonStyle.Secondary) { Text(stringResource(R.string.open_in_browser)) }
-                                NousButton(onClick = { browser = false; provider = null }, enabled = !opening, modifier = Modifier.fillMaxWidth(), style = if (!browser) NousButtonStyle.Primary else NousButtonStyle.Secondary) { Text(stringResource(R.string.download_use_tab)) }
+                                OrbitButton(onClick = { browser = true; provider = null }, enabled = !opening, modifier = Modifier.fillMaxWidth(), style = if (browser) OrbitButtonStyle.Primary else OrbitButtonStyle.Secondary) { Text(stringResource(R.string.open_in_browser)) }
+                                OrbitButton(onClick = { browser = false; provider = null }, enabled = !opening, modifier = Modifier.fillMaxWidth(), style = if (!browser) OrbitButtonStyle.Primary else OrbitButtonStyle.Secondary) { Text(stringResource(R.string.download_use_tab)) }
                             }
                         }
                         if (!browser) PresentationOptions(mode, { mode = it; provider = null }, enabled = !opening, ask = false, native = nativeApps.isNotEmpty())
                         Text(stringResource(R.string.target_app))
-                        NousSelectField(stringResource(R.string.target_app), options.map { it.packageName to it.appName },
+                        OrbitDestinationPicker(stringResource(R.string.target_app), options.map { it.packageName to it.appName },
                             selectedProvider, { provider = it }, Modifier.fillMaxWidth(), !opening && options.isNotEmpty())
-                        NousButton(onClick = {
-                            val selected = selectedProvider ?: return@NousButton
-                            if (opening) return@NousButton
+                        OrbitButton(onClick = {
+                            val selected = selectedProvider ?: return@OrbitButton
+                            if (opening) return@OrbitButton
                             opening = true
                             lifecycleScope.launch {
                                 val valid = safely(false) { if (!browser && mode.external) container.browsers.canOpenExternal(selected, choice.uri, mode) else selected in container.browsers.candidatesFor(choice.uri) }
@@ -75,8 +79,9 @@ class LinkChooserActivity : ComponentActivity() {
                                 finish()
                             }
                         }, enabled = selectedProvider != null && !opening, modifier = Modifier.fillMaxWidth()) { Text(stringResource(R.string.open_link)) }
-                        NousButton(onClick = { finish() }, style = NousButtonStyle.Secondary) { Text(stringResource(R.string.cancel_action)) }
+                        OrbitButton(onClick = { finish() }, style = OrbitButtonStyle.Secondary) { Text(stringResource(R.string.cancel_action)) }
                     }
+                    })
                 }
             }
         }

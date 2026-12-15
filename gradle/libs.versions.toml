@@ -22,9 +22,6 @@ uiGraphics = "1.10.0"
 uiTooling = "1.10.0"
 uiToolingPreview = "1.10.0"
 
-# Haze - frosted glass effects
-haze = "2.2.0"
-
 # DataStore Preferences
 datastorePreferences = "1.1.4"
 
@@ -66,9 +63,6 @@ androidx-material-icons-extended = { module = "androidx.compose.material:materia
 androidx-ui-graphics = { module = "androidx.compose.ui:ui-graphics", version.ref = "uiGraphics" }
 androidx-ui-tooling = { module = "androidx.compose.ui:ui-tooling", version.ref = "uiTooling" }
 androidx-ui-tooling-preview = { module = "androidx.compose.ui:ui-tooling-preview", version.ref = "uiToolingPreview" }
-
-# Haze
-dev-chrisbanes-haze = { module = "dev.chrisbanes.haze:haze", version.ref = "haze" }
 
 # DataStore
 androidx-datastore-preferences = { module = "androidx.datastore:datastore-preferences", version.ref = "datastorePreferences" }

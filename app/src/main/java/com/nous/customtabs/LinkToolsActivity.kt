@@ -1,5 +1,9 @@
 package com.nous.customtabs
 
+import com.nous.customtabs.ui.artefact.*
+import com.nous.designsystem.ui.theme.ClearType
+import com.nous.designsystem.ui.LucideIcons
+
 import android.content.ClipData
 import android.content.ClipDescription
 import android.content.ClipboardManager
@@ -14,6 +18,9 @@ import androidx.activity.compose.setContent
 import androidx.activity.viewModels
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.isSystemInDarkTheme
+import com.nous.designsystem.ui.NousTheme
+import com.nous.designsystem.ui.ThemeChoice
+import com.nous.designsystem.ui.glass.GlassStage
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
@@ -35,16 +42,6 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.core.net.toUri
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import com.felipeserver.nous.designsystem.components.NousButton
-import com.felipeserver.nous.designsystem.components.NousButtonStyle
-import com.felipeserver.nous.designsystem.components.NousCard
-import com.felipeserver.nous.designsystem.components.NousIconButton
-import com.felipeserver.nous.designsystem.components.NousListItem
-import com.felipeserver.nous.designsystem.components.NousSheet
-import com.felipeserver.nous.designsystem.components.NousTextField
-import com.felipeserver.nous.designsystem.foundation.NousSpacing
-import com.felipeserver.nous.designsystem.foundation.NousTheme
-import com.felipeserver.nous.designsystem.iconography.NousIcons
 import com.nous.customtabs.ui.components.SiteEditor
 import com.nous.customtabs.ui.components.modeLabel
 import com.google.zxing.BarcodeFormat
@@ -74,7 +71,7 @@ class LinkToolsActivity : ComponentActivity() {
                 PreferencesRepository.ColorScheme.DARK -> true
                 PreferencesRepository.ColorScheme.LIGHT -> false
             }
-            NousTheme(darkTheme = dark) {
+            NousTheme(choice = if (dark) ThemeChoice.Dark else ThemeChoice.Light, cleanAppearance = true) {
                 var input by remember { mutableStateOf(initial) }
                 var editLink by remember { mutableStateOf(LinkAnalysis.inspect(initial) == null) }
                 var editingRule by remember { mutableStateOf(intent.action == EDIT_RULE && LinkAnalysis.inspect(initial) != null) }
@@ -144,7 +141,8 @@ class LinkToolsActivity : ComponentActivity() {
                             browserOnly = browserOnly))
                     } catch (_: Exception) { notify(R.string.redirect_failed) }
                 }
-                NousSheet(onDismissRequest = { finish() }) {
+                GlassStage(wallpaper = {}, chrome = {}, screens = {
+                OrbitSheet(onDismissRequest = { finish() }) {
                     if (editingRule && host != null) {
                         val normalizedHost = RoutingPolicy.normalizeHost(host)
                         if (normalizedHost != null) {
@@ -152,23 +150,23 @@ class LinkToolsActivity : ComponentActivity() {
                             SiteEditor(existing, normalizedHost, state,
                                 onSave = { draft, accept, first, complete -> viewModel.saveRule(draft, accept, first) { ok -> complete(ok); if (ok) editingRule = false } },
                                 onCancel = { editingRule = false })
-                        } else Text(stringResource(R.string.invalid_web_link), Modifier.padding(NousSpacing.lg))
+                        } else Text(stringResource(R.string.invalid_web_link), Modifier.padding(OrbitSpacing.lg))
                     } else {
-                        Column(Modifier.fillMaxWidth().imePadding().verticalScroll(rememberScrollState()).padding(horizontal = NousSpacing.lg).padding(bottom = NousSpacing.lg),
-                            verticalArrangement = Arrangement.spacedBy(NousSpacing.sm)) {
+                        Column(Modifier.fillMaxWidth().imePadding().verticalScroll(rememberScrollState()).padding(horizontal = OrbitSpacing.lg).padding(bottom = OrbitSpacing.lg),
+                            verticalArrangement = Arrangement.spacedBy(OrbitSpacing.sm)) {
                             Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                                 Column(Modifier.weight(1f)) {
-                                    Text(stringResource(R.string.link_sheet_eyebrow), style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.primary)
-                                    Text(host ?: stringResource(R.string.tools_title), modifier = Modifier.testTag("orbit_link_sheet_header"), style = MaterialTheme.typography.headlineMedium, maxLines = 2, overflow = TextOverflow.Ellipsis)
+                                    Text(stringResource(R.string.link_sheet_eyebrow), style = ClearType.Label, color = MaterialTheme.colorScheme.primary)
+                                    Text(host ?: stringResource(R.string.tools_title), modifier = Modifier.testTag("orbit_link_sheet_header"), style = ClearType.Headline, maxLines = 2, overflow = TextOverflow.Ellipsis)
                                 }
-                                NousIconButton(NousIcons.Close, stringResource(R.string.cancel_action), { finish() })
+                                OrbitIconButton(LucideIcons.CircleX, stringResource(R.string.cancel_action), { finish() })
                             }
                             if (analysis != null) {
-                                Text(stringResource(if (analysis.likelyDownload) R.string.link_sheet_download else R.string.link_sheet_web), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                                Text(stringResource(if (analysis.likelyDownload) R.string.link_sheet_download else R.string.link_sheet_web), style = ClearType.Caption, color = MaterialTheme.colorScheme.onSurfaceVariant)
                                 if (analysis.original != analysis.cleaned) {
-                                    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(NousSpacing.sm)) {
-                                        NousButton(onClick = { cleanOverride = false; qr = null }, modifier = Modifier.weight(1f), enabled = !opening, style = if (!clean) NousButtonStyle.Primary else NousButtonStyle.Secondary) { Text(stringResource(R.string.link_sheet_original)) }
-                                        NousButton(onClick = { cleanOverride = true; qr = null }, modifier = Modifier.weight(1f), enabled = !opening, style = if (clean) NousButtonStyle.Primary else NousButtonStyle.Secondary) { Text(stringResource(R.string.link_sheet_clean)) }
+                                    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(OrbitSpacing.sm)) {
+                                        OrbitButton(onClick = { cleanOverride = false; qr = null }, modifier = Modifier.weight(1f), enabled = !opening, style = if (!clean) OrbitButtonStyle.Primary else OrbitButtonStyle.Secondary) { Text(stringResource(R.string.link_sheet_original)) }
+                                        OrbitButton(onClick = { cleanOverride = true; qr = null }, modifier = Modifier.weight(1f), enabled = !opening, style = if (clean) OrbitButtonStyle.Primary else OrbitButtonStyle.Secondary) { Text(stringResource(R.string.link_sheet_clean)) }
                                     }
                                 }
                                 val resolved = decision
@@ -177,13 +175,13 @@ class LinkToolsActivity : ComponentActivity() {
                                     is LinkDecision.Ask -> stringResource(R.string.action_open_with)
                                     else -> stringResource(R.string.open_link)
                                 }
-                                NousCard(Modifier.fillMaxWidth()) {
-                                    Text(stringResource(R.string.link_sheet_destination), style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.primary)
+                                OrbitPanel(Modifier.fillMaxWidth()) {
+                                    Text(stringResource(R.string.link_sheet_destination), style = ClearType.Label, color = MaterialTheme.colorScheme.primary)
                                     when (resolved) {
                                         is LinkDecision.Open -> {
                                             val appName = state.browsers.firstOrNull { it.packageName == resolved.target }?.appName ?: resolved.target
-                                            Text(appName, style = MaterialTheme.typography.titleMedium)
-                                            Text(if (resolved.browser) stringResource(R.string.open_in_browser) else modeLabel(resolved.mode), style = MaterialTheme.typography.bodySmall)
+                                            Text(appName, style = ClearType.Title)
+                                            Text(if (resolved.browser) stringResource(R.string.open_in_browser) else modeLabel(resolved.mode), style = ClearType.Caption)
                                         }
                                         is LinkDecision.Ask -> Text(stringResource(R.string.link_sheet_choose))
                                         LinkDecision.NoProvider -> Text(stringResource(R.string.empty_browsers))
@@ -191,19 +189,19 @@ class LinkToolsActivity : ComponentActivity() {
                                         null -> Text(stringResource(if (resolveFailed || state.preferencesError) R.string.settings_error else R.string.link_sheet_resolving))
                                     }
                                 }
-                                NousButton(onClick = { launchResolved() }, enabled = !opening && state.preferencesReady && (resolved is LinkDecision.Open || resolved is LinkDecision.Ask), modifier = Modifier.fillMaxWidth()) {
+                                OrbitButton(onClick = { launchResolved() }, enabled = !opening && state.preferencesReady && (resolved is LinkDecision.Open || resolved is LinkDecision.Ask), modifier = Modifier.fillMaxWidth()) {
                                     Text(label)
                                 }
                                 if (selected != null) {
-                                    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(NousSpacing.sm)) {
+                                    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(OrbitSpacing.sm)) {
                                         SheetAction(Icons.Outlined.ContentCopy, stringResource(R.string.dock_copy), { copy(selected) }, Modifier.weight(1f), !opening)
                                         SheetAction(Icons.Outlined.Share, stringResource(R.string.dock_share), {
                                             runCatching { startActivity(Intent.createChooser(Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT, selected), getString(R.string.dock_share))) }
                                                 .onFailure { notify(R.string.action_unavailable) }
                                         }, Modifier.weight(1f), !opening)
                                     }
-                                    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(NousSpacing.sm)) {
-                                        if (FolioBridge.available(this@LinkToolsActivity)) SheetAction(NousIcons.Bookmark, stringResource(R.string.dock_folio), {
+                                    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(OrbitSpacing.sm)) {
+                                        if (FolioBridge.available(this@LinkToolsActivity)) SheetAction(LucideIcons.Bookmark, stringResource(R.string.dock_folio), {
                                             if (!FolioBridge.open(this@LinkToolsActivity, selected.toUri())) notify(R.string.folio_unavailable)
                                         }, Modifier.weight(1f), !opening)
                                         SheetAction(Icons.Outlined.QrCode, stringResource(R.string.link_sheet_qr), {
@@ -219,29 +217,30 @@ class LinkToolsActivity : ComponentActivity() {
                                             }
                                         }, Modifier.weight(1f), !opening && !generating)
                                     }
-                                    qr?.let { Image(it.asImageBitmap(), stringResource(R.string.tools_qr), Modifier.widthIn(max = NousSpacing.xxxl * 6).fillMaxWidth().aspectRatio(1f)) }
+                                    qr?.let { Image(it.asImageBitmap(), stringResource(R.string.tools_qr), Modifier.widthIn(max = OrbitSpacing.xxxl * 6).fillMaxWidth().aspectRatio(1f)) }
                                 }
-                                if (resolved !is LinkDecision.Ask) NousListItem(stringResource(R.string.action_open_with), leading = { Icon(NousIcons.Link, null) }, enabled = !opening && state.preferencesReady, onClick = { openChoice(false) })
-                                if (resolved !is LinkDecision.Open || !resolved.browser) NousListItem(stringResource(R.string.open_in_browser), leading = { Icon(NousIcons.Browser, null) }, enabled = !opening && state.preferencesReady, onClick = { openChoice(true) })
-                                NousListItem(stringResource(R.string.action_rule), leading = { Icon(NousIcons.Settings, null) }, enabled = !opening && state.preferencesReady && host?.let { RoutingPolicy.normalizeHost(it) } != null, onClick = { editingRule = true })
-                                NousListItem(stringResource(R.string.tools_inspect), leading = { Icon(NousIcons.More, null) }, onClick = { details = !details; reveal = false })
-                                if (details) NousCard {
+                                if (resolved !is LinkDecision.Ask) OrbitActionRow(stringResource(R.string.action_open_with), leading = { Icon(LucideIcons.Link, null) }, enabled = !opening && state.preferencesReady, onClick = { openChoice(false) })
+                                if (resolved !is LinkDecision.Open || !resolved.browser) OrbitActionRow(stringResource(R.string.open_in_browser), leading = { Icon(LucideIcons.Globe, null) }, enabled = !opening && state.preferencesReady, onClick = { openChoice(true) })
+                                OrbitActionRow(stringResource(R.string.action_rule), leading = { Icon(LucideIcons.Settings, null) }, enabled = !opening && state.preferencesReady && host?.let { RoutingPolicy.normalizeHost(it) } != null, onClick = { editingRule = true })
+                                OrbitActionRow(stringResource(R.string.tools_inspect), leading = { Icon(LucideIcons.Ellipsis, null) }, onClick = { details = !details; reveal = false })
+                                if (details) OrbitPanel {
                                     val uri = analysis.original.toUri()
                                     Text(stringResource(R.string.tools_host, uri.host.orEmpty()))
                                     Text(stringResource(R.string.tools_scheme, uri.scheme.orEmpty()))
                                     Text(stringResource(R.string.tools_query_count, uri.encodedQuery?.split('&')?.size ?: 0))
                                     Text(stringResource(if (analysis.original == analysis.cleaned) R.string.tools_unchanged else R.string.tools_cleaned))
-                                    NousButton(onClick = { reveal = !reveal }, style = NousButtonStyle.Text) { Text(stringResource(if (reveal) R.string.link_sheet_hide else R.string.link_sheet_reveal)) }
+                                    OrbitButton(onClick = { reveal = !reveal }, style = OrbitButtonStyle.Text) { Text(stringResource(if (reveal) R.string.link_sheet_hide else R.string.link_sheet_reveal)) }
                                     if (reveal && selected != null) SelectionContainer { Text(selected) }
                                 }
                             }
-                            NousButton(onClick = { editLink = !editLink }, enabled = !opening, style = NousButtonStyle.Text) { Text(stringResource(R.string.link_sheet_edit)) }
-                            if (editLink || analysis == null) NousTextField(input, {
+                            OrbitButton(onClick = { editLink = !editLink }, enabled = !opening, style = OrbitButtonStyle.Text) { Text(stringResource(R.string.link_sheet_edit)) }
+                            if (editLink || analysis == null) OrbitField(input, {
                                 if (it.length <= 8192) { input = it; qr = null; reveal = false }
                             }, stringResource(R.string.tools_url), Modifier.fillMaxWidth(), enabled = !opening, isError = input.isNotBlank() && analysis == null, supportingText = stringResource(R.string.tools_hint))
                         }
                     }
                 }
+                })
             }
         }
     }
@@ -264,9 +263,9 @@ class LinkToolsActivity : ComponentActivity() {
 
 @Composable
 private fun SheetAction(icon: ImageVector, label: String, action: () -> Unit, modifier: Modifier, enabled: Boolean) {
-    NousButton(onClick = action, modifier = modifier, enabled = enabled, style = NousButtonStyle.Secondary) {
+    OrbitButton(onClick = action, modifier = modifier, enabled = enabled, style = OrbitButtonStyle.Secondary) {
         Icon(icon, null)
-        Spacer(Modifier.width(NousSpacing.xs))
+        Spacer(Modifier.width(OrbitSpacing.xs))
         Text(label)
     }
 }
