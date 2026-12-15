@@ -33,6 +33,22 @@ class PreferencesRepositoryTest {
         } finally { scope.cancel() }
     }
 
+    @Test fun scrollExpansionDefaultsOnAndPersistsThroughUpdatesAndRestore() = runBlocking {
+        val scope = CoroutineScope(Dispatchers.IO + SupervisorJob())
+        try {
+            val store = PreferenceDataStoreFactory.create(scope = scope) { directory.root.resolve("scroll.preferences_pb") }
+            val repo = PreferencesRepository(store)
+            assertEquals(true, repo.snapshot().expandOnScroll)
+            repo.setExpandOnScroll(false)
+            repo.setPresentation(TabPresentation.ADAPTIVE)
+            assertEquals(false, PreferencesRepository(store).snapshot().expandOnScroll)
+            repo.restore(OrbitPreferences(expandOnScroll = true))
+            assertEquals(true, repo.snapshot().expandOnScroll)
+            repo.restore(OrbitPreferences(expandOnScroll = false))
+            assertEquals(false, repo.snapshot().expandOnScroll)
+        } finally { scope.cancel() }
+    }
+
     @Test fun legacyGlobalPresentationIsReadAsAdaptive() = runBlocking {
         val scope = CoroutineScope(Dispatchers.IO + SupervisorJob())
         try {

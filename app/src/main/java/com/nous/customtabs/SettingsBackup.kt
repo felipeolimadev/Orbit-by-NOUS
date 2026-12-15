@@ -24,6 +24,7 @@ internal object SettingsBackup {
         put("animations", p.animations); put("actions", p.actions); put("toolbar", p.secondaryToolbar)
         put("fallback", p.allowRuleFallback); put("onboarding", p.onboardingDone)
         put("downloadMode", p.downloadMode.name)
+        put("expandOnScroll", p.expandOnScroll)
         put("rules", JSONObject(RuleStorage.encode(p.rules)))
     }.toString(2)
     fun decode(raw: String, self: String): OrbitPreferences {
@@ -39,6 +40,6 @@ internal object SettingsBackup {
         return OrbitPreferences(browser, PreferencesRepository.ColorScheme.valueOf(o.getString("color")),
             o.getBoolean("title"), o.getBoolean("hiding"), o.getBoolean("share"), o.getBoolean("strip"),
             o.getBoolean("warmup"), mode, o.getBoolean("animations"), o.getBoolean("actions") || o.getBoolean("toolbar"),
-            o.getBoolean("actions") || o.getBoolean("toolbar"), o.getBoolean("fallback"), rules, o.optBoolean("onboarding", true), DownloadMode.fromStored(o.optString("downloadMode")))
+            o.getBoolean("actions") || o.getBoolean("toolbar"), o.getBoolean("fallback"), rules, o.optBoolean("onboarding", true), DownloadMode.fromStored(o.optString("downloadMode")), if (o.has("expandOnScroll")) o.getBoolean("expandOnScroll") else true)
     }
 }

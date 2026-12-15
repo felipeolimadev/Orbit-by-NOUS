@@ -112,11 +112,24 @@ internal object TabLauncher {
                 builder.setSecondaryToolbarViews(remote, ids, pending(activity, if (folio) OrbitActionActivity.DOCK else OrbitActionActivity.DOCK_NO_FOLIO))
             }
             val tab = builder.build()
+            applyScrollResize(tab.intent, mode, prefs.expandOnScroll)
             tab.intent.setPackage(target)
             tab.intent.addCategory(Intent.CATEGORY_BROWSABLE)
             check(canLaunch())
             tab.launchUrl(activity, uri)
         }.isSuccess
+    }
+
+    // Chromium extension, not a stable AndroidX Browser API. Unsupported providers
+    // ignore it. The browser owns the gesture and retains the current page/session.
+    internal const val EXTRA_SCROLL_CONTENT_RESIZE = "androidx.browser.customtabs.extra.ACTIVITY_SCROLL_CONTENT_RESIZE"
+
+    internal fun applyScrollResize(intent: Intent, mode: TabPresentation, enabled: Boolean) {
+        if (mode == TabPresentation.ADAPTIVE) {
+            intent.putExtra(EXTRA_SCROLL_CONTENT_RESIZE, enabled)
+        } else {
+            intent.removeExtra(EXTRA_SCROLL_CONTENT_RESIZE)
+        }
     }
 
     // AndroidX Browser caps partial-tab toolbar corner radius at 16dp.

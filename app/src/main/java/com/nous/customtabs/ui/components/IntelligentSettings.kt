@@ -32,6 +32,8 @@ fun IntelligentSettings(viewModel: MainViewModel) {
     OrbitSettingsGroup(stringResource(R.string.presentation_title)) {
         PresentationOptions(p.presentation, viewModel::setPresentation, enabled = enabled)
         Text(stringResource(R.string.optional_features_note))
+        OrbitToggle(stringResource(R.string.expand_on_scroll), stringResource(R.string.expand_on_scroll_help),
+            p.expandOnScroll, viewModel::setExpandOnScroll, enabled = enabled)
         OrbitToggle(stringResource(R.string.animations_title), null, p.animations, viewModel::setAnimations, enabled = enabled)
     }
     OrbitSettingsGroup(stringResource(R.string.performance_title)) {

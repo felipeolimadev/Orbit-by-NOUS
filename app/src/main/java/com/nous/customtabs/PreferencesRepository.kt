@@ -25,7 +25,8 @@ data class OrbitPreferences(
     val allowRuleFallback: Boolean = false,
     val rules: List<DomainRule> = emptyList(),
     val onboardingDone: Boolean = false,
-    val downloadMode: DownloadMode = DownloadMode.AUTO
+    val downloadMode: DownloadMode = DownloadMode.AUTO,
+    val expandOnScroll: Boolean = true
 )
 
 class PreferencesRepository(private val dataStore: DataStore<Preferences>) {
@@ -46,13 +47,14 @@ class PreferencesRepository(private val dataStore: DataStore<Preferences>) {
         val rules = stringPreferencesKey("domain_rules_v1")
         val onboarding = booleanPreferencesKey("onboarding_done")
         val downloadMode = stringPreferencesKey("download_mode")
+        val expandOnScroll = booleanPreferencesKey("expand_on_scroll")
     }
     val preferences: Flow<OrbitPreferences> = dataStore.data.map { p ->
         OrbitPreferences(p[Keys.browser], ColorScheme.values().firstOrNull { it.value == p[Keys.color] } ?: ColorScheme.SYSTEM,
             p[Keys.title] ?: true, p[Keys.hiding] ?: true, p[Keys.share] ?: true, p[Keys.strip] ?: false,
             p[Keys.warmup] ?: false, TabPresentation.fromStored(p[Keys.presentation])?.takeUnless { it == TabPresentation.DEFAULT || it == TabPresentation.NATIVE } ?: TabPresentation.FULL,
             p[Keys.animations] ?: false, (p[Keys.actions] ?: false) || (p[Keys.toolbar] ?: false), (p[Keys.actions] ?: false) || (p[Keys.toolbar] ?: false),
-            p[Keys.fallback] ?: false, RuleStorage.decode(p[Keys.rules]), p[Keys.onboarding] ?: false, DownloadMode.fromStored(p[Keys.downloadMode]))
+            p[Keys.fallback] ?: false, RuleStorage.decode(p[Keys.rules]), p[Keys.onboarding] ?: false, DownloadMode.fromStored(p[Keys.downloadMode]), p[Keys.expandOnScroll] ?: true)
     }.distinctUntilChanged()
     suspend fun snapshot(): OrbitPreferences = preferences.first()
     suspend fun setSelectedBrowserPackage(value: String?) { dataStore.edit { if (value.isNullOrBlank()) it.remove(Keys.browser) else it[Keys.browser] = value } }
@@ -63,6 +65,7 @@ class PreferencesRepository(private val dataStore: DataStore<Preferences>) {
     suspend fun setStripTrackingParams(value: Boolean) { dataStore.edit { it[Keys.strip] = value } }
     suspend fun setWarmup(value: Boolean) { dataStore.edit { it[Keys.warmup] = value } }
     suspend fun setPresentation(value: TabPresentation) { require(value != TabPresentation.DEFAULT && value != TabPresentation.NATIVE); dataStore.edit { it[Keys.presentation] = value.name } }
+    suspend fun setExpandOnScroll(value: Boolean) { dataStore.edit { it[Keys.expandOnScroll] = value } }
     suspend fun setAnimations(value: Boolean) { dataStore.edit { it[Keys.animations] = value } }
     suspend fun setActions(value: Boolean) { dataStore.edit { it[Keys.actions] = value; it[Keys.toolbar] = value } }
     suspend fun setSecondaryToolbar(value: Boolean) { dataStore.edit { it[Keys.toolbar] = value } }
@@ -80,6 +83,7 @@ class PreferencesRepository(private val dataStore: DataStore<Preferences>) {
             it[Keys.strip] = p.stripTrackingParams; it[Keys.warmup] = p.warmup; it[Keys.presentation] = p.presentation.name
             it[Keys.animations] = p.animations; it[Keys.actions] = p.actions || p.secondaryToolbar; it[Keys.toolbar] = p.actions || p.secondaryToolbar
             it[Keys.fallback] = p.allowRuleFallback; it[Keys.rules] = rules; it[Keys.onboarding] = p.onboardingDone; it[Keys.downloadMode] = p.downloadMode.name
+            it[Keys.expandOnScroll] = p.expandOnScroll
         }
     }
     suspend fun editRules(change: (List<DomainRule>) -> List<DomainRule>) {

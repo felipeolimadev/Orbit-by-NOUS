@@ -12,6 +12,18 @@ import org.junit.runner.RunWith
 /** Checks the intent contract, not whether a third-party partial tab honors it. */
 @RunWith(AndroidJUnit4::class)
 class CustomTabSystemBarsTest {
+    @Test fun scrollResizeRequestOnlyAppliesToAdaptiveTabs() {
+        val key = "androidx.browser.customtabs.extra.ACTIVITY_SCROLL_CONTENT_RESIZE"
+        for (mode in TabPresentation.entries) {
+            for (enabled in listOf(true, false)) {
+                val intent = CustomTabsIntent.Builder().build().intent
+                TabLauncher.applyScrollResize(intent, mode, enabled)
+                assertEquals(mode == TabPresentation.ADAPTIVE, intent.hasExtra(key))
+                assertEquals(mode == TabPresentation.ADAPTIVE && enabled, intent.getBooleanExtra(key, false))
+            }
+        }
+    }
+
     @Test fun bothSchemesRequestAnOpaqueContinuousBottomSurface() {
         val intent = CustomTabsIntent.Builder()
             .setDefaultColorSchemeParams(TabLauncher.chromeColors(OrbitLightTokens))

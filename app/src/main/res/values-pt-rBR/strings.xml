@@ -200,4 +200,6 @@
     <string name="link_sheet_hide">Ocultar endereço</string>
     <string name="link_sheet_edit">Editar link</string>
     <string name="preset_native_not_installed">Nenhum dos aplicativos associados a este site está instalado e disponível neste perfil do Android.</string>
+    <string name="expand_on_scroll">Expandir ao deslizar</string>
+    <string name="expand_on_scroll_help">Em janelas adaptativas, deslize a página para cima para expandir. Depende do suporte do navegador. Vale para novas abas.</string>
 </resources>

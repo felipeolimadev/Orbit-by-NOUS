@@ -3,6 +3,7 @@
 Registro contínuo de alterações. Entradas novas devem indicar a branch exata e possuir ID único.
 
 <!-- NOUS-CHANGELOG-ENTRIES -->
+- [orbit-expand-on-scroll-005] [main] **Novidades:** Adiciona a preferência Expandir ao deslizar, ativada por padrão, para solicitar expansão da janela adaptativa ao rolar o conteúdo. Preserva sessões, modo tela cheia e backups antigos. Depende do suporte do navegador.
 - [orbit-partial-nav-known-004] [main] **Problemas conhecidos:** No Brave em janela parcial, a área de gestos pode exibir conteúdo do aplicativo anterior mesmo com cor opaca solicitada. Persistência observada na versão 62.1; sem correção confirmada.
 - [orbit-native-chrome-helper-003] [main] **Correções:** Completa os auxiliares nativos da barra e unifica a aplicação de cores nos temas explícitos e padrão.
 - [orbit-native-chrome-002] [main] **Design:** Harmoniza a barra superior com o Dock nos dois temas, usa ícone de fechar mais leve e cantos de até 16 dp; elimina compartilhamento superior duplicado quando o Dock está ativo e remove Orbit Actions redundante do menu. Solicita ocultação do botão nativo de abrir no navegador via AndroidX Browser 1.9.0; a entrada de menu nativa permanece dependente do provedor.

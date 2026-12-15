@@ -11,6 +11,15 @@ class SettingsBackupDeviceTest {
             listOf(DomainRule("one", "example.com", true, "/docs", "org.example.app", TabPresentation.NATIVE)), true)
         assertEquals(p, SettingsBackup.decode(SettingsBackup.encode(p), "com.nous.customtabs"))
     }
+    @Test fun scrollExpansionRoundTripsAndLegacyBackupDefaultsOn() {
+        for (enabled in listOf(true, false)) {
+            val prefs = OrbitPreferences(expandOnScroll = enabled)
+            assertEquals(prefs, SettingsBackup.decode(SettingsBackup.encode(prefs), "com.nous.customtabs"))
+        }
+        val legacy = org.json.JSONObject(SettingsBackup.encode(OrbitPreferences(expandOnScroll = false)))
+        legacy.remove("expandOnScroll")
+        assertTrue(SettingsBackup.decode(legacy.toString(), "com.nous.customtabs").expandOnScroll)
+    }
     @Test fun rejectsInvalidSchemaAndSelfRouting() {
         val p = OrbitPreferences(selectedBrowserPackage = "com.nous.customtabs")
         assertTrue(runCatching { SettingsBackup.decode(SettingsBackup.encode(p), "com.nous.customtabs") }.isFailure)
