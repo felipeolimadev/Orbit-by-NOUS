@@ -68,8 +68,8 @@ internal object TabLauncher {
             // RemoteViews, including the divider. Partial tabs may ignore these parameters.
             // Do not alter the caller's task, window flags or gesture navigation.
             builder.setDefaultColorSchemeParams(chromeColors(palette))
-                .setColorSchemeParams(CustomTabsIntent.COLOR_SCHEME_LIGHT, bottomBarColors(OrbitLightTokens))
-                .setColorSchemeParams(CustomTabsIntent.COLOR_SCHEME_DARK, bottomBarColors(OrbitDarkTokens))
+                .setColorSchemeParams(CustomTabsIntent.COLOR_SCHEME_LIGHT, chromeColors(OrbitLightTokens))
+                .setColorSchemeParams(CustomTabsIntent.COLOR_SCHEME_DARK, chromeColors(OrbitDarkTokens))
             val metrics = activity.windowManager.currentWindowMetrics
             val bounds = metrics.bounds
             val insets = metrics.windowInsets.getInsetsIgnoringVisibility(android.view.WindowInsets.Type.systemBars())
@@ -119,7 +119,33 @@ internal object TabLauncher {
         }.isSuccess
     }
 
-    internal fun bottomBarColors(palette: OrbitColorTokens): CustomTabColorSchemeParams {
+    // AndroidX Browser caps partial-tab toolbar corner radius at 16dp.
+    internal const val TOOLBAR_RADIUS_DP = 16
+
+    internal fun shareState(actions: Boolean, requested: Boolean): Int =
+        if (!actions && requested) CustomTabsIntent.SHARE_STATE_ON else CustomTabsIntent.SHARE_STATE_OFF
+
+    // This API requests the toolbar button state only; browser-owned menu entries may remain.
+    internal fun openInBrowserState(actions: Boolean): Int =
+        if (actions) CustomTabsIntent.OPEN_IN_BROWSER_STATE_OFF else CustomTabsIntent.OPEN_IN_BROWSER_STATE_DEFAULT
+
+    // Native 24dp close glyph, matching Lucide X geometry.
+    private fun closeIcon(activity: Activity): Bitmap {
+        val px = (24f * activity.resources.displayMetrics.density).toInt().coerceAtLeast(1)
+        val bitmap = Bitmap.createBitmap(px, px, Bitmap.Config.ARGB_8888)
+        val canvas = Canvas(bitmap)
+        canvas.scale(px / 24f, px / 24f)
+        val paint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+            color = Color.BLACK
+            strokeWidth = 1.75f
+            strokeCap = Paint.Cap.ROUND
+        }
+        canvas.drawLine(6f, 6f, 18f, 18f, paint)
+        canvas.drawLine(18f, 6f, 6f, 18f, paint)
+        return bitmap
+    }
+
+    internal fun chromeColors(palette: OrbitColorTokens): CustomTabColorSchemeParams {
         val surface = palette.surface.toArgb()
         return CustomTabColorSchemeParams.Builder()
             .setToolbarColor(surface)

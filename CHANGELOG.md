@@ -3,6 +3,7 @@
 Registro contínuo de alterações. Entradas novas devem indicar a branch exata e possuir ID único.
 
 <!-- NOUS-CHANGELOG-ENTRIES -->
+- [orbit-native-chrome-helper-003] [main] **Correções:** Completa os auxiliares nativos da barra e unifica a aplicação de cores nos temas explícitos e padrão.
 - [orbit-native-chrome-002] [main] **Design:** Harmoniza a barra superior com o Dock nos dois temas, usa ícone de fechar mais leve e cantos de até 16 dp; elimina compartilhamento superior duplicado quando o Dock está ativo e remove Orbit Actions redundante do menu. Solicita ocultação do botão nativo de abrir no navegador via AndroidX Browser 1.9.0; a entrada de menu nativa permanece dependente do provedor.
 - [orbit-system-bars-001] [main] **Correções:** Solicita superfície opaca NOUS para a barra secundária, navegação do sistema e divisor das Custom Tabs em ambos os temas. Preserva janelas parciais e gestos; provedores podem ignorar as cores em modo parcial, sujeito à validação física.
 - [orbit-identity-002] [main] **Design:** Usa a versão publicada .14 do NOUS Design System para estender a identidade do Orbit à tipografia, formas e scrim internos dos componentes contextuais. Mantém a engenharia óptica compartilhada.
