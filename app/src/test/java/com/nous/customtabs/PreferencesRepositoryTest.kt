@@ -33,7 +33,7 @@ class PreferencesRepositoryTest {
         } finally { scope.cancel() }
     }
 
-    @Test fun scrollExpansionDefaultsOnAndPersistsThroughUpdatesAndRestore() = runBlocking {
+    @Test fun scrollExpansionDefaultsOnAndPersistsThroughUpdates() = runBlocking {
         val scope = CoroutineScope(Dispatchers.IO + SupervisorJob())
         try {
             val store = PreferenceDataStoreFactory.create(scope = scope) { directory.root.resolve("scroll.preferences_pb") }
@@ -42,10 +42,9 @@ class PreferencesRepositoryTest {
             repo.setExpandOnScroll(false)
             repo.setPresentation(TabPresentation.ADAPTIVE)
             assertEquals(false, PreferencesRepository(store).snapshot().expandOnScroll)
-            repo.restore(OrbitPreferences(expandOnScroll = true))
+            repo.setExpandOnScroll(true)
             assertEquals(true, repo.snapshot().expandOnScroll)
-            repo.restore(OrbitPreferences(expandOnScroll = false))
-            assertEquals(false, repo.snapshot().expandOnScroll)
+            assertEquals(TabPresentation.ADAPTIVE, repo.snapshot().presentation)
         } finally { scope.cancel() }
     }
 

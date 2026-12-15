@@ -3,6 +3,7 @@
 Registro contínuo de alterações. Entradas novas devem indicar a branch exata e possuir ID único.
 
 <!-- NOUS-CHANGELOG-ENTRIES -->
+- [orbit-expand-test-runtime-006] [main] **Correções:** Corrige o ambiente de teste da expansão ao deslizar: valida persistência no JVM e restauração JSON no Android real, sem remover a cobertura ou modificar o comportamento do aplicativo.
 - [orbit-expand-on-scroll-005] [main] **Novidades:** Adiciona a preferência Expandir ao deslizar, ativada por padrão, para solicitar expansão da janela adaptativa ao rolar o conteúdo. Preserva sessões, modo tela cheia e backups antigos. Depende do suporte do navegador.
 - [orbit-partial-nav-known-004] [main] **Problemas conhecidos:** No Brave em janela parcial, a área de gestos pode exibir conteúdo do aplicativo anterior mesmo com cor opaca solicitada. Persistência observada na versão 62.1; sem correção confirmada.
 - [orbit-native-chrome-helper-003] [main] **Correções:** Completa os auxiliares nativos da barra e unifica a aplicação de cores nos temas explícitos e padrão.
