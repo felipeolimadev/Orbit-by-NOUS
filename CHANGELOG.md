@@ -21,3 +21,5 @@ Registro contínuo de alterações. Entradas novas devem indicar a branch exata 
 - [nous-coordination-v1] [main] **Infraestrutura:** Adota coordenação obrigatória por Issues privadas do Hub e Project #1; nenhuma alteração funcional ou de distribuição.
 
 - [orbit-governance-20261216] [main] **Melhorias:** Centraliza tarefas, classifica planos antigos como históricos e reconcilia instruções com o pin atual .14, sem alterar o aplicativo.
+
+- [orbit-immutable-pipeline-20261216] [main] **Melhorias:** Adota workflow de infraestrutura fixado por SHA com verificação de pin imutável e sem escrita de dependências pela CI. Mantém o pin atual e os gates de distribuição.
