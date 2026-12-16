@@ -23,3 +23,5 @@ Registro contínuo de alterações. Entradas novas devem indicar a branch exata 
 - [orbit-governance-20261216] [main] **Melhorias:** Centraliza tarefas, classifica planos antigos como históricos e reconcilia instruções com o pin atual .14, sem alterar o aplicativo.
 
 - [orbit-immutable-pipeline-20261216] [main] **Melhorias:** Adota workflow de infraestrutura fixado por SHA com verificação de pin imutável e sem escrita de dependências pela CI. Mantém o pin atual e os gates de distribuição.
+
+- [coordination-v2-20261216] [main] **Melhorias:** Adota leases temporárias e checkpoints não bloqueantes do NOUS v2, sem alterar aplicativo ou pin.
