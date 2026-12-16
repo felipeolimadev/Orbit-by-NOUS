@@ -1,4 +1,6 @@
-﻿# Handoff — NOUS-Orbit (AN-002 in progress)
+> **Registro histórico — não executar como plano vigente.** Consulte o TODO oficial no GitHub Project e AGENTS.md. Preserve decisões e contratos válidos; propostas não aprovadas continuam sem autorização.
+
+# Handoff — NOUS-Orbit (AN-002 in progress)
 
 ## Current State (as of session end)
 

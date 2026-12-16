@@ -15,7 +15,7 @@ Antes de qualquer alteração, inclusive a cada Continue, consulte o [protocolo 
 
 **Core behavior:** the app registers itself as a system browser proxy. When any other app fires `Intent.ACTION_VIEW` with an `http://`/`https://` link, the invisible `RedirectActivity` trampoline intercepts it and immediately opens the link inside a **Chrome Custom Tab** powered by the user's chosen browser Ã¢â‚¬â€ never launching the full browser UI.
 
-- **Repository:** https://github.com/felipeolimadev/NOUS-Orbit (private Ã¢â€ â€™ public planned)
+- **Repository:** https://github.com/felipeolimadev/Orbit-by-NOUS (public)
 - **License:** Apache-2.0
 - **Package:** `com.nous.customtabs`
 - **Privacy stance:** zero runtime permissions, **no `android.permission.INTERNET`** Ã¢â‚¬â€ the app only delegates intents.
@@ -48,7 +48,7 @@ NousApplication owns AppContainer (one application-context Preferences DataStore
 - Files: `MainActivity.kt`, `RedirectActivity.kt`, `MainViewModel.kt`, `BrowserRepository.kt`, `PreferencesRepository.kt`, `UrlCleaner.kt`, Compose theme files Ã¢â‚¬â€ package `com.nous.customtabs`.
 - UI strings live in `res/values/strings.xml`; screen title is "NOUS - Orbit", launcher label is "Orbit".
 - Design tokens and layout rules: `docs/DESIGN.md`.
-- Delivery plan + task IDs (GIT/DS/AN/VER/DOC/REV): `docs/PLAN.md`.
+- Historical initial delivery plan and task IDs: `docs/PLAN.md`.
 - Commits: incremental, imperative English messages; every task completion gets a commit.
 - Docs (README, DESIGN) are written in **English**.
 
@@ -61,28 +61,13 @@ gradlew build           # full verification
 gh repo view            # repo status (owner: felipeolimadev)
 ```
 
-## 5.1 Workspace and VM build workflow
+## 5.1 Workspace and build workflow
 
-- Make all source and documentation edits in this workspace: `C:\Users\Felipe CPD\Documents\NOUS\Orbit-by-NOUS`.
-- Do not edit the project directly in the Ubuntu VM. Sync the committed workspace to the VM through the project's GitHub repository, then build there.
-- Keep VM build outputs (including APKs) out of source commits unless explicitly requested; return the APK to this workspace and report its path.
-- Never include credentials, signing keys, or local machine configuration in commits.
+Use an isolated checkout of the authorized branch on an available host, preserve concurrent work, verify the exact SHA before build, and keep credentials and artifacts out of source commits. Follow the canonical hosted CI policy; no cross-repository triggers.
 
-## 6. Task Status
+## 6. TODO oficial
 
-See `docs/PLAN.md` for the live task table (IDs, owners, status).
-
-| ID | Task | Owner | Status |
-|----|------|-------|--------|
-| GIT-001 | git init + private repo created, remote `origin` set | Leader | Ã¢Å“â€¦ done (push pending 1st commit) |
-| DS-001 | Design spec (`docs/DESIGN.md`) | @ui-ux-designer | Ã¢Å“â€¦ done |
-| AN-001 | Gradle scaffold + Manifest + core logic | @android-developer | âœ… done |
-| AN-002 | UI (MainActivity + MainViewModel + theme) | @android-developer | âœ… done |
-| VER-001 | `gradlew build` verification | @android-developer | â³ pending |
-| DOC-001 | README.md (English) | @general | Ã¢Å“â€¦ done (verbatim verified) |
-| DOC-002 | AGENTS.md | Leader | Ã¢Å“â€¦ initial version (update as we go) |
-| REV-001 | Code review + security gate | @code-reviewer | â³ pending |
-| GIT-002 | Incremental commits + push | Leader | âœ… done |
+[Project NOUS — Orbit](https://github.com/users/felipeolimadev/projects/1/views/5) é a única fila de tarefas e prioridades. Consulte a cada rodada, vincule tarefa a claim, registre progresso, evidências e bloqueios. Planos e handoffs antigos não autorizam novas tarefas. Não manter listas paralelas; não alterar reservas alheias.
 
 <!-- NOUS-HARNESS:BEGIN -->
 ## NOUS engineering harness
@@ -104,13 +89,13 @@ Run the local harness from the project root: `python .nous-harness/nous_check.py
 
 ## Stabilization validation status (2026-12-09)
 
-The active execution plan is `docs/exec-plans/active/orbit-stabilization/`. Read its contracts and validation report before further changes. The candidate includes 39 passing isolated pure Kotlin assertions; Android build, lint, harness, independent review and physical/visual validation remain pending. Do not claim release readiness. Direct commit to main was authorized for this stabilization candidate only; no release/publication authorized.
+The historical stabilization record is `docs/exec-plans/active/orbit-stabilization/`. Read its contracts and validation report before further changes. The candidate includes 39 passing isolated pure Kotlin assertions; Android build, lint, harness, independent review and physical/visual validation remain pending. Do not claim release readiness. Direct commit to main was authorized for this stabilization candidate only; no release/publication authorized.
 
 ## NOUS Design System oficial — branch main (2026-12-15)
 
 A única fonte oficial de código compartilhado é https://github.com/felipeolimadev/Design-System-NOUS na branch `main`. A main contém a fundação Artefact Foundation. Organic Spatial foi descontinuado; não usar nem recriar essa arquitetura. A antiga `experiment/artefact-foundation` é apenas origem/histórico da promoção, não destino para novas contribuições.
 
-Antes de qualquer trabalho de UI compartilhada, ler o [contrato central de integração](https://github.com/felipeolimadev/Design-System-NOUS/blob/main/docs/CONSUMER-INTEGRATION.md), o AGENTS.md, README.md, docs/ARTEFACT-PORT.md e docs/ROADMAP.md da main e conferir as APIs reais de `:designsystem`/`:backdrop`. Não referenciar os antigos docs DESIGN/COMPONENTS/INTEGRATION/COMPONENT-CONTRIBUTION/CONSUMER-AGENTS/VALIDATION: eles não existem na estrutura atual.
+Antes de qualquer trabalho de UI compartilhada, ler o [contrato central de integração](https://github.com/felipeolimadev/Design-System-NOUS/blob/main/docs/CONSUMER-INTEGRATION.md), o AGENTS.md, README.md, docs/ARTEFACT-PORT.md e docs/ROADMAP.md da main e conferir as APIs reais de `:designsystem`/`:backdrop`. Consultar documentos vigentes da main; versões da arquitetura antiga são históricas.
 
 Novas integrações/migrações aprovadas devem consumir somente versões Maven exatas e imutáveis do GitHub Packages privado:
 - `com.nous:designsystem:<versão>`
@@ -123,15 +108,15 @@ Pins devem ser exatos e registrados em `gradle/nous-design-system.lock.json`. At
 
 Publicações do Design System **não podem disparar builds, migrações ou atualização automática de pins** nos aplicativos. Cada consumidor sincroniza manualmente quando uma tarefa autorizar. Builds continuam seguindo alterações relevantes do próprio app e/ou `workflow_dispatch`, conforme a política local. Preservar IDs de pacote, assinatura, dados locais, armazenamento e integrações de cada aplicativo. Não criar branches sem autorização e não misturar esta atualização documental com migração de código.
 
-**Estado deste consumidor:** Orbit já usa `com.nous:designsystem:0.1.0-artefact.13` e possui verificador/lock. Manter a proveniência do run .13 como histórica (publicação anterior à promoção, feita na antiga branch); seu código foi incorporado à main. Não alterar o pin só porque a documentação da main avançou. Executar `tools/sync_design_system.py --verify-pinned` nos builds; `--write` somente em atualização manual autorizada.
+**Estado deste consumidor:** lock atual registra `com.nous:designsystem:0.1.0-artefact.14`; conferir lock e proveniência efetivos antes de trabalhar. Não alterar o pin só porque main avançou. Verificar pin commitado; nova versão exige tarefa explícita e validação.
 
 ## GitHub Actions APK artifacts
 
 Upload each distributable APK as a single raw `.apk` file using `actions/upload-artifact@v7` with `archive: false`. Use a unique filename including run number and attempt (or equivalent immutable build identity). Require exactly one intended APK per upload; fail on missing or ambiguous outputs. Keep reports, checksums and provenance as separate archived artifacts; preserve signing, tests and mandatory remote Design System synchronization. Do not create public releases to deliver CI APKs.
 
-## Automated private APK prereleases
+## APK distribution
 
-After successful main CI compilation, unit tests and lint, publish the verified signed debug APK in a unique `ci-<run>-<attempt>` GitHub prerelease attached to the exact built commit, with SHA256SUMS.txt, signing.txt and build-info.json. Keep the repository private, use the scoped workflow GITHUB_TOKEN, preserve the raw Actions artifact, and never overwrite existing releases, change signing keys, or mark a CI prerelease as stable/latest. Stable releases remain explicitly owner-approved. This policy supersedes only the earlier prohibition on using Releases for CI APK delivery; public releases remain prohibited.
+Use the authorized rolling main prerelease and the shared distribution contract. FAST and validated/full retain their distinct gates. Preserve repository visibility, package, signer, digest, provenance and historical releases; stable publication requires owner approval.
 
 ## Orbit build identity and signing
 
@@ -149,7 +134,7 @@ Owner retired the Orbit Host experiment. Keep the shared link engine and direct 
 Before completing any task, including subagent work, append a Portuguese, user-facing, factual entry to root CHANGELOG.md, after <!-- NOUS-CHANGELOG-ENTRIES -->. Format: `- [unique-id] [exact-branch] **Correções:** Description`. Categories: Novidades, Melhorias, Correções, Design, Desempenho, Problemas conhecidos. Keep entries append-only; never invent changes or test outcomes, include secrets or personal data, or silently rewrite published notes. Add a separate `Changelog: unique-id` commit-message trailer for each entry actually covered by that commit. The CI generator compares published and built SHAs, groups new entries by category, and lists unlinked commits as fallback. No AI API in CI. Never create a branch without explicit owner authorization.
 
 ## Build and dependency policy
-Only relevant changes on main or explicit workflow_dispatch trigger APK builds. Design System publications must never trigger this app automatically or advance its dependency pin; request sync=true manually in the app's workflow when appropriate. Documentation-only changes do not trigger APK publication. Never reintroduce cross-repository build triggers without explicit owner authorization.
+Only relevant changes on main or explicit workflow_dispatch trigger APK builds. Design System publications must never trigger this app automatically or advance its dependency pin; commit an explicitly authorized verified pin update before building. Documentation-only changes do not trigger APK publication. Never reintroduce cross-repository build triggers without explicit owner authorization.
 
 ## Orbit visual identity — mandatory (2026-12-15)
 Artefact Foundation is the rendering/interaction engine, not the product art direction. Spatial Contextual remains Orbit's direction. The visual defaults of Artefact were rejected by the owner. Keep product color/typographic/shape/material roles centralized in ui/artefact/OrbitColorTokens.kt, OrbitTypography.kt and OrbitTheme.kt. Historical source: Orbit 662d11be with DS 7e2c3b9 / 0.1.0-dev.48.1. Do not import or revive that renderer. Apply LocalClearColors, LocalPdfColors, LocalOverlayMaterial and MaterialTheme together, explicitly parameterize shared navigation, controls, overlays and native Dock. Ordinary content panels are opaque; refractive material belongs to floating/contextual UI. Cross-Activity sheet uses a readable opaque material; never claim browser-pixel refraction. Generic missing parameters belong upstream on official main, not duplicated renderers; preserve defaults, catalogue and test them before an immutable paired publication. No consumer build triggers. Folio is an integration reference only. Review physical light/dark evidence and owner approval separately from CI.

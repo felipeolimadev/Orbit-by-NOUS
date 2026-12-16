@@ -1,3 +1,5 @@
+> **Registro histórico — não executar como plano vigente.** Consulte o TODO oficial no GitHub Project e AGENTS.md. Preserve decisões e contratos válidos; propostas não aprovadas continuam sem autorização.
+
 # Task Register
 
 | ID | Owner | Status | Depends on |

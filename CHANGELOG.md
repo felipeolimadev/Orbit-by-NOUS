@@ -19,3 +19,5 @@ Registro contínuo de alterações. Entradas novas devem indicar a branch exata 
 - [orbit-main-ds-policy-001] [main] **Melhorias:** Atualiza as instruções do consumidor para usar a main oficial do NOUS Design System e versões Maven imutáveis, preservando pins legados até migração deliberada e bloqueando builds cruzados automáticos.
 
 - [nous-coordination-v1] [main] **Infraestrutura:** Adota coordenação obrigatória por Issues privadas do Hub e Project #1; nenhuma alteração funcional ou de distribuição.
+
+- [orbit-governance-20261216] [main] **Melhorias:** Centraliza tarefas, classifica planos antigos como históricos e reconcilia instruções com o pin atual .14, sem alterar o aplicativo.

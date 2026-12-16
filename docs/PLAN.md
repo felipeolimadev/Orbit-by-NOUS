@@ -1,3 +1,5 @@
+> **Registro histórico — não executar como plano vigente.** Consulte o TODO oficial no GitHub Project e AGENTS.md. Preserve decisões e contratos válidos; propostas não aprovadas continuam sem autorização.
+
 # NOUS-Orbit — Delivery Plan (IT Leader)
 
 Scope estimate: 1 screen, 0 endpoints, 3 data models, 1 integration (Custom Tabs service) → **M (Medium)**.

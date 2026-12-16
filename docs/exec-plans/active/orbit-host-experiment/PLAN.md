@@ -1,3 +1,5 @@
+> **Registro histórico — não executar como plano vigente.** Consulte o TODO oficial no GitHub Project e AGENTS.md. Preserve decisões e contratos válidos; propostas não aprovadas continuam sem autorização.
+
 > **Retired by owner.** Host activity, UI, dispatch, and Lab workflow removed from main. Orbit Link Engine retained. Stored HOST values migrate to direct ADAPTIVE. Below is the historical experiment record, not an active implementation plan.
 
 # Orbit Link Engine / Host experiment

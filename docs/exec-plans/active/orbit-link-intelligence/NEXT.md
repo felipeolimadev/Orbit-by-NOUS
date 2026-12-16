@@ -1,3 +1,5 @@
+> **Registro histórico — não executar como plano vigente.** Consulte o TODO oficial no GitHub Project e AGENTS.md. Preserve decisões e contratos válidos; propostas não aprovadas continuam sem autorização.
+
 # Orbit Link Engine: next iteration
 
 Owner prioritized P1 Link Sheet before P0. See LINK-SHEET.md for the implemented scope and pending validation. Other proposals remain unapproved.
